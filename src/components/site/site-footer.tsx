@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
 import { storeCategories } from "@/components/site/nav";
+import { NewsletterForm } from "@/components/site/newsletter-form";
 import { Phone, Mail, MapPin } from "lucide-react";
 
 const companyLinks = [
@@ -9,6 +10,7 @@ const companyLinks = [
   { label: "الباقات الجاهزة", href: "/packages" },
   { label: "عروض الجملة", href: "/wholesale" },
   { label: "اطلب عرض سعر", href: "/quote" },
+  { label: "رشّح عميلاً", href: "/referral" },
 ];
 
 const serviceLinks = [
@@ -82,6 +84,19 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+        </div>
+      </div>
+
+      {/* ── النشرة البريدية ────────────────────────────────────── */}
+      <div className="border-t border-border bg-background">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <h3 className="text-lg font-bold">النشرة البريدية</h3>
+            <p className="mt-1.5 max-w-md text-sm leading-7 text-muted-foreground">
+              اشترك ليصلك بريدك الإلكتروني أحدث العروض والباقات والتخفيضات — بدون رسائل مزعجة.
+            </p>
+          </div>
+          <NewsletterForm source="footer" />
         </div>
       </div>
 

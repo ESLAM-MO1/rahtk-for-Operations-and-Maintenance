@@ -6,6 +6,7 @@ import { commerce, site } from "@/lib/env";
 import { reference } from "@/lib/reference";
 import { getSessionUser } from "@/lib/session";
 import { PLACE_TYPES, SERVICE_KINDS, PAYMENT_METHODS } from "@/lib/options";
+import { ENTITY_TYPES } from "@/lib/labels";
 import { normalizePhone, phonePattern } from "@/lib/phone";
 import { notifyOrderCreated } from "@/lib/mail";
 
@@ -19,8 +20,14 @@ const phone = z.string().trim().regex(phonePattern, "أدخل رقم جوال ص
 const quoteSchema = z.object({
   contactName: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
   phone,
+  email: z.string().trim().email("أدخل بريداً إلكترونياً صحيحاً").optional().or(z.literal("")),
   company: z.string().trim().optional(),
-  placeType: z.enum(PLACE_TYPES),
+  placeType: z.enum(ENTITY_TYPES),
+  entityName: z.string().trim().optional(),
+  crNumber: z.string().trim().optional(),
+  city: z.string().trim().optional(),
+  address: z.string().trim().optional(),
+  duration: z.string().trim().optional(),
   note: z.string().trim().optional(),
 });
 
@@ -28,8 +35,14 @@ export async function submitQuote(_state: FormState, formData: FormData): Promis
   const parsed = quoteSchema.safeParse({
     contactName: formData.get("contactName"),
     phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
+    email: formData.get("email"),
     company: formData.get("company"),
     placeType: formData.get("placeType"),
+    entityName: formData.get("entityName"),
+    crNumber: formData.get("crNumber"),
+    city: formData.get("city"),
+    address: formData.get("address"),
+    duration: formData.get("duration"),
     note: formData.get("note"),
   });
 
@@ -46,6 +59,13 @@ export async function submitQuote(_state: FormState, formData: FormData): Promis
       number: reference("QT"),
       contactName: parsed.data.contactName,
       phone: parsed.data.phone,
+      email: parsed.data.email || null,
+      placeType: parsed.data.placeType,
+      entityName: parsed.data.entityName || parsed.data.company || null,
+      crNumber: parsed.data.crNumber || null,
+      city: parsed.data.city || null,
+      address: parsed.data.address || null,
+      duration: parsed.data.duration || null,
       note: note || null,
       userId: user?.id ?? null,
     },

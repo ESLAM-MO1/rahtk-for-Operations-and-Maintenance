@@ -30,6 +30,9 @@ model User {
   quotes       Quote[]
   bookings     Booking[]
   notifications Notification[]
+  contracts    Contract[]
+  chatMessages ChatMessage[]
+  referrals    Referral[]
 
   @@index([companyId])
 }
@@ -246,14 +249,26 @@ model Quote {
   companyId   String?
   contactName String
   phone       String
+  email       String?
+  placeType   String   @default("company")
+  entityName  String?
+  city        String?
+  address     String?
+  crNumber    String?
+  duration    String?
   note        String?
   status      String   @default("requested")
   pdfUrl      String?
   createdAt   DateTime @default(now())
 
-  user    User?       @relation(fields: [userId], references: [id])
-  company Company?    @relation(fields: [companyId], references: [id])
-  items   QuoteItem[]
+  user     User?       @relation(fields: [userId], references: [id])
+  company  Company?    @relation(fields: [companyId], references: [id])
+  items    QuoteItem[]
+  contract Contract?
+  messages ChatMessage[]
+
+  @@index([status, createdAt])
+  @@index([userId])
 }
 
 model QuoteItem {
@@ -496,4 +511,85 @@ model Lead {
   createdAt DateTime @default(now())
 
   @@index([status, createdAt])
+}
+
+/// عقد/services agreement attached to a quote. `data` holds the filled-in fields.
+model Contract {
+  id          String   @id @default(cuid())
+  quoteId     String   @unique
+  userId      String?
+  number      String   @unique
+  status      String   @default("draft") // draft | sent | agreed | declined | expired
+  template    String   @default("services")
+  data        Json?
+  clientName  String?
+  clientEmail String?
+  phone       String?
+  entityType  String?
+  entityName  String?
+  sentAt      DateTime?
+  agreedAt    DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+}
+
+/// Chat thread between a customer and the company on a quote.
+model ChatMessage {
+  id        String   @id @default(cuid())
+  quoteId   String
+  userId    String?
+  authorId  String?
+  authorRole String  @default("customer") // customer | admin
+  body      String
+  kind      String   @default("text") // text | contract | quote_update | system
+  createdAt DateTime @default(now())
+
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  user  User? @relation(fields: [userId], references: [id])
+
+  @@index([quoteId, createdAt])
+}
+
+/// Customer referral (ترشيح عميل) — one referrer can refer many clients.
+model Referral {
+  id         String   @id @default(cuid())
+  number     String   @unique
+  referrerId String?
+  referrerName String
+  referrerPhone String
+  referrerEmail String?
+  clientName String
+  clientPhone String
+  area       String
+  district   String
+  workplace String?
+  familySize Int?
+  housingType String
+  services  String[] @default([])
+  note      String?
+  status    String   @default("new") // new | contacted | interested | contracted | not_interested
+  source    String   @default("web")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  referrer User? @relation(fields: [referrerId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([area, housingType])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  source    String   @default("footer")
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([isActive, createdAt])
 }

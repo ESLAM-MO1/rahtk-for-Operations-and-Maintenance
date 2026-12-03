@@ -8,9 +8,12 @@ import { CancelSubscriptionButton } from "@/components/account/subscription-acti
 import { logoutAction } from "@/modules/auth/actions";
 import { getSessionUser } from "@/lib/session";
 import { listUserOrders } from "@/modules/orders/queries";
+import { listUserQuotes } from "@/modules/requests/queries";
 import { getPointsBalance, listUserBookings, listUserSubscriptions } from "@/modules/points/queries";
 import { formatSar } from "@/lib/money";
 import { PLACE_LABELS, SERVICE_LABELS, type PlaceType, type ServiceKind } from "@/lib/options";
+import { ChevronLeft, FileSignature } from "lucide-react";
+import { ENTITY_LABELS, QUOTE_STATUS_LABELS, type EntityType, type QuoteStatus } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "حسابي",
@@ -45,6 +48,7 @@ export default async function AccountPage() {
   }
 
   const orders = await listUserOrders(user.id);
+  const quotes = await listUserQuotes(user.id);
   const isAdmin = user.role === "admin" || user.role === "staff";
   const [points, subscriptions, bookings] = await Promise.all([
     getPointsBalance(user.id),
@@ -114,6 +118,63 @@ export default async function AccountPage() {
                   ))}
                 </ul>
               </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">عروض الأسعار والمحادثات</h2>
+          {quotes.length > 0 ? (
+            <Link href="/quote" className="text-sm font-medium text-primary hover:underline underline-offset-4">
+              طلب عرض جديد
+            </Link>
+          ) : null}
+        </div>
+        {quotes.length === 0 ? (
+          <div className="rounded-xl border border-dashed py-12 text-center text-sm text-muted-foreground">
+            ما عندك طلبات عرض سعر بعد.{" "}
+            <Link href="/quote" className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80">
+              اطلب عرض سعر
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {quotes.map((quote) => (
+              <Link
+                key={quote.id}
+                href={`/account/quotes/${quote.number}`}
+                className="block rounded-xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40 hover:bg-secondary/30"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">
+                      عرض السعر <span dir="ltr">{quote.number}</span>
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {ENTITY_LABELS[quote.placeType as EntityType] ?? quote.placeType}
+                      {quote.entityName ? ` — ${quote.entityName}` : ""} ·{" "}
+                      {new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium" }).format(quote.createdAt)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {quote.contract ? (
+                      <Badge variant="outline" className="border-primary/40 text-primary">
+                        <FileSignature className="size-3" />
+                        عقد
+                      </Badge>
+                    ) : null}
+                    <Badge variant="outline">{QUOTE_STATUS_LABELS[quote.status as QuoteStatus] ?? quote.status}</Badge>
+                    <ChevronLeft className="size-4 text-muted-foreground" />
+                  </div>
+                </div>
+                {quote.messages.length > 0 ? (
+                  <p className="mt-3 truncate border-t border-border pt-3 text-xs text-muted-foreground">
+                    آخر رسالة: {quote.messages[0].body}
+                  </p>
+                ) : null}
+              </Link>
             ))}
           </div>
         )}

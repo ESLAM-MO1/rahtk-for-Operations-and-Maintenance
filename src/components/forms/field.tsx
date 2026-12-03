@@ -7,17 +7,20 @@ export function Field({
   hint,
   children,
   className,
+  required,
 }: {
   label: string;
   htmlFor?: string;
   hint?: string;
   children: ReactNode;
   className?: string;
+  required?: boolean;
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
       <label htmlFor={htmlFor} className="text-sm font-medium">
         {label}
+        {required ? <span className="text-destructive"> *</span> : null}
       </label>
       {children}
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
