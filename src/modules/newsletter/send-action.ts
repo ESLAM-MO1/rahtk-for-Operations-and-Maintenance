@@ -33,12 +33,15 @@ export async function sendNewsletterAction(_state: SendState, formData: FormData
 
   let sent = 0;
   let failed = 0;
+  let lastError = "";
   for (const subscriber of subscribers) {
     try {
       await sendNewsletterEmail({ to: subscriber.email, ...parsed.data });
       sent += 1;
-    } catch {
+    } catch (error) {
       failed += 1;
+      lastError = error instanceof Error ? error.message : String(error);
+      console.error(`[newsletter] failed to send to ${subscriber.email}:`, error);
     }
   }
 
@@ -49,6 +52,6 @@ export async function sendNewsletterAction(_state: SendState, formData: FormData
     failed,
     message: failed === 0
       ? `تم إرسال النشرة إلى ${sent} مشترك بنجاح`
-      : `تم الإرسال إلى ${sent} وفشل الإرسال إلى ${failed} — راجع إعدادات SMTP`,
+      : `تم الإرسال إلى ${sent} وفشل الإرسال إلى ${failed}${lastError ? ` — السبب: ${lastError}` : " — راجع إعدادات SMTP"}`,
   };
 }
