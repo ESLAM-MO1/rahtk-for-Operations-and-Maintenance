@@ -9,6 +9,8 @@ import { PLACE_TYPES, SERVICE_KINDS, PAYMENT_METHODS } from "@/lib/options";
 import { ENTITY_TYPES } from "@/lib/labels";
 import { normalizePhone, phonePattern } from "@/lib/phone";
 import { notifyOrderCreated } from "@/lib/mail";
+import { HALALAS_PER_POINT } from "@/lib/points";
+import { notifyCustomer } from "@/modules/notifications/create";
 
 export type FormState = {
   ok: boolean;
@@ -161,6 +163,7 @@ const orderSchema = z.object({
   details: z.string().trim().optional(),
   note: z.string().trim().optional(),
   paymentMethod: z.enum(PAYMENT_METHODS),
+  pointsToUse: z.coerce.number().int().min(0).max(100000).default(0),
   items: z.array(z.object({ variantId: z.string().min(1), qty: z.number().int().positive().max(50) })).min(1, "السلة فاضية"),
 });
 
@@ -195,9 +198,21 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
   const total = subtotal + shipping;
   const user = await getSessionUser();
 
+  let usePoints = data.pointsToUse;
+  if (usePoints > 0 && !user) {
+    return { ok: false, message: "سجّل الدخول في حسابك لاستخدام نقاطك." };
+  }
+  const balance = user
+    ? (await db.pointEntry.aggregate({ where: { userId: user.id }, _sum: { delta: true } }))._sum.delta ?? 0
+    : 0;
+  usePoints = Math.max(0, Math.min(usePoints, balance, Math.floor(total / HALALAS_PER_POINT)));
+  const discount = usePoints * HALALAS_PER_POINT;
+  const payable = total - discount;
+
   let orderNumber = "";
 
-  await db.$transaction(async (tx) => {
+  try {
+    await db.$transaction(async (tx) => {
     for (const line of lines) {
       const updated = await tx.variant.updateMany({
         where: { id: line.variant.id, stock: { gte: line.qty } },
@@ -207,7 +222,7 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
     }
 
     orderNumber = reference("RTK");
-    await tx.order.create({
+    const createdOrder = await tx.order.create({
       data: {
         number: orderNumber,
         userId: user?.id ?? null,
@@ -216,7 +231,8 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
         subtotal,
         shipping,
         vat,
-        total,
+        discount,
+        total: payable,
         note: data.note || null,
         addressSnapshot: {
           name: data.name,
@@ -238,21 +254,53 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
         },
       },
     });
-  });
+
+    if (usePoints > 0 && user) {
+      const current = await tx.pointEntry.aggregate({ where: { userId: user.id }, _sum: { delta: true } });
+      if ((current._sum.delta ?? 0) < usePoints) throw new Error("INSUFFICIENT_POINTS");
+      await tx.pointEntry.create({
+        data: {
+          userId: user.id,
+          delta: -usePoints,
+          reason: "order-redemption",
+          orderId: createdOrder.id,
+        },
+      });
+    }
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message.startsWith("OUT_OF_STOCK")) {
+      return { ok: false, message: "أحد المنتجات نفد من المخزون، قلّل الكمية وحاول مرة أخرى." };
+    }
+    if (message === "INSUFFICIENT_POINTS") {
+      return { ok: false, message: "تغيّر رصيد نقاطك أثناء الطلب، حاول مرة أخرى." };
+    }
+    throw error;
+  }
 
   await notifyOrderCreated({
     to: data.email,
     number: orderNumber,
-    total,
+    total: payable,
     paymentMethodLabel:
       data.paymentMethod === "card" ? "دفع إلكتروني" : data.paymentMethod === "transfer" ? "تحويل بنكي" : "الدفع عند الاستلام",
     isOnline: data.paymentMethod === "card",
   });
 
+  if (usePoints > 0 && user) {
+    await notifyCustomer(user.id, {
+      title: `استخدمت ${usePoints} نقطة في طلبك`,
+      body: `خصم ${usePoints} ر.س على الطلب ${orderNumber} — رصيدك المتبقي ${balance - usePoints} نقطة.`,
+      href: "/account",
+      kind: "success",
+    });
+  }
+
   return {
     ok: true,
     number: orderNumber,
-    message: `تم تأكيد طلبك برقم ${orderNumber}. بنتواصل معك لتأكيد التوصيل.`,
+    message: `تم تأكيد طلبك برقم ${orderNumber}.${usePoints > 0 ? ` خُصم ${usePoints} ر.س مقابل ${usePoints} نقطة.` : ""} بنتواصل معك لتأكيد التوصيل.`,
   };
 }
 

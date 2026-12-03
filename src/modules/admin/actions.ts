@@ -10,6 +10,8 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { toHalalas } from "@/lib/money";
+import { HALALAS_PER_EARNED_POINT } from "@/lib/points";
+import { notifyCustomer } from "@/modules/notifications/create";
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -90,11 +92,20 @@ export async function updateOrderStatusAction(formData: FormData) {
 
   // Award loyalty points once per delivered order: 1 point per 10 SAR
   if (status === "delivered" && order.userId) {
-    const awarded = await db.pointEntry.findFirst({ where: { orderId: id }, select: { id: true } });
+    const awarded = await db.pointEntry.findFirst({ where: { orderId: id, reason: "order-delivered" }, select: { id: true } });
     if (!awarded) {
-      await db.pointEntry.create({
-        data: { userId: order.userId, delta: Math.floor(order.total / 1000), reason: "order-delivered", orderId: id },
-      });
+      const earned = Math.floor(order.total / HALALAS_PER_EARNED_POINT);
+      if (earned > 0) {
+        await db.pointEntry.create({
+          data: { userId: order.userId, delta: earned, reason: "order-delivered", orderId: id },
+        });
+        await notifyCustomer(order.userId, {
+          title: `أضفنا ${earned} نقطة لرصيدك`,
+          body: `من الطلب ${order.number} — يمكنك استخدامها كخصم في طلبك القادم.`,
+          href: "/account",
+          kind: "success",
+        });
+      }
     }
   }
 

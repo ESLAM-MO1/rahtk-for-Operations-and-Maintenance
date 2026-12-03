@@ -76,6 +76,10 @@ export default async function AccountPage() {
             </p>
           ) : null}
           <p className="mt-1 text-xs font-semibold text-primary">نقاطك: {points} نقطة</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            تربح 1 نقطة عن كل 10 ر.س عند تسليم طلبك، وكل نقطة تخصم 1 ر.س من طلبك التالي.{" "}
+            <Link href="/cart" className="text-primary underline underline-offset-4">استبدل نقاطك</Link>
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {isAdmin ? <Button variant="outline" render={<Link href="/admin" />}>لوحة التحكم</Button> : null}

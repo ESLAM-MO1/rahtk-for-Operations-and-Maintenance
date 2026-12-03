@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/cart/checkout-form";
 import { commerce } from "@/lib/env";
 import { getSessionUser } from "@/lib/session";
+import { getPointsBalance } from "@/modules/points/queries";
 
 export const metadata: Metadata = {
   title: "إتمام الطلب",
@@ -16,6 +17,7 @@ export default async function CheckoutPage({
 }) {
   const params = await searchParams;
   const user = await getSessionUser();
+  const pointsBalance = user ? await getPointsBalance(user.id) : 0;
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10">
@@ -27,6 +29,7 @@ export default async function CheckoutPage({
         freeThreshold={commerce.freeShippingThreshold}
         paymentStatus={params.payment}
         orderNumber={params.order}
+        pointsBalance={pointsBalance}
       />
     </div>
   );

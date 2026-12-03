@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/forms/field";
 import { useCart } from "@/lib/cart";
 import { formatSar } from "@/lib/money";
+import { HALALAS_PER_POINT } from "@/lib/points";
 import { placeOrder, type OrderState } from "@/modules/requests/actions";
 import { startCardPayment } from "@/modules/payments/actions";
 
@@ -18,17 +19,23 @@ type CheckoutFormProps = {
   freeThreshold: number;
   paymentStatus?: string;
   orderNumber?: string;
+  pointsBalance: number;
 };
 
-export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentStatus, orderNumber }: CheckoutFormProps) {
+export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentStatus, orderNumber, pointsBalance }: CheckoutFormProps) {
   const { lines, ready, subtotal, clear } = useCart();
   const [pending, startTransition] = React.useTransition();
   const [result, setResult] = React.useState<OrderState | null>(null);
   const [paymentError, setPaymentError] = React.useState<string | null>(null);
   const [payment, setPayment] = React.useState<"cod" | "transfer" | "card">("cod");
+  const [pointsToUse, setPointsToUse] = React.useState(0);
 
   const shipping = subtotal >= freeThreshold ? 0 : shippingFlat;
   const total = subtotal + shipping;
+  const maxPoints = Math.min(pointsBalance, Math.floor(total / HALALAS_PER_POINT));
+  const usedPoints = Math.max(0, Math.min(pointsToUse, maxPoints));
+  const pointsDiscount = usedPoints * HALALAS_PER_POINT;
+  const payable = total - pointsDiscount;
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,6 +50,7 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
       details: String(data.get("details") ?? ""),
       note: String(data.get("note") ?? ""),
       paymentMethod: payment,
+      pointsToUse: usedPoints,
       items: lines.map((line) => ({ variantId: line.variantId, qty: line.qty })),
     };
 
@@ -61,7 +69,10 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
           return;
         }
         setResult(response);
-        if (response.ok) clear();
+        if (response.ok) {
+          clear();
+          setPointsToUse(0);
+        }
       } catch {
         setResult({ ok: false, message: "تعذر إتمام الطلب، تأكد من توفر المنتجات وحاول مرة أخرى." });
       }
@@ -139,6 +150,29 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
           <Textarea id="note" name="note" rows={3} />
         </Field>
 
+        <div className="space-y-2 border-t pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium">استبدال النقاط</p>
+            <p className="text-xs text-muted-foreground">رصيدك: {pointsBalance} نقطة — النقطة = 1 ر.س</p>
+          </div>
+          <Field
+            label="عدد النقاط المستخدمة"
+            htmlFor="pointsToUse"
+            hint={maxPoints === 0 ? "رصيدك لا يكفي أو الإجمالي أقل من نقطة واحدة" : `متاح حتى ${maxPoints} نقطة`}
+          >
+            <Input
+              id="pointsToUse"
+              name="pointsToUse"
+              type="number"
+              min={0}
+              max={maxPoints}
+              value={pointsToUse}
+              onChange={(event) => setPointsToUse(Math.max(0, Math.min(Number(event.target.value) || 0, maxPoints)))}
+              dir="ltr"
+            />
+          </Field>
+        </div>
+
         <div className="space-y-3 border-t pt-5">
           <p className="text-sm font-medium">طريقة الدفع</p>
           <label className="flex cursor-pointer items-start gap-3 border p-4 has-checked:border-foreground">
@@ -207,9 +241,15 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
             <dt className="text-muted-foreground">التوصيل</dt>
             <dd className="tabular-nums">{shipping === 0 ? "مجاني" : formatSar(shipping)}</dd>
           </div>
+          {pointsDiscount > 0 ? (
+            <div className="flex justify-between text-primary">
+              <dt>خصم النقاط ({usedPoints})</dt>
+              <dd className="tabular-nums">-{formatSar(pointsDiscount)}</dd>
+            </div>
+          ) : null}
           <div className="flex justify-between border-t pt-3 text-base font-medium">
-            <dt>الإجمالي</dt>
-            <dd className="tabular-nums">{formatSar(total)}</dd>
+            <dt>الإجمالي بعد الخصم</dt>
+            <dd className="tabular-nums">{formatSar(payable)}</dd>
           </div>
         </dl>
         {result && !result.ok ? (
