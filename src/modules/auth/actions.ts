@@ -1,12 +1,15 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { createHash, randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession, destroySession, getSessionUser } from "@/lib/session";
 import { PLACE_TYPES } from "@/lib/options";
 import { normalizePhone, phonePattern } from "@/lib/phone";
+import { env } from "@/lib/env";
+import { notifyLogin, notifyPasswordReset } from "@/lib/mail";
 
 export type AuthState = {
   ok: boolean;
@@ -52,6 +55,12 @@ export async function loginAction(_state: AuthState, formData: FormData): Promis
     return { ok: false, message: "البريد الإلكتروني أو كلمة المرور غير صحيحة" };
   }
 
+  await notifyLogin({
+    to: user.email,
+    name: user.name,
+    when: new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeStyle: "short" }).format(new Date()),
+    method: "البريد الإلكتروني وكلمة المرور",
+  });
   await createSession(user.id);
   redirect(user.role === "admin" || user.role === "staff" ? "/admin" : "/account");
 }
@@ -118,4 +127,47 @@ export async function logoutAction() {
 
 export async function currentUser() {
   return getSessionUser();
+}
+
+export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = z.object({ email: emailSchema }).safeParse({ email: formData.get("email") });
+  if (!parsed.success) return { ok: false, message: "أدخل بريداً إلكترونياً صحيحاً" };
+
+  const user = await db.user.findUnique({ where: { email: parsed.data.email } });
+  if (user) {
+    const token = randomBytes(32).toString("hex");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    await db.passwordResetToken.create({
+      data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 60 * 60 * 1000) },
+    });
+    await notifyPasswordReset({
+      to: user.email,
+      name: user.name,
+      link: `${env.APP_URL}/reset-password?token=${token}`,
+    });
+  }
+
+  return { ok: true, message: "إذا كان هذا البريد مسجلاً لدينا، ستصلك رسالة لإعادة تعيين كلمة المرور." };
+}
+
+export async function resetPassword(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const parsed = z
+    .object({ token: z.string().min(1), password: passwordSchema })
+    .safeParse({ token: formData.get("token"), password: formData.get("password") });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
+
+  const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");
+  const record = await db.passwordResetToken.findUnique({ where: { tokenHash } });
+  if (!record || record.usedAt || record.expiresAt.getTime() < Date.now()) {
+    return { ok: false, message: "رابط إعادة التعيين غير صالح أو منتهي — اطلب رابطاً جديداً" };
+  }
+
+  const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+  await db.$transaction([
+    db.user.update({ where: { id: record.userId }, data: { passwordHash } }),
+    db.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } }),
+  ]);
+
+  await createSession(record.userId);
+  redirect("/account");
 }

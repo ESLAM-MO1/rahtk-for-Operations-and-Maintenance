@@ -124,6 +124,39 @@ export async function notifyPaymentReceived(input: { to: string; number: string;
   }).catch(() => undefined);
 }
 
+export async function notifyLogin(input: { to: string; name: string; when: string; method: string }) {
+  await sendMail({
+    to: input.to,
+    subject: "دخول جديد إلى حسابك في راحتك",
+    title: "تم تسجيل دخول إلى حسابك",
+    greeting: `أهلاً ${input.name}`,
+    paragraphs: [
+      "سجّلنا دخولاً جديداً إلى حسابك في راحتك. إذا كنت أنت فلا يلزمك فعل أي شيء.",
+      "إذا لم تكن أنت، غيّر كلمة المرور فوراً من صفحة الحساب.",
+    ],
+    details: [
+      { label: "الوقت", value: input.when },
+      { label: "طريقة الدخول", value: input.method },
+    ],
+    cta: { label: "راجع حسابك", href: `${site.url}/account` },
+  }).catch(() => undefined);
+}
+
+export async function notifyPasswordReset(input: { to: string; name: string; link: string }) {
+  await sendMail({
+    to: input.to,
+    subject: "إعادة تعيين كلمة المرور — راحتك",
+    title: "إعادة تعيين كلمة المرور",
+    greeting: `أهلاً ${input.name}`,
+    paragraphs: [
+      "استلمنا طلباً لإعادة تعيين كلمة المرور الخاصة بحسابك.",
+      "اضغط الزر أدناه لاختيار كلمة مرور جديدة. الرابط صالح لمدة ساعة واحدة فقط.",
+      "إذا لم تكن أنت من طلب ذلك، تجاهل هذه الرسالة ولن يتغير حسابك.",
+    ],
+    cta: { label: "اختيار كلمة مرور جديدة", href: input.link },
+  }).catch(() => undefined);
+}
+
 export async function notifyReviewReceived(input: { to: string; name: string }) {
   await sendMail({
     to: input.to,

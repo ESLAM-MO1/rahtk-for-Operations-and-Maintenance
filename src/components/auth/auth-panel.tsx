@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, selectClass } from "@/components/forms/field";
@@ -49,6 +50,9 @@ export function AuthPanel() {
           <Field label="كلمة المرور" htmlFor="login-password">
             <Input id="login-password" name="password" type="password" required autoComplete="current-password" />
           </Field>
+          <Link href="/forgot-password" className="block text-start text-xs text-primary underline underline-offset-4">
+            نسيت كلمة المرور؟
+          </Link>
           {loginState.message ? (
             <p className="border-s-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive">{loginState.message}</p>
           ) : null}

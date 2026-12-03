@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { createSession } from "@/lib/session";
+import { notifyLogin } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
@@ -76,6 +77,12 @@ export async function GET(request: NextRequest) {
     });
   }
 
+  await notifyLogin({
+    to: user.email,
+    name: user.name,
+    when: new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium", timeStyle: "short" }).format(new Date()),
+    method: "Google",
+  });
   await createSession(user.id);
 
   const response = NextResponse.redirect(new URL(user.role === "admin" || user.role === "staff" ? "/admin" : "/account", env.APP_URL));
