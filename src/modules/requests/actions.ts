@@ -1,0 +1,234 @@
+"use server";
+
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { commerce, site } from "@/lib/env";
+import { reference } from "@/lib/reference";
+import { getSessionUser } from "@/lib/session";
+import { PLACE_TYPES, SERVICE_KINDS, PAYMENT_METHODS } from "@/lib/options";
+import { normalizePhone, phonePattern } from "@/lib/phone";
+
+export type FormState = {
+  ok: boolean;
+  message?: string;
+};
+
+const phone = z.string().trim().regex(phonePattern, "أدخل رقم جوال صحيح مع كود البلاد");
+
+const quoteSchema = z.object({
+  contactName: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
+  phone,
+  company: z.string().trim().optional(),
+  placeType: z.enum(PLACE_TYPES),
+  note: z.string().trim().optional(),
+});
+
+export async function submitQuote(_state: FormState, formData: FormData): Promise<FormState> {
+  const parsed = quoteSchema.safeParse({
+    contactName: formData.get("contactName"),
+    phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
+    company: formData.get("company"),
+    placeType: formData.get("placeType"),
+    note: formData.get("note"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
+  }
+
+  const user = await getSessionUser();
+  const company = parsed.data.company ? `الجهة: ${parsed.data.company}\n` : "";
+  const note = `${company}${parsed.data.note ?? ""}`.trim();
+
+  const quote = await db.quote.create({
+    data: {
+      number: reference("QT"),
+      contactName: parsed.data.contactName,
+      phone: parsed.data.phone,
+      note: note || null,
+      userId: user?.id ?? null,
+    },
+  });
+
+  return {
+    ok: true,
+    message: `تم استلام طلبك برقم ${quote.number}. فريق المبيعات يرد عليك خلال يوم عمل.`,
+  };
+}
+
+const serviceSchema = z.object({
+  kind: z.enum(SERVICE_KINDS),
+  placeType: z.enum(PLACE_TYPES),
+  name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
+  phone,
+  city: z.string().trim().min(2, "اكتب المدينة"),
+  preferredAt: z.string().optional(),
+  note: z.string().trim().optional(),
+});
+
+export async function submitServiceRequest(_state: FormState, formData: FormData): Promise<FormState> {
+  const parsed = serviceSchema.safeParse({
+    kind: formData.get("kind"),
+    placeType: formData.get("placeType"),
+    name: formData.get("name"),
+    phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
+    city: formData.get("city"),
+    preferredAt: formData.get("preferredAt"),
+    note: formData.get("note"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
+  }
+
+  const preferredAt = parsed.data.preferredAt ? new Date(parsed.data.preferredAt) : null;
+
+  await db.serviceRequest.create({
+    data: {
+      kind: parsed.data.kind,
+      placeType: parsed.data.placeType,
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      city: parsed.data.city,
+      preferredAt: preferredAt && !Number.isNaN(preferredAt.getTime()) ? preferredAt : null,
+      note: parsed.data.note || null,
+    },
+  });
+
+  return { ok: true, message: "وصلنا طلبك. منسق الخدمة بيتواصل معك لتأكيد الموعد." };
+}
+
+const contactSchema = z.object({
+  name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
+  phone,
+  email: z.string().trim().email("بريد إلكتروني غير صحيح").optional().or(z.literal("")),
+  message: z.string().trim().min(5, "اكتب رسالتك"),
+});
+
+export async function submitContact(_state: FormState, formData: FormData): Promise<FormState> {
+  const parsed = contactSchema.safeParse({
+    name: formData.get("name"),
+    phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
+    email: formData.get("email"),
+    message: formData.get("message"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
+  }
+
+  await db.lead.create({
+    data: {
+      name: parsed.data.name,
+      phone: parsed.data.phone,
+      email: parsed.data.email || null,
+      message: parsed.data.message,
+      source: "contact",
+    },
+  });
+
+  return { ok: true, message: "تم إرسال رسالتك، وبنرد عليك في أقرب وقت." };
+}
+
+const orderSchema = z.object({
+  name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
+  phone,
+  city: z.string().trim().min(2, "اكتب المدينة"),
+  district: z.string().trim().min(2, "اكتب الحي"),
+  street: z.string().trim().min(3, "اكتب الشارع"),
+  details: z.string().trim().optional(),
+  note: z.string().trim().optional(),
+  paymentMethod: z.enum(PAYMENT_METHODS),
+  items: z.array(z.object({ variantId: z.string().min(1), qty: z.number().int().positive().max(50) })).min(1, "السلة فاضية"),
+});
+
+export type OrderState = {
+  ok: boolean;
+  message?: string;
+  number?: string;
+};
+
+export async function placeOrder(input: z.input<typeof orderSchema>): Promise<OrderState> {
+  const parsed = orderSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
+  }
+
+  const data = parsed.data;
+  const ids = [...new Set(data.items.map((item) => item.variantId))];
+  const variants = await db.variant.findMany({
+    where: { id: { in: ids } },
+    include: { product: { select: { nameAr: true, slug: true, isActive: true } } },
+  });
+
+  const lines = data.items.map((item) => {
+    const variant = variants.find((row) => row.id === item.variantId);
+    if (!variant || !variant.product.isActive) throw new Error("INVALID_ITEM");
+    return { variant, qty: item.qty, lineTotal: variant.retailPrice * item.qty };
+  });
+
+  const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+  const shipping = subtotal >= commerce.freeShippingThreshold ? 0 : commerce.shippingFlat;
+  const vat = Math.round((subtotal * commerce.vatRate) / (100 + commerce.vatRate));
+  const total = subtotal + shipping;
+  const user = await getSessionUser();
+
+  let orderNumber = "";
+
+  await db.$transaction(async (tx) => {
+    for (const line of lines) {
+      const updated = await tx.variant.updateMany({
+        where: { id: line.variant.id, stock: { gte: line.qty } },
+        data: { stock: { decrement: line.qty } },
+      });
+      if (updated.count === 0) throw new Error(`OUT_OF_STOCK:${line.variant.product.nameAr}`);
+    }
+
+    orderNumber = reference("RTK");
+    await tx.order.create({
+      data: {
+        number: orderNumber,
+        userId: user?.id ?? null,
+        status: "pending",
+        paymentMethod: data.paymentMethod,
+        subtotal,
+        shipping,
+        vat,
+        total,
+        note: data.note || null,
+        addressSnapshot: {
+          name: data.name,
+          phone: data.phone,
+          city: data.city,
+          district: data.district,
+          street: data.street,
+          details: data.details ?? "",
+        },
+        items: {
+          create: lines.map((line) => ({
+            variantId: line.variant.id,
+            nameAr: line.variant.product.nameAr,
+            qty: line.qty,
+            unitPrice: line.variant.retailPrice,
+            lineTotal: line.lineTotal,
+          })),
+        },
+      },
+    });
+  });
+
+  return {
+    ok: true,
+    number: orderNumber,
+    message: `تم تأكيد طلبك برقم ${orderNumber}. بنتواصل معك لتأكيد التوصيل.`,
+  };
+}
+
+export async function submitPackageOrder(packageId: string) {
+  const item = await db.package.findUnique({ where: { id: packageId } });
+  if (!item) return { ok: false, message: "الباقة غير موجودة" };
+  return {
+    ok: true,
+    whatsapp: `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`أرغب بطلب ${item.nameAr}`)}`,
+  };
+}

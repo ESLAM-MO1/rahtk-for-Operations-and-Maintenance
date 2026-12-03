@@ -1,0 +1,40 @@
+import "server-only";
+import { db } from "@/lib/db";
+
+export type SectionPayload = Record<string, unknown>;
+
+export async function listSections(pageSlug: string) {
+  const rows = await db.section.findMany({
+    where: { pageSlug },
+    orderBy: { position: "asc" },
+  });
+  return rows.reduce<Record<string, SectionPayload>>((acc, row) => {
+    acc[row.key] = row.payload as SectionPayload;
+    return acc;
+  }, {});
+}
+
+export async function listPackages() {
+  return db.package.findMany({
+    where: { isActive: true },
+    orderBy: { position: "asc" },
+    include: { items: { include: { product: { select: { nameAr: true } } } } },
+  });
+}
+
+export async function listTestimonials() {
+  return db.testimonial.findMany({ where: { isActive: true }, orderBy: { position: "asc" } });
+}
+
+export async function listFaqs(scope = "general") {
+  return db.faq.findMany({ where: { scope, isActive: true }, orderBy: { position: "asc" } });
+}
+
+export async function listCertificates() {
+  return db.certificate.findMany({ orderBy: { position: "asc" } });
+}
+
+export async function getSetting<T>(key: string, fallback: T): Promise<T> {
+  const row = await db.setting.findUnique({ where: { key } });
+  return (row?.value as T | undefined) ?? fallback;
+}

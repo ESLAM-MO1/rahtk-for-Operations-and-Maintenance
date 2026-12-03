@@ -1,0 +1,102 @@
+import Link from "next/link";
+import { Logo } from "@/components/site/logo";
+import { storeCategories } from "@/components/site/nav";
+import { Phone, Mail, MapPin } from "lucide-react";
+
+const companyLinks = [
+  { label: "من نحن", href: "/about" },
+  { label: "الجودة والشهادات", href: "/quality" },
+  { label: "الباقات الجاهزة", href: "/packages" },
+  { label: "عروض الجملة", href: "/wholesale" },
+  { label: "اطلب عرض سعر", href: "/quote" },
+];
+
+const serviceLinks = [
+  { label: "عمال نظافة", href: "/services/cleaning" },
+  { label: "صيانة عامة", href: "/services/maintenance" },
+  { label: "تنظيف خزانات وسجاد", href: "/services/deep-cleaning" },
+  { label: "تواصل معنا", href: "/contact" },
+];
+
+const paymentRow = ["مدى", "Visa", "Mastercard", "الدفع عند الاستلام", "تحويل بنكي"];
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-auto border-t border-border bg-secondary/40">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-5">
+          <Logo className="h-[72px] w-[72px]" />
+          <p className="max-w-xs text-sm leading-7 text-muted-foreground">
+            مصنع راحتك للمنظفات وشركة تشغيل وصيانة. نظافة تريحك.. وصيانة تريح بالك.
+          </p>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <a href="tel:0555555555" className="flex items-center gap-2 hover:text-foreground">
+              <Phone className="size-4 text-primary" />
+              0555555555
+            </a>
+            <a href="mailto:info@rahtk.sa" className="flex items-center gap-2 hover:text-foreground">
+              <Mail className="size-4 text-primary" />
+              info@rahtk.sa
+            </a>
+            <span className="flex items-center gap-2">
+              <MapPin className="size-4 text-primary" />
+              الرياض، المملكة العربية السعودية
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="mb-4 text-sm font-semibold">أقسام المتجر</h3>
+          <ul className="space-y-2.5 text-sm text-muted-foreground">
+            {storeCategories.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="inline-block hover:text-foreground hover:underline underline-offset-4">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="mb-4 text-sm font-semibold">الشركة</h3>
+          <ul className="space-y-2.5 text-sm text-muted-foreground">
+            {companyLinks.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="inline-block hover:text-foreground hover:underline underline-offset-4">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="mb-4 text-sm font-semibold">خدمات التشغيل والصيانة</h3>
+          <ul className="space-y-2.5 text-sm text-muted-foreground">
+            {serviceLinks.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="inline-block hover:text-foreground hover:underline underline-offset-4">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-border bg-background">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
+          <p>© {new Date().getFullYear()} راحتك للتشغيل والصيانة. جميع الحقوق محفوظة.</p>
+          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
+            {paymentRow.map((item) => (
+              <span key={item} className="rounded border border-border bg-secondary/60 px-2 py-1">
+                {item}
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
