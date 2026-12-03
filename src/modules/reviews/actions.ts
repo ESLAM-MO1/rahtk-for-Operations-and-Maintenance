@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSessionUser } from "@/lib/session";
+import { notifyReviewReceived } from "@/lib/mail";
 
 export type ReviewState = {
   ok: boolean;
@@ -87,5 +88,6 @@ export async function submitSiteReview(_state: ReviewState, formData: FormData):
   });
 
   revalidatePath("/");
+  await notifyReviewReceived({ to: user.email, name: parsed.data.name });
   return { ok: true, message: "تمت إضافة رأيك — شكراً لك" };
 }

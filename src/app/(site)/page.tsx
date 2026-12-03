@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/shop/section-heading";
 import { listBestSellers, listCategories } from "@/modules/catalog/queries";
 import { listPackages, listSections, listSiteReviews, listTestimonials } from "@/modules/content/queries";
 import { SiteReviewForm } from "@/components/site/site-review-form";
+import { ReviewsCarousel } from "@/components/site/reviews-carousel";
 import { getSessionUser } from "@/lib/session";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
@@ -247,11 +248,11 @@ export default async function HomePage() {
         {reviews.length > 0 ? (
           <section>
             <SectionHeading title="آراء عملائنا" subtitle="تجارب حقيقية من منشآت وبيوت" align="center" />
-            <div className="grid gap-5 md:grid-cols-3">
+            <ReviewsCarousel>
               {reviews.map((item) => (
                 <figure
                   key={item.id}
-                  className="group flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                  className="group flex min-w-[86%] snap-center flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md sm:min-w-[48%] lg:min-w-[31%]"
                 >
                   <div className="mb-4 flex items-start justify-between gap-3">
                     <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -278,7 +279,7 @@ export default async function HomePage() {
                   </figcaption>
                 </figure>
               ))}
-            </div>
+            </ReviewsCarousel>
           </section>
         ) : null}
 

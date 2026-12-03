@@ -13,7 +13,7 @@ import { placeOrder, type OrderState } from "@/modules/requests/actions";
 import { startCardPayment } from "@/modules/payments/actions";
 
 type CheckoutFormProps = {
-  defaults: { name: string; phone: string };
+  defaults: { name: string; phone: string; email: string };
   shippingFlat: number;
   freeThreshold: number;
   paymentStatus?: string;
@@ -36,6 +36,7 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
     const payload = {
       name: String(data.get("name") ?? ""),
       phone: String(data.get("phone") ?? ""),
+      email: String(data.get("email") ?? ""),
       city: String(data.get("city") ?? ""),
       district: String(data.get("district") ?? ""),
       street: String(data.get("street") ?? ""),
@@ -117,6 +118,9 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
             <Input id="phone" name="phone" required inputMode="numeric" placeholder="05xxxxxxxx" defaultValue={defaults.phone} />
           </Field>
         </div>
+        <Field label="البريد الإلكتروني" htmlFor="email" hint="نرسل لك تأكيد الطلب والفاتورة">
+          <Input id="email" name="email" type="email" dir="ltr" required defaultValue={defaults.email} />
+        </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="المدينة" htmlFor="city">
             <Input id="city" name="city" required defaultValue="الرياض" />

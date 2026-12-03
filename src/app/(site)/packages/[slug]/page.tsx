@@ -5,6 +5,7 @@ import { ChevronLeft, PackageOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/shop/price";
 import { PackageCard } from "@/components/shop/package-card";
+import { PackageOrderForm } from "@/components/shop/package-order-form";
 import { SubscribeButton } from "@/components/account/subscription-actions";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { SectionHeading } from "@/components/shop/section-heading";
@@ -83,13 +84,20 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
           ) : null}
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" className="flex-1" render={<a href={`https://wa.me/${env.WHATSAPP_NUMBER}?text=${text}`} />}>
+            <Button size="lg" variant="outline" className="flex-1" render={<a href={`https://wa.me/${env.WHATSAPP_NUMBER}?text=${text}`} />}>
               اطلب الباقة واتساب
             </Button>
             <Button size="lg" variant="outline" className="flex-1" render={<Link href="/quote" />}>
               عرض سعر مؤسسي
             </Button>
           </div>
+
+          <PackageOrderForm
+            packageId={item.id}
+            packageName={item.nameAr}
+            price={item.price}
+            defaults={{ name: user?.name ?? "", phone: user?.phone ?? "", email: user?.email ?? "" }}
+          />
           {item.subscriptionPrice ? (
             user ? (
               <SubscribeButton packageId={item.id} label={`اشترك شهرياً بـ ${(item.subscriptionPrice / 100).toFixed(0)} ر.س`} />

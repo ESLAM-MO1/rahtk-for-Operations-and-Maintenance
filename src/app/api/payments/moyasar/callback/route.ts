@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { notifyPaymentReceived } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,10 @@ export async function GET(request: NextRequest) {
 
   if (!invoiceId || !orderNumber || !key) return finish("failed");
 
-  const order = await db.order.findUnique({ where: { number: orderNumber }, select: { id: true, total: true } });
+  const order = await db.order.findUnique({
+    where: { number: orderNumber },
+    select: { id: true, total: true, userId: true, addressSnapshot: true },
+  });
   if (!order) return finish("failed");
 
   let paid = false;
@@ -43,6 +47,18 @@ export async function GET(request: NextRequest) {
       where: { id: order.id },
       data: { paymentStatus: "paid", status: "confirmed" },
     });
+
+    let recipient = "";
+    if (order.userId) {
+      const user = await db.user.findUnique({ where: { id: order.userId }, select: { email: true } });
+      recipient = user?.email ?? "";
+    }
+    if (!recipient && order.addressSnapshot && typeof order.addressSnapshot === "object") {
+      recipient = String((order.addressSnapshot as { email?: string }).email ?? "");
+    }
+    if (recipient) {
+      await notifyPaymentReceived({ to: recipient, number: orderNumber, total: order.total });
+    }
   }
 
   return finish(paid ? "success" : "failed");

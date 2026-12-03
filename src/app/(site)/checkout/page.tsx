@@ -22,7 +22,7 @@ export default async function CheckoutPage({
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/70">الدفع</p>
       <h1 className="text-3xl font-bold">إتمام الطلب</h1>
       <CheckoutForm
-        defaults={{ name: user?.name ?? "", phone: user?.phone ?? "" }}
+        defaults={{ name: user?.name ?? "", phone: user?.phone ?? "", email: user?.email ?? "" }}
         shippingFlat={commerce.shippingFlat}
         freeThreshold={commerce.freeShippingThreshold}
         paymentStatus={params.payment}

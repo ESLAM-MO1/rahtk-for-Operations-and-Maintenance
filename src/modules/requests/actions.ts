@@ -7,6 +7,7 @@ import { reference } from "@/lib/reference";
 import { getSessionUser } from "@/lib/session";
 import { PLACE_TYPES, SERVICE_KINDS, PAYMENT_METHODS } from "@/lib/options";
 import { normalizePhone, phonePattern } from "@/lib/phone";
+import { notifyOrderCreated } from "@/lib/mail";
 
 export type FormState = {
   ok: boolean;
@@ -133,6 +134,7 @@ export async function submitContact(_state: FormState, formData: FormData): Prom
 const orderSchema = z.object({
   name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
   phone,
+  email: z.string().trim().toLowerCase().email("أدخل بريداً إلكترونياً صحيحاً"),
   city: z.string().trim().min(2, "اكتب المدينة"),
   district: z.string().trim().min(2, "اكتب الحي"),
   street: z.string().trim().min(3, "اكتب الشارع"),
@@ -199,6 +201,7 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
         addressSnapshot: {
           name: data.name,
           phone: data.phone,
+          email: data.email,
           city: data.city,
           district: data.district,
           street: data.street,
@@ -215,6 +218,15 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
         },
       },
     });
+  });
+
+  await notifyOrderCreated({
+    to: data.email,
+    number: orderNumber,
+    total,
+    paymentMethodLabel:
+      data.paymentMethod === "card" ? "دفع إلكتروني" : data.paymentMethod === "transfer" ? "تحويل بنكي" : "الدفع عند الاستلام",
+    isOnline: data.paymentMethod === "card",
   });
 
   return {
