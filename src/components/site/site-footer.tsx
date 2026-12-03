@@ -7,7 +7,6 @@ import { Phone, Mail, MapPin } from "lucide-react";
 const companyLinks = [
   { label: "من نحن", href: "/about" },
   { label: "الجودة والشهادات", href: "/quality" },
-  { label: "منظومة راحتك", href: "/ecosystem" },
   { label: "الباقات الجاهزة", href: "/packages" },
   { label: "عروض الجملة", href: "/wholesale" },
   { label: "اطلب عرض سعر", href: "/quote" },

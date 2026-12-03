@@ -10,6 +10,7 @@ import { listBestSellers, listCategories } from "@/modules/catalog/queries";
 import { listPackages, listSections, listSiteReviews, listTestimonials } from "@/modules/content/queries";
 import { SiteReviewForm } from "@/components/site/site-review-form";
 import { ReviewsCarousel } from "@/components/site/reviews-carousel";
+import { EcosystemStrip } from "@/components/site/ecosystem-strip";
 import { getSessionUser } from "@/lib/session";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,8 @@ export default async function HomePage() {
         title={String(sections["hero"]?.title ?? "نظافة تريحك.. وصيانة تريح بالك")}
         description="من منظفات مصنعة بجودة ثابتة إلى فريق تشغيل وصيانة يوصلك في وقتك. سعر المفرد للبيت وسعر الكرتون للمدارس والمنشآت، بفاتورة واحدة ومشرف مسؤول."
       />
+
+      <EcosystemStrip />
 
       {/* Stats bar */}
       <section className="border-b border-border bg-secondary/40">
