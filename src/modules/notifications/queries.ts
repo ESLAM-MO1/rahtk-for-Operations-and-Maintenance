@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getSessionUser, requireAdmin } from "@/lib/session";
+import { SERVICE_LABELS, type ServiceKind } from "@/lib/options";
 
 export type NotificationItem = {
   id: string;
@@ -112,7 +113,14 @@ export async function listMyNotifications(): Promise<NotificationItem[]> {
 
 // Admin notifications: guarded by requireAdmin() — customers can never reach this data.
 export async function listAdminNotifications(): Promise<NotificationItem[]> {
-  await requireAdmin();
+  const admin = await requireAdmin();
+
+  // Read markers for derived (live) notifications are stored as bell-* rows.
+  const markers = await db.notification.findMany({
+    where: { userId: admin.id, id: { startsWith: "bell-" } },
+    select: { id: true },
+  });
+  const readIds = new Set(markers.map((row) => row.id.slice(5)));
 
   const [pendingOrders, newQuotes, newServices, newLeads, pendingReviews, pendingCompanies] = await Promise.all([
     db.order.findMany({ where: { status: "pending" }, orderBy: { createdAt: "desc" }, take: 8, select: { id: true, number: true, total: true, createdAt: true } }),
@@ -130,7 +138,7 @@ export async function listAdminNotifications(): Promise<NotificationItem[]> {
       body: `${o.number} — ${new Intl.NumberFormat("ar-SA").format(o.total / 100)} ر.س`,
       href: "/admin/orders",
       kind: "order",
-      read: false,
+      read: readIds.has(`order-${o.id}`),
       createdAt: o.createdAt,
     })),
     ...newQuotes.map((q) => ({
@@ -139,16 +147,16 @@ export async function listAdminNotifications(): Promise<NotificationItem[]> {
       body: `${q.number} — ${q.contactName}`,
       href: "/admin/requests",
       kind: "quote",
-      read: false,
+      read: readIds.has(`quote-${q.id}`),
       createdAt: q.createdAt,
     })),
     ...newServices.map((s) => ({
       id: `service-${s.id}`,
       title: "طلب خدمة جديد",
-      body: `${s.name} — ${s.kind}`,
+      body: `${s.name} — ${SERVICE_LABELS[s.kind as ServiceKind] ?? s.kind}`,
       href: "/admin/requests",
       kind: "service",
-      read: false,
+      read: readIds.has(`service-${s.id}`),
       createdAt: s.createdAt,
     })),
     ...newLeads.map((l) => ({
@@ -157,7 +165,7 @@ export async function listAdminNotifications(): Promise<NotificationItem[]> {
       body: l.name,
       href: "/admin/requests",
       kind: "lead",
-      read: false,
+      read: readIds.has(`lead-${l.id}`),
       createdAt: l.createdAt,
     })),
     ...pendingReviews.map((r) => ({
@@ -166,7 +174,7 @@ export async function listAdminNotifications(): Promise<NotificationItem[]> {
       body: r.name,
       href: "/admin/content",
       kind: "review",
-      read: false,
+      read: readIds.has(`review-${r.id}`),
       createdAt: r.createdAt,
     })),
     ...pendingCompanies.map((c) => ({
@@ -175,13 +183,13 @@ export async function listAdminNotifications(): Promise<NotificationItem[]> {
       body: c.name,
       href: "/admin/companies",
       kind: "company",
-      read: false,
+      read: readIds.has(`company-${c.id}`),
       createdAt: c.createdAt,
     })),
   ];
 
   const stored = await db.notification.findMany({
-    where: { user: { role: { in: ["admin", "staff"] } } },
+    where: { id: { not: { startsWith: "bell-" } }, user: { role: { in: ["admin", "staff"] } } },
     orderBy: { createdAt: "desc" },
     take: 30,
     select: { id: true, title: true, body: true, href: true, kind: true, read: true, createdAt: true },

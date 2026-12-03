@@ -24,11 +24,11 @@ export async function submitReview(_state: ReviewState, formData: FormData): Pro
   if (!user) return { ok: false, message: "سجل دخولك لإضافة تقييم" };
 
   const parsed = reviewSchema.safeParse({
-    productId: formData.get("productId"),
-    productSlug: formData.get("productSlug"),
-    name: formData.get("name"),
-    rating: formData.get("rating"),
-    text: formData.get("text"),
+    productId: formData.get("productId") ?? "",
+    productSlug: formData.get("productSlug") ?? "",
+    name: formData.get("name") ?? "",
+    rating: formData.get("rating") ?? "",
+    text: formData.get("text") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
@@ -66,9 +66,9 @@ export async function submitSiteReview(_state: ReviewState, formData: FormData):
   if (!user) return { ok: false, message: "سجل دخولك من صفحة الحساب لإضافة رأيك" };
 
   const parsed = siteReviewSchema.safeParse({
-    name: formData.get("name"),
-    rating: formData.get("rating"),
-    text: formData.get("text"),
+    name: formData.get("name") ?? "",
+    rating: formData.get("rating") ?? "",
+    text: formData.get("text") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };

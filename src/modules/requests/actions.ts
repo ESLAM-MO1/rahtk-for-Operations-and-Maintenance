@@ -33,17 +33,17 @@ const quoteSchema = z.object({
 
 export async function submitQuote(_state: FormState, formData: FormData): Promise<FormState> {
   const parsed = quoteSchema.safeParse({
-    contactName: formData.get("contactName"),
+    contactName: formData.get("contactName") ?? "",
     phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
-    email: formData.get("email"),
-    company: formData.get("company"),
-    placeType: formData.get("placeType"),
-    entityName: formData.get("entityName"),
-    crNumber: formData.get("crNumber"),
-    city: formData.get("city"),
-    address: formData.get("address"),
-    duration: formData.get("duration"),
-    note: formData.get("note"),
+    email: formData.get("email") ?? "",
+    company: formData.get("company") ?? "",
+    placeType: formData.get("placeType") ?? "company",
+    entityName: formData.get("entityName") ?? "",
+    crNumber: formData.get("crNumber") ?? "",
+    city: formData.get("city") ?? "",
+    address: formData.get("address") ?? "",
+    duration: formData.get("duration") ?? "",
+    note: formData.get("note") ?? "",
   });
 
   if (!parsed.success) {
@@ -89,13 +89,13 @@ const serviceSchema = z.object({
 
 export async function submitServiceRequest(_state: FormState, formData: FormData): Promise<FormState> {
   const parsed = serviceSchema.safeParse({
-    kind: formData.get("kind"),
-    placeType: formData.get("placeType"),
-    name: formData.get("name"),
+    kind: formData.get("kind") ?? "",
+    placeType: formData.get("placeType") ?? "",
+    name: formData.get("name") ?? "",
     phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
-    city: formData.get("city"),
-    preferredAt: formData.get("preferredAt"),
-    note: formData.get("note"),
+    city: formData.get("city") ?? "",
+    preferredAt: formData.get("preferredAt") ?? "",
+    note: formData.get("note") ?? "",
   });
 
   if (!parsed.success) {
@@ -128,10 +128,10 @@ const contactSchema = z.object({
 
 export async function submitContact(_state: FormState, formData: FormData): Promise<FormState> {
   const parsed = contactSchema.safeParse({
-    name: formData.get("name"),
+    name: formData.get("name") ?? "",
     phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
-    email: formData.get("email"),
-    message: formData.get("message"),
+    email: formData.get("email") ?? "",
+    message: formData.get("message") ?? "",
   });
 
   if (!parsed.success) {

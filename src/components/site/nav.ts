@@ -5,6 +5,7 @@ export const mainNav = [
   { label: "الباقات", href: "/packages" },
   { label: "التشغيل والصيانة", href: "/services" },
   { label: "عرض سعر", href: "/quote" },
+  { label: "نموذج العقد", href: "/contract" },
   { label: "رشّح عميلاً", href: "/referral" },
   { label: "تواصل معنا", href: "/contact" },
 ] as const;

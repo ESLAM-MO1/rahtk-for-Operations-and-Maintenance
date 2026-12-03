@@ -42,8 +42,8 @@ const registerSchema = z.object({
 
 export async function loginAction(_state: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = loginSchema.safeParse({
-    email: formData.get("email"),
-    password: formData.get("password"),
+    email: formData.get("email") ?? "",
+    password: formData.get("password") ?? "",
   });
 
   if (!parsed.success) {
@@ -68,13 +68,13 @@ export async function loginAction(_state: AuthState, formData: FormData): Promis
 export async function registerAction(_state: AuthState, formData: FormData): Promise<AuthState> {
   const rawPhone = normalizePhone(formData.get("phone"), formData.get("phone-local"));
   const parsed = registerSchema.safeParse({
-    name: formData.get("name"),
-    email: formData.get("email"),
+    name: formData.get("name") ?? "",
+    email: formData.get("email") ?? "",
     phone: rawPhone || undefined,
-    password: formData.get("password"),
-    companyName: formData.get("companyName"),
+    password: formData.get("password") ?? "",
+    companyName: formData.get("companyName") ?? "",
     companyType: formData.get("companyType") || undefined,
-    taxNumber: formData.get("taxNumber"),
+    taxNumber: formData.get("taxNumber") ?? "",
   });
 
   if (!parsed.success) {
@@ -130,7 +130,7 @@ export async function currentUser() {
 }
 
 export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
-  const parsed = z.object({ email: emailSchema }).safeParse({ email: formData.get("email") });
+  const parsed = z.object({ email: emailSchema }).safeParse({ email: formData.get("email") ?? "" });
   if (!parsed.success) return { ok: false, message: "أدخل بريداً إلكترونياً صحيحاً" };
 
   const user = await db.user.findUnique({ where: { email: parsed.data.email } });
@@ -153,7 +153,7 @@ export async function requestPasswordReset(_state: AuthState, formData: FormData
 export async function resetPassword(_state: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = z
     .object({ token: z.string().min(1), password: passwordSchema })
-    .safeParse({ token: formData.get("token"), password: formData.get("password") });
+    .safeParse({ token: formData.get("token") ?? "", password: formData.get("password") ?? "" });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };
 
   const tokenHash = createHash("sha256").update(parsed.data.token).digest("hex");

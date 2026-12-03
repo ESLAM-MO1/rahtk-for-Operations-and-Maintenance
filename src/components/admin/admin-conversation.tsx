@@ -41,7 +41,7 @@ export function AdminConversation({
 }) {
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
-  const [showContract, setShowContract] = useState(false);
+  const [showContract, setShowContract] = useState(true);
 
   async function handleSend(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

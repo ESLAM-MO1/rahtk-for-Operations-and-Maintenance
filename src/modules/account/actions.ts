@@ -24,8 +24,8 @@ export async function updateProfile(_state: ProfileState, formData: FormData): P
 
   const rawPhone = normalizePhone(formData.get("phone"), formData.get("phone-local"));
   const parsed = profileSchema.safeParse({
-    name: formData.get("name"),
-    email: formData.get("email"),
+    name: formData.get("name") ?? "",
+    email: formData.get("email") ?? "",
     phone: rawPhone || undefined,
     avatarUrl: formData.get("avatarUrl") || null,
   });
@@ -71,8 +71,8 @@ export async function changePassword(_state: ProfileState, formData: FormData): 
   if (!user) return { ok: false, message: "سجل دخولك أولاً" };
 
   const parsed = passwordSchema.safeParse({
-    current: formData.get("current"),
-    next: formData.get("next"),
+    current: formData.get("current") ?? "",
+    next: formData.get("next") ?? "",
   });
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "تحقق من البيانات" };

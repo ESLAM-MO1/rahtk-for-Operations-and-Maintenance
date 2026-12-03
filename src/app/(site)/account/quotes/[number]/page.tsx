@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, FileText, MessageCircle, MessagesSquare } from "lucide-react";
+import { ArrowRight, FileText, MessagesSquare } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ChatThread } from "@/components/account/chat-thread";
@@ -152,22 +152,22 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ nu
               sentAt: contract.sentAt?.toISOString() ?? null,
             }}
           />
-        ) : contract ? (
-          <div className="rounded-2xl border border-dashed border-border bg-secondary/30 px-6 py-12 text-center">
-            <MessageCircle className="mx-auto size-9 text-muted-foreground/60" strokeWidth={1.4} />
-            <p className="mt-3 text-sm font-semibold">جاري إعداد نموذج العقد</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              فريق المبيعات يرسل لك نموذج الاتفاقية كاملاً بعد الاتفاق — ستجده هنا فور الإرسال.
-            </p>
-          </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-border bg-secondary/30 px-6 py-12 text-center">
-            <MessageCircle className="mx-auto size-9 text-muted-foreground/60" strokeWidth={1.4} />
-            <p className="mt-3 text-sm font-semibold">لم يتم إعداد نموذج العقد بعد</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              بعد قبول عرض السعر يفتح فريق المبيعات المحادثة ويرسل لك نموذج الاتفاقية هنا.
-            </p>
-          </div>
+          <>
+            <div className="rounded-xl border border-primary/25 bg-primary/5 px-5 py-4 text-xs leading-6 text-muted-foreground">
+              هذا هو نموذج الاتفاقية الذي سيُطبّق على طلبك. يرسل فريق المبيعات النسخة المُعبّأة والتوقيع هنا بعد الاتفاق.
+            </div>
+            <ContractViewer
+              contract={{
+                number: contract?.number ?? "نموذج",
+                status: "draft",
+                sections: buildContractSections(contractData),
+                clientName: contractData.clientName,
+                agreedAt: null,
+                sentAt: null,
+              }}
+            />
+          </>
         )}
       </section>
 

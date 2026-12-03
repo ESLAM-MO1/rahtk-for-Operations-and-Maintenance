@@ -69,9 +69,9 @@ export async function submitReferral(
     });
 
   const parsed = referralSchema.safeParse({
-    referrerName: formData.get("referrerName"),
+    referrerName: formData.get("referrerName") ?? "",
     referrerPhone: normalizePhone(formData.get("referrerPhone"), formData.get("referrerPhone-local")),
-    referrerEmail: formData.get("referrerEmail"),
+    referrerEmail: formData.get("referrerEmail") ?? "",
     clients,
     consent: formData.get("consent") === "on" || formData.get("consent") === "true",
   });

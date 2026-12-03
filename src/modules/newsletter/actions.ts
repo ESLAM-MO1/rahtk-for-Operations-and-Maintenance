@@ -17,8 +17,8 @@ export async function subscribeNewsletter(
   formData: FormData,
 ): Promise<NewsletterState> {
   const parsed = schema.safeParse({
-    email: formData.get("email"),
-    name: formData.get("name"),
+    email: formData.get("email") ?? "",
+    name: formData.get("name") ?? "",
     source: formData.get("source") ?? "footer",
   });
 
