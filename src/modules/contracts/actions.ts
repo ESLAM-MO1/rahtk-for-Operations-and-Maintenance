@@ -16,6 +16,7 @@ import {
   type ContractData,
 } from "@/lib/contract-template";
 import { sendContractEmail } from "@/lib/mail";
+import { notifyAdmins, notifyCustomer } from "@/modules/notifications/create";
 
 function str(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -96,6 +97,23 @@ export async function saveContractAction(formData: FormData) {
   const data = { ...emptyContractData, ...parsed.data } as ContractData;
   const existing = await db.contract.findUnique({ where: { quoteId } });
 
+  // Resolve the customer account even when the quote was submitted anonymously.
+  let customerId = quote.userId;
+  if (!customerId && data.email) {
+    const match = await db.user.findUnique({ where: { email: data.email }, select: { id: true } });
+    if (match) {
+      customerId = match.id;
+      await db.quote.update({ where: { id: quoteId }, data: { userId: match.id } });
+    }
+  }
+
+  let recipient = data.email || quote.email;
+  if (!recipient && customerId) {
+    const owner = await db.user.findUnique({ where: { id: customerId }, select: { email: true } });
+    recipient = owner?.email ?? null;
+  }
+  if (!recipient) redirect("/admin/requests?error=noemail");
+
   const payload = {
     data: data as unknown as object,
     clientName: data.clientName,
@@ -113,7 +131,7 @@ export async function saveContractAction(formData: FormData) {
     : await db.contract.create({
         data: {
           quoteId,
-          userId: quote.userId,
+          userId: customerId,
           number: reference("CT"),
           ...payload,
           status: "sent",
@@ -133,28 +151,37 @@ export async function saveContractAction(formData: FormData) {
     },
   });
 
-  await db.notification.create({
-    data: {
-      userId: quote.userId ?? admin.id,
-      title: "تم إرسال عقد الاتفاقية",
-      body: `عقد رقم ${contract.number} بانتظار مراجعتك والموافقة عليه`,
-      href: `/account/quotes/${quote.number}`,
-      kind: "quote",
-    },
+  // Bell: both sides see the handover immediately.
+  await notifyCustomer(customerId, {
+    title: "تم إرسال عقد الاتفاقية",
+    body: `عقد رقم ${contract.number} بانتظار مراجعتك وتوقيعك`,
+    href: `/account/quotes/${quote.number}`,
+    kind: "quote",
+  });
+  await notifyAdmins({
+    title: "تم إرسال عقد الاتفاقية للعميل",
+    body: `${contract.number} — ${data.clientName}`,
+    href: `/admin/requests?quote=${quote.number}`,
+    kind: "quote",
   });
 
-  if (data.email) {
+  let mailFailed = false;
+  try {
     await sendContractEmail({
-      to: data.email,
+      to: recipient,
       clientName: data.clientName,
       contractNumber: contract.number,
       text: renderContractText(data),
-    }).catch(() => null);
+    });
+  } catch (error) {
+    mailFailed = true;
+    console.error(`[contract] failed to email ${contract.number} to ${recipient}:`, error);
   }
 
   revalidatePath("/admin/requests");
+  revalidatePath("/account");
   revalidatePath(`/account/quotes/${quote.number}`);
-  redirect(`/admin/requests?sent=${contract.number}`);
+  redirect(`/admin/requests?sent=${contract.number}${mailFailed ? "&mailfail=1" : ""}`);
 }
 
 /** Customer: sign the agreement electronically. */
@@ -190,9 +217,22 @@ export async function agreeContractAction(formData: FormData) {
   const quote = await db.quote.findUnique({ where: { id: contract.quoteId }, select: { number: true } });
   if (quote) {
     await db.quote.update({ where: { id: contract.quoteId }, data: { status: "won" } });
+    await notifyAdmins({
+      title: "وقع العميل على عقد الاتفاقية",
+      body: `${contract.number} — ${user.name ?? "العميل"}`,
+      href: `/admin/requests?quote=${quote.number}`,
+      kind: "quote",
+    });
+    await notifyCustomer(user.id, {
+      title: "تم توقيع العقد بنجاح",
+      body: `عقد رقم ${contract.number} — يمكنك متابعة الطلب من حسابك`,
+      href: `/account/quotes/${quote.number}`,
+      kind: "quote",
+    });
     revalidatePath(`/account/quotes/${quote.number}`);
   }
 
   revalidatePath("/admin/requests");
+  revalidatePath("/account");
   redirect(`/account/quotes/${contract.quoteId}?agreed=1`);
 }

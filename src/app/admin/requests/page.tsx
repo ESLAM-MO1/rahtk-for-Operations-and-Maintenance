@@ -77,7 +77,14 @@ export default async function AdminRequestsPage({
       ) : null}
       {typeof params.sent === "string" ? (
         <p className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
-          تم إرسال العقد <span dir="ltr">{params.sent}</span> للعميل — سيظهر في حسابه بانتظار التوقيع.
+          تم إرسال العقد <span dir="ltr">{params.sent}</span> للعميل — سيظهر في حسابه بانتظار التوقيع،
+          ووصل إشعار لجرس الإدارة وجرس العميل.
+          {params.mailfail === "1" ? " ملاحظة: تعذّر تسليم نسخة البريد، راجع إعدادات SMTP." : ""}
+        </p>
+      ) : null}
+      {params.error === "noemail" ? (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          لم يُرسل العقد: لا يوجد بريد إلكتروني للعميل. أدخل بريد الطرف الثاني في نموذج العقد ثم أعد الإرسال.
         </p>
       ) : null}
 

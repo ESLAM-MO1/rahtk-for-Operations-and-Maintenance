@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { getSessionUser, requireAdmin } from "@/lib/session";
 import { reference } from "@/lib/reference";
 import { notifyQuoteAccepted } from "@/lib/mail";
+import { notifyAdmins } from "@/modules/notifications/create";
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -37,6 +38,13 @@ export async function sendChatMessageAction(formData: FormData) {
       authorRole: "customer",
       body: body.data,
     },
+  });
+
+  await notifyAdmins({
+    title: "رسالة جديدة من عميل",
+    body: `${quote.number} — ${body.data.slice(0, 120)}`,
+    href: `/admin/requests?quote=${quote.number}`,
+    kind: "lead",
   });
 
   revalidatePath(`/account/quotes/${quote.number}`);

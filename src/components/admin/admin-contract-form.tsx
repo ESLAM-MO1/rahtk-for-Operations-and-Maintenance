@@ -113,8 +113,8 @@ export function AdminContractForm({
           <Field label="رقم الجوال" htmlFor="phone">
             <Input id="phone" name="phone" defaultValue={initial?.phone ?? phone} dir="ltr" />
           </Field>
-          <Field label="البريد الإلكتروني" htmlFor="email">
-            <Input id="email" name="email" type="email" defaultValue={initial?.email ?? email} dir="ltr" />
+          <Field label="البريد الإلكتروني (لإرسال العقد)" htmlFor="email" required hint="تُرسل نسخة العقد إلى هذا العنوان، ويظهر إشعار في جرس العميل">
+            <Input id="email" name="email" type="email" required defaultValue={initial?.email ?? email} dir="ltr" />
           </Field>
           <Field label="ممثل الجهة" htmlFor="rep">
             <Input id="rep" name="rep" defaultValue={initial?.rep ?? ""} />
