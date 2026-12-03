@@ -42,4 +42,4 @@ export const SERVICE_LABELS: Record<(typeof SERVICE_KINDS)[number], string> = {
 };
 
 export const ORDER_STATUS = ["pending", "confirmed", "shipped", "delivered", "cancelled"] as const;
-export const PAYMENT_METHODS = ["cod", "transfer"] as const;
+export const PAYMENT_METHODS = ["cod", "transfer", "card"] as const;

@@ -9,7 +9,12 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ payment?: string; order?: string }>;
+}) {
+  const params = await searchParams;
   const user = await getSessionUser();
 
   return (
@@ -20,6 +25,8 @@ export default async function CheckoutPage() {
         defaults={{ name: user?.name ?? "", phone: user?.phone ?? "" }}
         shippingFlat={commerce.shippingFlat}
         freeThreshold={commerce.freeShippingThreshold}
+        paymentStatus={params.payment}
+        orderNumber={params.order}
       />
     </div>
   );

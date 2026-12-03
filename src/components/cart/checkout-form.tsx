@@ -10,18 +10,22 @@ import { Field } from "@/components/forms/field";
 import { useCart } from "@/lib/cart";
 import { formatSar } from "@/lib/money";
 import { placeOrder, type OrderState } from "@/modules/requests/actions";
+import { startCardPayment } from "@/modules/payments/actions";
 
 type CheckoutFormProps = {
   defaults: { name: string; phone: string };
   shippingFlat: number;
   freeThreshold: number;
+  paymentStatus?: string;
+  orderNumber?: string;
 };
 
-export function CheckoutForm({ defaults, shippingFlat, freeThreshold }: CheckoutFormProps) {
+export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentStatus, orderNumber }: CheckoutFormProps) {
   const { lines, ready, subtotal, clear } = useCart();
   const [pending, startTransition] = React.useTransition();
   const [result, setResult] = React.useState<OrderState | null>(null);
-  const [payment, setPayment] = React.useState<"cod" | "transfer">("cod");
+  const [paymentError, setPaymentError] = React.useState<string | null>(null);
+  const [payment, setPayment] = React.useState<"cod" | "transfer" | "card">("cod");
 
   const shipping = subtotal >= freeThreshold ? 0 : shippingFlat;
   const total = subtotal + shipping;
@@ -41,9 +45,20 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold }: Checkout
       items: lines.map((line) => ({ variantId: line.variantId, qty: line.qty })),
     };
 
+    setPaymentError(null);
     startTransition(async () => {
       try {
         const response = await placeOrder(payload);
+        if (response.ok && payment === "card") {
+          const gateway = await startCardPayment(response.number ?? "");
+          if (gateway.ok && gateway.url) {
+            clear();
+            window.location.href = gateway.url;
+            return;
+          }
+          setPaymentError(gateway.message ?? "تعذر بدء الدفع الإلكتروني");
+          return;
+        }
         setResult(response);
         if (response.ok) clear();
       } catch {
@@ -80,7 +95,18 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold }: Checkout
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid gap-12 lg:grid-cols-[1.5fr_1fr]">
+    <>
+      {paymentStatus === "success" ? (
+        <div className="mb-6 rounded-xl border border-primary/20 bg-primary/5 px-5 py-4 text-sm font-medium text-primary">
+          تم استلام الدفع بنجاح{orderNumber ? ` للطلب ${orderNumber}` : ""}. شكراً لك.
+        </div>
+      ) : null}
+      {paymentStatus === "failed" || paymentError ? (
+        <div className="mb-6 border-s-2 border-destructive bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          {paymentError ?? "لم يتم تأكيد الدفع. راجع طلبك أو تواصل معنا."}
+        </div>
+      ) : null}
+      <form onSubmit={handleSubmit} className="grid gap-12 lg:grid-cols-[1.5fr_1fr]">
       <div className="space-y-5">
         <h2 className="border-b pb-3 font-medium">بيانات التوصيل</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -139,6 +165,20 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold }: Checkout
               <span className="block text-xs text-muted-foreground">نرسل بيانات الحساب بعد تأكيد الطلب.</span>
             </span>
           </label>
+          <label className="flex cursor-pointer items-start gap-3 border p-4 has-checked:border-foreground">
+            <input
+              type="radio"
+              name="paymentMethod"
+              value="card"
+              checked={payment === "card"}
+              onChange={() => setPayment("card")}
+              className="mt-1 accent-foreground"
+            />
+            <span>
+              <span className="block text-sm font-medium">دفع إلكتروني بالبطاقة</span>
+              <span className="block text-xs text-muted-foreground">مدى، Visa، Mastercard — عبر بوابة دفع آمنة.</span>
+            </span>
+          </label>
         </div>
       </div>
 
@@ -178,6 +218,7 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold }: Checkout
           {pending ? "جاري تأكيد الطلب..." : "تأكيد الطلب"}
         </Button>
       </aside>
-    </form>
+      </form>
+    </>
   );
 }

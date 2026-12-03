@@ -23,6 +23,7 @@ model User {
   addresses    Address[]
   orders       Order[]
   reviews      Review[]
+  siteReviews  SiteReview[]
   points       PointEntry[]
   subscriptions Subscription[]
   quotes       Quote[]
@@ -344,6 +345,20 @@ model Review {
   user    User?   @relation(fields: [userId], references: [id])
 
   @@index([productId, status])
+}
+
+model SiteReview {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  name      String
+  rating    Int
+  text      String
+  status    String   @default("approved")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
 }
 
 model PointEntry {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, MessageCircle, ShieldCheck, Sparkles, Truck, Wrench } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Building2, CheckCircle2, MessageCircle, Quote, ShieldCheck, Sparkles, Star, Truck, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Hero } from "@/components/site/hero";
 import { ProductCard } from "@/components/shop/product-card";
@@ -7,8 +7,11 @@ import { PackageCard } from "@/components/shop/package-card";
 import { CategoryTile } from "@/components/shop/category-tile";
 import { SectionHeading } from "@/components/shop/section-heading";
 import { listBestSellers, listCategories } from "@/modules/catalog/queries";
-import { listPackages, listSections, listTestimonials } from "@/modules/content/queries";
+import { listPackages, listSections, listSiteReviews, listTestimonials } from "@/modules/content/queries";
+import { SiteReviewForm } from "@/components/site/site-review-form";
+import { getSessionUser } from "@/lib/session";
 import { env } from "@/lib/env";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -26,13 +29,34 @@ const trustItems = [
 ];
 
 export default async function HomePage() {
-  const [categories, bestSellers, packages, testimonials, sections] = await Promise.all([
+  const [categories, bestSellers, packages, testimonials, siteReviews, sections, viewer] = await Promise.all([
     listCategories(),
     listBestSellers(8),
     listPackages(),
     listTestimonials(),
+    listSiteReviews(),
     listSections("home"),
+    getSessionUser(),
   ]);
+
+  const reviews = [
+    ...testimonials.map((item) => ({
+      id: `t-${item.id}`,
+      name: item.name,
+      role: item.role ?? "عميل راحتك",
+      quote: item.quote,
+      rating: item.rating,
+      imageUrl: item.imageUrl,
+    })),
+    ...siteReviews.map((item) => ({
+      id: `r-${item.id}`,
+      name: item.name,
+      role: "عميل راحتك",
+      quote: item.text,
+      rating: item.rating,
+      imageUrl: null,
+    })),
+  ];
 
   const whyUs = (sections["why-us"]?.items as { title: string; text: string }[] | undefined) ?? [];
 
@@ -220,22 +244,57 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {testimonials.length > 0 ? (
+        {reviews.length > 0 ? (
           <section>
             <SectionHeading title="آراء عملائنا" subtitle="تجارب حقيقية من منشآت وبيوت" align="center" />
             <div className="grid gap-5 md:grid-cols-3">
-              {testimonials.map((item) => (
-                <figure key={item.id} className="flex flex-col rounded-xl border border-border bg-card p-6 shadow-sm">
+              {reviews.map((item) => (
+                <figure
+                  key={item.id}
+                  className="group flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                >
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Quote className="size-5" />
+                    </span>
+                    <div dir="ltr" className="flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className={cn("size-3.5", star <= item.rating ? "fill-gold text-gold" : "text-muted-foreground/25")}
+                        />
+                      ))}
+                    </div>
+                  </div>
                   <blockquote className="flex-1 text-sm leading-8 text-foreground/85">«{item.quote}»</blockquote>
-                  <figcaption className="mt-4 border-t border-border pt-3 text-sm">
-                    <span className="font-semibold">{item.name}</span>
-                    {item.role ? <span className="text-muted-foreground"> — {item.role}</span> : null}
+                  <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-sm font-bold text-primary">
+                      {item.imageUrl ? <img src={item.imageUrl} alt={item.name} className="size-full object-cover" /> : item.name.slice(0, 1)}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">{item.name}</span>
+                      <span className="block truncate text-xs text-muted-foreground">{item.role}</span>
+                    </span>
                   </figcaption>
                 </figure>
               ))}
             </div>
           </section>
         ) : null}
+
+        <section id="add-review" className="mx-auto max-w-3xl">
+          {viewer ? (
+            <SiteReviewForm defaultName={viewer.name} />
+          ) : (
+            <div className="rounded-2xl border border-dashed border-border bg-secondary/30 px-6 py-8 text-center">
+              <p className="text-sm font-medium">تحب تشاركنا رأيك؟</p>
+              <p className="mt-1 text-xs text-muted-foreground">سجل دخولك عشان تضيف رأيك ويظهر هنا.</p>
+              <Button className="mt-4" render={<Link href="/account" />}>
+                سجل الدخول
+              </Button>
+            </div>
+          )}
+        </section>
 
         <section className="rounded-2xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12">
           <h2 className="text-2xl font-bold sm:text-3xl">محتاج مساعدة في اختيار المنتجات؟</h2>

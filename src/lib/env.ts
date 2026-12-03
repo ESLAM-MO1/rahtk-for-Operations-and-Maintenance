@@ -10,6 +10,9 @@ const schema = z.object({
   FREE_SHIPPING_THRESHOLD: z.coerce.number().int().min(0).default(30000),
   WHATSAPP_NUMBER: z.string().default("966500000000"),
   CRON_SECRET: z.string().min(8).default("local-cron-secret"),
+  PAYMENT_MOYASAR_SECRET_KEY: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

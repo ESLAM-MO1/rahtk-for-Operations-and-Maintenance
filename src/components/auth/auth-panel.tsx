@@ -55,6 +55,15 @@ export function AuthPanel() {
           <Button type="submit" className="w-full" disabled={loginPending}>
             {loginPending ? "جاري الدخول..." : "دخول"}
           </Button>
+
+          <div className="flex items-center gap-3 py-1 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" />
+            أو
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button variant="outline" className="w-full" render={<a href="/api/auth/google" />}>
+            المتابعة بـ Google
+          </Button>
         </form>
       ) : (
         <form action={register} className="space-y-5">

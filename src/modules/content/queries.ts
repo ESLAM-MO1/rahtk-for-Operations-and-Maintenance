@@ -26,6 +26,10 @@ export async function listTestimonials() {
   return db.testimonial.findMany({ where: { isActive: true }, orderBy: { position: "asc" } });
 }
 
+export async function listSiteReviews() {
+  return db.siteReview.findMany({ where: { status: "approved" }, orderBy: { createdAt: "desc" }, take: 9 });
+}
+
 export async function listFaqs(scope = "general") {
   return db.faq.findMany({ where: { scope, isActive: true }, orderBy: { position: "asc" } });
 }
