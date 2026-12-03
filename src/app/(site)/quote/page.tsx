@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FileText, MessageCircle, Phone, Timer } from "lucide-react";
+import { ContractSection } from "@/components/contract/contract-section";
+import { buildContractSections } from "@/lib/contract-sections";
+import { emptyContractData } from "@/lib/contract-template";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { listFaqs } from "@/modules/content/queries";
 import { env } from "@/lib/env";
@@ -27,23 +29,15 @@ export default async function QuotePage() {
       </header>
 
       <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
-        <section className="space-y-4">
-          <div className="rounded-xl border border-primary/25 bg-primary/5 px-5 py-4">
-            <p className="text-sm font-semibold text-primary">نموذج عقد الاتفاقية</p>
-            <p className="mt-1 text-xs leading-6 text-muted-foreground">
-              يمكنك مراجعة بنود العقد كاملة قبل إرسال طلب عرض السعر.
-            </p>
-            <Link
-              href="/contract"
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-            >
-              <FileText className="size-4" />
-              اطّلع على نموذج العقد
-            </Link>
-          </div>
+        <section className="space-y-6">
           <div className="rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
             <QuoteForm />
           </div>
+          <ContractSection
+            number="نموذج"
+            clientName="اسم العميل / المنشأة"
+            sections={buildContractSections(emptyContractData)}
+          />
         </section>
 
         <aside className="space-y-8">

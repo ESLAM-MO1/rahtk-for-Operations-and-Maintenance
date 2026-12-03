@@ -109,7 +109,7 @@ export function ReferralForm() {
           <Field label="اسم المرشح" htmlFor="referrerName" required>
             <Input id="referrerName" name="referrerName" required placeholder="اسمك" />
           </Field>
-          <PhoneField id="referrerPhone" />
+          <PhoneField id="referrerPhone" name="referrerPhone" />
         </div>
         <Field label="البريد الإلكتروني" htmlFor="referrerEmail" hint="اختياري">
           <Input id="referrerEmail" name="referrerEmail" type="email" placeholder="name@example.com" dir="ltr" />

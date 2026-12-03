@@ -1,5 +1,5 @@
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { NewsletterComposer } from "@/components/admin/newsletter-composer";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -61,9 +61,7 @@ export default async function AdminNewsletterPage() {
         </div>
       )}
 
-      <Button variant="outline" size="sm" render={<a href="mailto:?subject=نشرة راحتك" />}>
-        إرسال النشرة
-      </Button>
+      <NewsletterComposer count={active.length} />
     </div>
   );
 }
