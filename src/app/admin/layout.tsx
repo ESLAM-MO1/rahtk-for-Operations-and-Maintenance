@@ -22,8 +22,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="bg-secondary/40">
       <div className="mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 items-start gap-6 px-4 py-6 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8">
         <aside className="min-w-0 lg:sticky lg:top-6">
-          <div className="overflow-hidden border bg-card">
-            <div className="border-b bg-primary px-5 py-4 text-primary-foreground">
+          <div className="border bg-card">
+            <div className="overflow-hidden rounded-t-xl border-b bg-primary px-5 py-4 text-primary-foreground">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs font-medium">لوحة التحكم</p>
