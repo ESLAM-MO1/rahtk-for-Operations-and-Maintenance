@@ -43,7 +43,7 @@ export function CareerApplicationForm({
   }
 
   return (
-    <form action={action} className="space-y-6">
+    <form id="apply" action={action} className="space-y-6">
       <fieldset className="space-y-4">
         <legend className="text-sm font-bold text-primary">أولاً: بيانات التقديم</legend>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -27,7 +27,11 @@ export async function adminOrders() {
   return db.order.findMany({
     orderBy: { createdAt: "desc" },
     take: 100,
-    include: { items: true, user: { select: { name: true, phone: true } } },
+    include: {
+      items: true,
+      user: { select: { name: true, phone: true, email: true } },
+      dispatches: true,
+    },
   });
 }
 

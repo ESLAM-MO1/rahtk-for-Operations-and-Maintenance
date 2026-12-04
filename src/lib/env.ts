@@ -20,6 +20,8 @@ const schema = z.object({
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
   SMTP_FROM_NAME: z.string().optional(),
+  SHIPPING_API_URL: z.string().url().optional(),
+  SHIPPING_PARTNER_SECRET: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

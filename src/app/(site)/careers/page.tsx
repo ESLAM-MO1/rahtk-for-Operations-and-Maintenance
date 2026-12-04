@@ -1,15 +1,30 @@
 import type { Metadata } from "next";
-import { BriefcaseBusiness, MapPin, Sparkles, Wallet } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { CareerApplicationForm } from "@/components/forms/career-application-form";
 import { publicJobs } from "@/modules/careers/queries";
 import { JOB_EMPLOYMENT_LABELS } from "@/lib/careers-training";
 
 export const metadata: Metadata = {
   title: "الوظائف والتوظيف",
-  description: "انضم إلى فريق راحتك للتشغيل والصيانة — تصفح الوظائف المتاحة وقدّم سيرتك الذاتية.",
+  description: "وظائف راحتك للتشغيل والصيانة — قدّم سيرتك الذاتية وتعرف المطلوب والراتب قبل التقديم.",
 };
 
 export const dynamic = "force-dynamic";
+
+const steps = [
+  {
+    title: "ابعت سيرتك",
+    text: "ارفع ملفك من تحت الصفحة. ولو مفيش خبرة سابقة في نفس المجال، اكتب كل اللي عملته قبل كده وخلينا نقرأه.",
+  },
+  {
+    title: "مكالمة قصيرة",
+    text: "نتكلم حوالي عشر دقائق: خبرتك، الدوام اللي يناسبك، والمنطقة اللي تفضل الشغل فيها.",
+  },
+  {
+    title: "رد واضح",
+    text: "نقول لك مقبول أو لأ، من غير ما تنتظر أسابيع. ولو احتجنا ترتيب مقابلة في الموقع نحددها معاك وقتها.",
+  },
+];
 
 export default async function CareersPage({
   searchParams,
@@ -22,92 +37,79 @@ export default async function CareersPage({
   const selected = jobs.some((job) => job.id === requested) ? requested : (jobs[0]?.id ?? "");
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-10">
+    <div className="mx-auto max-w-5xl space-y-12 px-4 py-10">
       <header className="max-w-3xl space-y-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/70">
-          فرص عمل في راحتك
-        </p>
-        <h1 className="text-3xl font-bold sm:text-4xl">ابنِ معنا فريقاً يريح الناس</h1>
+        <p className="text-xs font-semibold text-primary">وظائف راحتك</p>
+        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">شغل واضح، وفريق عارف شغله</h1>
         <p className="text-base leading-8 text-muted-foreground">
-          نعمل في التشغيل والصيانة والنظافة المؤسسية، ونبحث عن أشخاص يحبون الإتقان والعمل الجماعي.
-          اختر الوظيفة المناسبة، قدّم سيرتك الذاتية، وسيتواصل معك فريقنا مباشرة.
+          بنشتغل في التنظيف والتشغيل والصيانة لعملاء في الرياض. قبل ما تقدّم، هتلاقي في كل إعلان
+          المطلوب منك والراتب وطبيعة الدوام. وأي سؤال تفضّل كلّمنا مباشرة على الأرقام في آخر الصفحة.
         </p>
       </header>
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        {[
-          { icon: BriefcaseBusiness, title: "وظائف حقيقية", text: "فرص مُحدَّثة في التشغيل والصيانة والخدمة." },
-          { icon: Wallet, title: "راتب واضح", text: "نطاق الراتب معلن مع كل وظيفة قبل التقديم." },
-          { icon: Sparkles, title: "نمو مستمر", text: "تدريب عملي وإشراف مباشر من بداية العمل." },
-        ].map((item) => (
-          <div key={item.title} className="rounded-xl border border-border bg-card p-5 shadow-sm">
-            <span className="grid size-9 place-items-center rounded-full bg-primary/10 text-primary">
-              <item.icon className="size-4.5" strokeWidth={1.8} />
-            </span>
-            <p className="mt-3 text-sm font-semibold">{item.title}</p>
-            <p className="mt-1 text-xs leading-6 text-muted-foreground">{item.text}</p>
-          </div>
-        ))}
+      <section className="border-y border-border py-6">
+        <h2 className="mb-5 text-sm font-bold">هيحصل إيه بعد ما تبعته؟</h2>
+        <div className="grid gap-0 md:grid-cols-3">
+          {steps.map((step, index) => (
+            <div key={step.title} className="border-border py-4 md:px-6 md:first:ps-0 md:last:pe-0 md:[&:not(:first-child)]:border-s">
+              <p className="text-xs font-bold tabular-nums text-primary">0{index + 1}</p>
+              <p className="mt-2 text-sm font-semibold">{step.title}</p>
+              <p className="mt-1.5 text-sm leading-7 text-muted-foreground">{step.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-xl font-bold">الوظائف المتاحة ({jobs.length})</h2>
-          <p className="text-xs text-muted-foreground">اضغط «قدّم الآن» لتعبئة الاستمارة مباشرة.</p>
+          <h2 className="text-xl font-bold">الوظائف المطلوبة ({jobs.length})</h2>
+          <p className="text-xs text-muted-foreground">اختار الوظيفة، واستمارة التقديم هتفتح لك تحت.</p>
         </div>
 
         {jobs.length === 0 ? (
           <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-            لا توجد وظائف متاحة حالياً. يمكنك متابعة الصفحة لاحقاً.
+            مفيش وظائف متاحة دلوقتي. تابع الصفحة بعد أيام.
           </p>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {jobs.map((job) => {
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            {jobs.map((job, index) => {
               const isSelected = job.id === selected;
               return (
                 <article
                   key={job.id}
-                  className={`flex flex-col rounded-2xl border p-5 shadow-sm transition-colors ${
-                    isSelected ? "border-primary bg-primary/5" : "border-border bg-card"
-                  }`}
+                  className={`border-b border-border last:border-b-0 ${isSelected ? "bg-primary/5" : ""}`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-bold">{job.title}</h3>
-                      <p className="mt-1 text-xs text-muted-foreground">{job.department}</p>
+                  <div className="flex flex-wrap items-start gap-4 p-5 sm:p-6">
+                    <span className="mt-0.5 text-xs font-bold tabular-nums text-muted-foreground">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <h3 className="text-lg font-bold">{job.title}</h3>
+                        <span className="text-xs text-muted-foreground">{job.department}</span>
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        {job.city} ·{" "}
+                        {JOB_EMPLOYMENT_LABELS[job.employmentType as keyof typeof JOB_EMPLOYMENT_LABELS] ?? job.employmentType}
+                        {job.salaryRange ? ` · ${job.salaryRange}` : ""}
+                      </p>
+                      <p className="mt-3 text-sm leading-7 text-muted-foreground">{job.description}</p>
+                      <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                        <span className="font-semibold text-foreground">المطلوب: </span>
+                        {job.requirements}
+                      </p>
+                      <a
+                        href={`/careers?job=${encodeURIComponent(job.id)}#apply`}
+                        className={`mt-4 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline ${
+                          isSelected ? "text-primary" : "text-foreground"
+                        }`}
+                      >
+                        {isSelected ? "استمارة التقديم مفتوحة" : "قدّم على الوظيفة"}
+                        <span aria-hidden>←</span>
+                      </a>
                     </div>
-                    <span className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold text-primary">
-                      {(JOB_EMPLOYMENT_LABELS[job.employmentType as keyof typeof JOB_EMPLOYMENT_LABELS] ?? job.employmentType)}
-                    </span>
+                    {isSelected ? <span className="mt-1 h-2 w-2 rounded-full bg-primary" aria-hidden /> : null}
                   </div>
-
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="size-3.5" /> {job.city}
-                    </span>
-                    {job.salaryRange ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Wallet className="size-3.5" /> {job.salaryRange}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <p className="mt-3 text-sm leading-7 text-muted-foreground">{job.description}</p>
-                  <p className="mt-3 text-xs leading-6 text-muted-foreground">
-                    <span className="font-semibold text-foreground">المتطلبات: </span>
-                    {job.requirements}
-                  </p>
-
-                  <a
-                    href={`/careers?job=${encodeURIComponent(job.id)}#apply`}
-                    className={`mt-5 inline-flex w-fit items-center rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
-                      isSelected
-                        ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                        : "border border-border bg-background hover:bg-secondary/60"
-                    }`}
-                  >
-                    {isSelected ? "المطلوب تعبئة الاستمارة" : "قدّم الآن"}
-                  </a>
                 </article>
               );
             })}
@@ -115,15 +117,36 @@ export default async function CareersPage({
         )}
       </section>
 
-      {jobs.length > 0 ? (
-        <section id="apply" className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
-          <div className="mb-6 flex items-center gap-2">
-            <Sparkles className="size-5 text-primary" strokeWidth={1.8} />
-            <h2 className="text-lg font-bold">استمارة التقديم</h2>
+      <section className="rounded-2xl border border-primary/25 bg-primary/[0.03] p-5 sm:p-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-primary">استمارة التقديم</p>
+            <h2 className="mt-1 text-lg font-bold">اكتب لنا عن نفسك بصدق</h2>
           </div>
-          <CareerApplicationForm jobs={jobs.map((job) => ({ id: job.id, title: job.title }))} selectedJobId={selected} />
-        </section>
-      ) : null}
+          <a
+            href="https://wa.me/966500000000"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+          >
+            <MessageCircle className="size-4 text-primary" />
+            تسأل قبل ما تقدّم؟
+          </a>
+        </div>
+        {jobs.length > 0 ? (
+          <CareerApplicationForm
+            jobs={jobs.map((job) => ({ id: job.id, title: job.title }))}
+            selectedJobId={selected}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">مفيش وظائف مفتوحة دلوقتي.</p>
+        )}
+      </section>
+
+      <p className="flex items-center gap-2 border-t border-border pt-6 text-xs text-muted-foreground">
+        <Phone className="size-3.5 text-primary" />
+        أي استفسار عن الوظائف: 0555555555
+      </p>
     </div>
   );
 }

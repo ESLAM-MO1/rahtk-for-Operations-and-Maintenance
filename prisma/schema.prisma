@@ -226,6 +226,7 @@ model Order {
   company Company?    @relation(fields: [companyId], references: [id])
   items   OrderItem[]
   points  PointEntry[]
+  dispatches ShippingDispatch[]
 
   @@index([status, createdAt])
   @@index([userId])
@@ -613,6 +614,22 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 
   @@index([isActive, createdAt])
+}
+
+// ───────────────────────── تكامل الشحن ─────────────────────────
+
+model ShippingDispatch {
+  id           String   @id @default(cuid())
+  orderId      String   @unique
+  trackingCode String
+  status       String   @default("sent")
+  response     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
 }
 
 // ───────────────────────── التوظيف ─────────────────────────

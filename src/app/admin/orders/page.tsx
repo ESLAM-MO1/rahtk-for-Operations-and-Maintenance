@@ -4,6 +4,8 @@ import { updateOrderStatusAction } from "@/modules/admin/actions";
 import { selectClass } from "@/components/forms/field";
 import { formatSar } from "@/lib/money";
 import { formatNationalAddress, normalizeAddressSnapshot } from "@/lib/national-address";
+import { sendOrderToShippingAction } from "@/modules/shipping/actions";
+import { Truck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -15,15 +17,41 @@ const statuses = [
   { value: "cancelled", label: "ملغي" },
 ];
 
-export default async function AdminOrdersPage() {
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const pick = (key: string) => (typeof params[key] === "string" ? (params[key] as string) : "");
   const orders = await adminOrders();
 
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold">الطلبات</h1>
-        <p className="text-sm text-muted-foreground">{orders.length} طلب. حدّث الحالة بعد التواصل مع العميل.</p>
+        <p className="text-sm text-muted-foreground">{orders.length} طلب. حدّث الحالة بعد التواصل مع العميل، وأرسل الطلب لمنصة شحن راحتك.</p>
       </div>
+
+      {pick("shipping_sent") ? (
+        <p className="rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary">
+          تم إرسال الطلب إلى منصة شحن راحتك — رقم التتبع{" "}
+          <a
+            className="font-bold underline underline-offset-2"
+            href={`https://rahtk.net/pages/tracking.php?code=${encodeURIComponent(pick("shipping_sent"))}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            dir="ltr"
+          >
+            {pick("shipping_sent")}
+          </a>
+        </p>
+      ) : null}
+      {pick("shipping_error") ? (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          تعذّر إرسال الطلب للشحن: {pick("shipping_error")}
+        </p>
+      ) : null}
 
       {orders.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
@@ -72,6 +100,34 @@ export default async function AdminOrdersPage() {
                     <li key={item.id}>{item.nameAr} × {item.qty}</li>
                   ))}
                 </ul>
+
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary/40 px-3 py-2">
+                  {order.dispatches[0] ? (
+                    <p className="text-xs text-muted-foreground">
+                      أُرسل لشحن راحتك —{" "}
+                      <a
+                        className="font-semibold text-primary underline underline-offset-2"
+                        href={`https://rahtk.net/pages/tracking.php?code=${encodeURIComponent(order.dispatches[0].trackingCode)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        dir="ltr"
+                      >
+                        {order.dispatches[0].trackingCode}
+                      </a>
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-xs text-muted-foreground">لم يُرسل لمنصة الشحن بعد.</p>
+                      <form action={sendOrderToShippingAction}>
+                        <input type="hidden" name="orderId" value={order.id} />
+                        <Button type="submit" size="sm" variant="outline">
+                          <Truck className="size-4" />
+                          إرسال لشحن راحتك
+                        </Button>
+                      </form>
+                    </>
+                  )}
+                </div>
               </div>
             );
           })}
