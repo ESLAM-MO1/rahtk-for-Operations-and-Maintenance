@@ -15,6 +15,7 @@ import {
   type EntityType,
 } from "@/lib/labels";
 import { PhoneField } from "@/components/forms/phone-field";
+import { NationalAddressFields } from "@/components/forms/national-address-fields";
 
 const initial: FormState = { ok: false };
 
@@ -134,14 +135,10 @@ export function QuoteForm() {
           </Field>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="رقم الهوية / السجل التجاري" htmlFor="crNumber" hint="اختياري">
-            <Input id="crNumber" name="crNumber" placeholder="1012345678" dir="ltr" />
-          </Field>
-          <Field label="العنوان" htmlFor="address" hint="اختياري">
-            <Input id="address" name="address" placeholder="الحي، الشارع، رقم المبنى" />
-          </Field>
-        </div>
+        <Field label="رقم الهوية / السجل التجاري" htmlFor="crNumber" hint="اختياري">
+          <Input id="crNumber" name="crNumber" placeholder="1012345678" dir="ltr" />
+        </Field>
+        <NationalAddressFields optional title="العنوان الوطني (اختياري)" />
       </fieldset>
 
       {/* ── تفاصيل الطلب ───────────────────────────────────────────── */}

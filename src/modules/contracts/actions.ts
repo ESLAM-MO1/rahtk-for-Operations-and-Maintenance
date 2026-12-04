@@ -16,11 +16,23 @@ import {
   type ContractData,
 } from "@/lib/contract-template";
 import { sendContractEmail } from "@/lib/mail";
+import { readNationalAddress, formatNationalAddress } from "@/lib/national-address";
 import { notifyAdmins, notifyCustomer } from "@/modules/notifications/create";
 
 function str(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * The contract form shows the 7 national-address fields for each party, but
+ * older contracts only have a free-text line. Keep that line until at least
+ * three of the structured fields are actually filled in.
+ */
+function nationalAddressText(formData: FormData, prefix = ""): string {
+  const address = readNationalAddress(formData, prefix);
+  const filled = Object.values(address).filter((value) => value.trim().length > 0).length;
+  return filled >= 3 ? formatNationalAddress(address) : "";
 }
 
 function num(formData: FormData, key: string) {
@@ -30,14 +42,16 @@ function num(formData: FormData, key: string) {
 
 const contractSchema = z.object({
   firstPartyCr: z.string().trim().max(120).optional(),
-  firstPartyAddress: z.string().trim().max(200).optional(),
+  firstPartyAddress: z.string().trim().max(500).optional(),
+  firstPartyNationalAddress: z.string().trim().max(500).optional(),
   firstPartyEmail: z.string().trim().max(160).optional(),
   firstPartyRep: z.string().trim().max(120).optional(),
   clientName: z.string().trim().min(2, "اسم العميل مطلوب"),
   entityType: z.enum(ENTITY_TYPES),
   entityName: z.string().trim().max(160).optional(),
   crNumber: z.string().trim().max(80).optional(),
-  address: z.string().trim().max(240).optional(),
+  address: z.string().trim().max(500).optional(),
+  clientNationalAddress: z.string().trim().max(500).optional(),
   phone: z.string().trim().max(40).optional(),
   email: z.string().trim().max(160).optional(),
   rep: z.string().trim().max(160).optional(),
@@ -64,16 +78,21 @@ export async function saveContractAction(formData: FormData) {
     .map((value) => (typeof value === "string" ? value : ""))
     .filter((value) => (CONTRACT_SERVICE_TYPES as readonly { value: string }[]).some((t) => t.value === value));
 
+  const firstPartyNationalAddress = nationalAddressText(formData, "first-");
+  const clientNationalAddress = nationalAddressText(formData);
+
   const parsed = contractSchema.safeParse({
     firstPartyCr: str(formData, "firstPartyCr"),
-    firstPartyAddress: str(formData, "firstPartyAddress"),
+    firstPartyAddress: firstPartyNationalAddress || str(formData, "firstPartyAddress"),
+    firstPartyNationalAddress,
     firstPartyEmail: str(formData, "firstPartyEmail"),
     firstPartyRep: str(formData, "firstPartyRep"),
     clientName: str(formData, "clientName"),
     entityType: str(formData, "entityType"),
     entityName: str(formData, "entityName"),
     crNumber: str(formData, "crNumber"),
-    address: str(formData, "address"),
+    address: clientNationalAddress || str(formData, "address"),
+    clientNationalAddress,
     phone: str(formData, "phone"),
     email: str(formData, "email"),
     rep: str(formData, "rep"),

@@ -3,6 +3,7 @@ import { adminOrders } from "@/modules/admin/queries";
 import { updateOrderStatusAction } from "@/modules/admin/actions";
 import { selectClass } from "@/components/forms/field";
 import { formatSar } from "@/lib/money";
+import { formatNationalAddress, normalizeAddressSnapshot } from "@/lib/national-address";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function AdminOrdersPage() {
       ) : (
         <div className="space-y-3">
           {orders.map((order) => {
-            const address = (order.addressSnapshot ?? {}) as { name?: string; phone?: string; city?: string; district?: string };
+            const address = normalizeAddressSnapshot(order.addressSnapshot);
             return (
               <div key={order.id} className="rounded-xl border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -42,10 +43,14 @@ export default async function AdminOrdersPage() {
                     </p>
                   </div>
                   <div className="text-sm">
-                    <p>{order.user?.name ?? address.name ?? "زائر"}</p>
-                    <p className="text-xs text-muted-foreground">{order.user?.phone ?? address.phone}</p>
+                    <p>{order.user?.name ?? (typeof address.name === "string" && address.name ? address.name : "زائر")}</p>
                     <p className="text-xs text-muted-foreground">
-                      {address.city} — {address.district}
+                      {order.user?.phone ?? (typeof address.phone === "string" ? address.phone : "")}
+                    </p>
+                    <p className="max-w-md text-xs leading-5 text-muted-foreground">
+                      {address.buildingNumber || address.postalCode || address.shortAddress
+                        ? formatNationalAddress(address)
+                        : `${address.city ?? ""} — ${address.district ?? ""}`}
                     </p>
                   </div>
                   <div className="text-sm">

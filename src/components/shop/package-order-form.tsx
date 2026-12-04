@@ -5,6 +5,8 @@ import { CreditCard, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/forms/field";
+import { NationalAddressFields } from "@/components/forms/national-address-fields";
+import { readNationalAddress } from "@/lib/national-address";
 import { formatSar } from "@/lib/money";
 import { orderPackageWithCard } from "@/modules/packages/actions";
 
@@ -29,9 +31,7 @@ export function PackageOrderForm({ packageId, packageName, price, defaults }: Pr
         name: String(data.get("name") ?? ""),
         phone: String(data.get("phone") ?? ""),
         email: String(data.get("email") ?? ""),
-        city: String(data.get("city") ?? "الرياض"),
-        district: String(data.get("district") ?? ""),
-        street: String(data.get("street") ?? ""),
+        address: readNationalAddress(data),
       });
       if (result.ok && result.url) {
         window.location.href = result.url;
@@ -62,17 +62,7 @@ export function PackageOrderForm({ packageId, packageName, price, defaults }: Pr
       <Field label="البريد الإلكتروني" htmlFor="pkg-email" hint="نرسل لك تأكيد الطلب والفاتورة">
         <Input id="pkg-email" name="email" type="email" dir="ltr" required defaultValue={defaults.email} />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="المدينة" htmlFor="pkg-city">
-          <Input id="pkg-city" name="city" required defaultValue="الرياض" />
-        </Field>
-        <Field label="الحي" htmlFor="pkg-district">
-          <Input id="pkg-district" name="district" required />
-        </Field>
-        <Field label="الشارع" htmlFor="pkg-street">
-          <Input id="pkg-street" name="street" required />
-        </Field>
-      </div>
+      <NationalAddressFields />
 
       {error ? (
         <p className="border-s-2 border-destructive bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>

@@ -11,6 +11,11 @@ export type ReferralRow = {
   clientPhone: string;
   area: string;
   district: string;
+  street: string | null;
+  buildingNumber: string | null;
+  postalCode: string | null;
+  additionalNumber: string | null;
+  shortAddress: string | null;
   workplace: string | null;
   familySize: number | null;
   housingType: string;

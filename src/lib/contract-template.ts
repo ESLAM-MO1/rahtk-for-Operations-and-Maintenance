@@ -13,6 +13,8 @@ export type ContractData = {
   // الطرف الأول
   firstPartyCr: string;
   firstPartyAddress: string;
+  /** Seven-field Saudi National Address, rendered as labelled lines. */
+  firstPartyNationalAddress?: string;
   firstPartyEmail: string;
   firstPartyRep: string;
   // الطرف الثاني
@@ -21,6 +23,8 @@ export type ContractData = {
   entityName: string;
   crNumber: string;
   address: string;
+  /** Seven-field Saudi National Address, rendered as labelled lines. */
+  clientNationalAddress?: string;
   phone: string;
   email: string;
   rep: string;
@@ -84,6 +88,19 @@ function warrantyLabel(value: string) {
 
 function entityLabel(value: string) {
   return ENTITY_LABELS[value as EntityType] ?? value;
+}
+
+/**
+ * The national address is stored as "label: value" parts joined by " · ".
+ * In the printed contract every one of the 7 fields gets its own line.
+ */
+function addressLines(value: string | undefined, fallback: string): string {
+  if (!value || value === "—") return `العنوان: ${fallback}`;
+  return value
+    .split(" · ")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join("\n");
 }
 
 function servicesText(values: string[]) {
@@ -151,7 +168,7 @@ export function renderContractText(data: ContractData): string {
 
 الطرف الأول: شركة راحتك للتشغيل والصيانة
 السجل التجاري: ${data.firstPartyCr || "[................]"}
-العنوان: ${data.firstPartyAddress || "الرياض، المملكة العربية السعودية"}
+${addressLines(data.firstPartyNationalAddress, data.firstPartyAddress || "الرياض، المملكة العربية السعودية")}
 البريد الإلكتروني: ${data.firstPartyEmail || "faturatrahatik@gmail.com"}
 ويمثلها: ${data.firstPartyRep || "[اسم المفوض - الصفة]"}
 
@@ -159,7 +176,7 @@ export function renderContractText(data: ContractData): string {
 الاسم: ${data.clientName || "[يتم تعبئته تلقائيا من النموذج]"}
 نوع الجهة: ${serviceByCategory}${data.entityName ? ` — ${data.entityName}` : ""}
 رقم الهوية / السجل التجاري: ${data.crNumber || "[................]"}
-العنوان: ${data.address || "[................]"}
+${addressLines(data.clientNationalAddress, data.address || "[................]")}
 رقم الجوال: ${data.phone || "[................]"}
 البريد الإلكتروني: ${data.email || "[................]"}
 ممثل الجهة: ${data.rep || "[................]"}

@@ -10,6 +10,12 @@ import { ENTITY_TYPES } from "@/lib/labels";
 import { normalizePhone, phonePattern } from "@/lib/phone";
 import { notifyOrderCreated } from "@/lib/mail";
 import { HALALAS_PER_POINT } from "@/lib/points";
+import {
+  nationalAddressSchema,
+  optionalNationalAddressSchema,
+  readNationalAddress,
+  formatNationalAddress,
+} from "@/lib/national-address";
 import { notifyCustomer } from "@/modules/notifications/create";
 
 export type FormState = {
@@ -27,8 +33,7 @@ const quoteSchema = z.object({
   placeType: z.enum(ENTITY_TYPES),
   entityName: z.string().trim().optional(),
   crNumber: z.string().trim().optional(),
-  city: z.string().trim().optional(),
-  address: z.string().trim().optional(),
+  address: optionalNationalAddressSchema,
   duration: z.string().trim().optional(),
   note: z.string().trim().optional(),
 });
@@ -42,8 +47,7 @@ export async function submitQuote(_state: FormState, formData: FormData): Promis
     placeType: formData.get("placeType") ?? "company",
     entityName: formData.get("entityName") ?? "",
     crNumber: formData.get("crNumber") ?? "",
-    city: formData.get("city") ?? "",
-    address: formData.get("address") ?? "",
+    address: readNationalAddress(formData),
     duration: formData.get("duration") ?? "",
     note: formData.get("note") ?? "",
   });
@@ -55,6 +59,7 @@ export async function submitQuote(_state: FormState, formData: FormData): Promis
   const user = await getSessionUser();
   const company = parsed.data.company ? `الجهة: ${parsed.data.company}\n` : "";
   const note = `${company}${parsed.data.note ?? ""}`.trim();
+  const addr = parsed.data.address;
 
   const quote = await db.quote.create({
     data: {
@@ -65,8 +70,14 @@ export async function submitQuote(_state: FormState, formData: FormData): Promis
       placeType: parsed.data.placeType,
       entityName: parsed.data.entityName || parsed.data.company || null,
       crNumber: parsed.data.crNumber || null,
-      city: parsed.data.city || null,
-      address: parsed.data.address || null,
+      city: addr.city || null,
+      district: addr.district || null,
+      street: addr.street || null,
+      buildingNumber: addr.buildingNumber || null,
+      postalCode: addr.postalCode || null,
+      additionalNumber: addr.additionalNumber || null,
+      shortAddress: addr.shortAddress || null,
+      address: formatNationalAddress(addr) === "—" ? null : formatNationalAddress(addr),
       duration: parsed.data.duration || null,
       note: note || null,
       userId: user?.id ?? null,
@@ -84,7 +95,7 @@ const serviceSchema = z.object({
   placeType: z.enum(PLACE_TYPES),
   name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
   phone,
-  city: z.string().trim().min(2, "اكتب المدينة"),
+  address: nationalAddressSchema,
   preferredAt: z.string().optional(),
   note: z.string().trim().optional(),
 });
@@ -95,7 +106,7 @@ export async function submitServiceRequest(_state: FormState, formData: FormData
     placeType: formData.get("placeType") ?? "",
     name: formData.get("name") ?? "",
     phone: normalizePhone(formData.get("phone"), formData.get("phone-local")),
-    city: formData.get("city") ?? "",
+    address: readNationalAddress(formData),
     preferredAt: formData.get("preferredAt") ?? "",
     note: formData.get("note") ?? "",
   });
@@ -106,13 +117,20 @@ export async function submitServiceRequest(_state: FormState, formData: FormData
 
   const preferredAt = parsed.data.preferredAt ? new Date(parsed.data.preferredAt) : null;
 
+  const addr = parsed.data.address;
   await db.serviceRequest.create({
     data: {
       kind: parsed.data.kind,
       placeType: parsed.data.placeType,
       name: parsed.data.name,
       phone: parsed.data.phone,
-      city: parsed.data.city,
+      city: addr.city,
+      district: addr.district,
+      street: addr.street,
+      buildingNumber: addr.buildingNumber,
+      postalCode: addr.postalCode,
+      additionalNumber: addr.additionalNumber || null,
+      shortAddress: addr.shortAddress,
       preferredAt: preferredAt && !Number.isNaN(preferredAt.getTime()) ? preferredAt : null,
       note: parsed.data.note || null,
     },
@@ -157,10 +175,7 @@ const orderSchema = z.object({
   name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
   phone,
   email: z.string().trim().toLowerCase().email("أدخل بريداً إلكترونياً صحيحاً"),
-  city: z.string().trim().min(2, "اكتب المدينة"),
-  district: z.string().trim().min(2, "اكتب الحي"),
-  street: z.string().trim().min(3, "اكتب الشارع"),
-  details: z.string().trim().optional(),
+  address: nationalAddressSchema,
   note: z.string().trim().optional(),
   paymentMethod: z.enum(PAYMENT_METHODS),
   pointsToUse: z.coerce.number().int().min(0).max(100000).default(0),
@@ -238,10 +253,8 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
           name: data.name,
           phone: data.phone,
           email: data.email,
-          city: data.city,
-          district: data.district,
-          street: data.street,
-          details: data.details ?? "",
+          ...data.address,
+          details: formatNationalAddress(data.address),
         },
         items: {
           create: lines.map((line) => ({

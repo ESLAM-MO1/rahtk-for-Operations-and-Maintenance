@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field, selectClass } from "@/components/forms/field";
+import { NationalAddressFields } from "@/components/forms/national-address-fields";
+import type { NationalAddress } from "@/lib/national-address";
 import { saveContractAction } from "@/modules/contracts/actions";
 import {
   CONTRACT_DURATIONS,
@@ -28,6 +30,7 @@ export function AdminContractForm({
   entityType,
   entityName,
   address,
+  addressDefaults,
   initial,
 }: {
   quoteId: string;
@@ -38,6 +41,7 @@ export function AdminContractForm({
   entityType: string;
   entityName: string;
   address: string;
+  addressDefaults?: Partial<NationalAddress>;
   initial?: Partial<ContractData>;
 }) {
   const [selected, setSelected] = useState<string[]>(initial?.services ?? []);
@@ -67,9 +71,6 @@ export function AdminContractForm({
           <Field label="السجل التجاري" htmlFor="firstPartyCr">
             <Input id="firstPartyCr" name="firstPartyCr" defaultValue={initial?.firstPartyCr ?? ""} placeholder="1012345678" dir="ltr" />
           </Field>
-          <Field label="العنوان" htmlFor="firstPartyAddress">
-            <Input id="firstPartyAddress" name="firstPartyAddress" defaultValue={initial?.firstPartyAddress ?? "الرياض، المملكة العربية السعودية"} />
-          </Field>
           <Field label="البريد الإلكتروني" htmlFor="firstPartyEmail">
             <Input id="firstPartyEmail" name="firstPartyEmail" type="email" defaultValue={initial?.firstPartyEmail ?? "faturatrahatik@gmail.com"} dir="ltr" />
           </Field>
@@ -77,6 +78,17 @@ export function AdminContractForm({
             <Input id="firstPartyRep" name="firstPartyRep" defaultValue={initial?.firstPartyRep ?? ""} placeholder="اسم المفوض - الصفة" />
           </Field>
         </div>
+        <input
+          type="hidden"
+          name="firstPartyAddress"
+          defaultValue={initial?.firstPartyAddress ?? "الرياض، المملكة العربية السعودية"}
+        />
+        <NationalAddressFields
+          prefix="first-"
+          title="العنوان الوطني — الطرف الأول"
+          optional
+          defaults={{ city: "" }}
+        />
       </fieldset>
 
       {/* ── الطرف الثاني ────────────────────────────────────────── */}
@@ -107,9 +119,6 @@ export function AdminContractForm({
           <Field label="رقم الهوية / السجل التجاري" htmlFor="crNumber">
             <Input id="crNumber" name="crNumber" defaultValue={initial?.crNumber ?? ""} dir="ltr" />
           </Field>
-          <Field label="العنوان" htmlFor="address">
-            <Input id="address" name="address" defaultValue={initial?.address ?? address} />
-          </Field>
           <Field label="رقم الجوال" htmlFor="phone">
             <Input id="phone" name="phone" defaultValue={initial?.phone ?? phone} dir="ltr" />
           </Field>
@@ -120,6 +129,12 @@ export function AdminContractForm({
             <Input id="rep" name="rep" defaultValue={initial?.rep ?? ""} />
           </Field>
         </div>
+        <input type="hidden" name="address" defaultValue={initial?.address ?? address} />
+        <NationalAddressFields
+          title="العنوان الوطني — الطرف الثاني"
+          optional
+          defaults={addressDefaults}
+        />
       </fieldset>
 
       {/* ── نطاق الخدمات ────────────────────────────────────────── */}

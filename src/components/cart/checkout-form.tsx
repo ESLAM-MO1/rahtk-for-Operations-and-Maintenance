@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/forms/field";
+import { NationalAddressFields } from "@/components/forms/national-address-fields";
+import { readNationalAddress } from "@/lib/national-address";
 import { useCart } from "@/lib/cart";
 import { formatSar } from "@/lib/money";
 import { HALALAS_PER_POINT } from "@/lib/points";
@@ -44,10 +46,7 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
       name: String(data.get("name") ?? ""),
       phone: String(data.get("phone") ?? ""),
       email: String(data.get("email") ?? ""),
-      city: String(data.get("city") ?? ""),
-      district: String(data.get("district") ?? ""),
-      street: String(data.get("street") ?? ""),
-      details: String(data.get("details") ?? ""),
+      address: readNationalAddress(data),
       note: String(data.get("note") ?? ""),
       paymentMethod: payment,
       pointsToUse: usedPoints,
@@ -132,20 +131,7 @@ export function CheckoutForm({ defaults, shippingFlat, freeThreshold, paymentSta
         <Field label="البريد الإلكتروني" htmlFor="email" hint="نرسل لك تأكيد الطلب والفاتورة">
           <Input id="email" name="email" type="email" dir="ltr" required defaultValue={defaults.email} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="المدينة" htmlFor="city">
-            <Input id="city" name="city" required defaultValue="الرياض" />
-          </Field>
-          <Field label="الحي" htmlFor="district">
-            <Input id="district" name="district" required />
-          </Field>
-        </div>
-        <Field label="الشارع" htmlFor="street">
-          <Input id="street" name="street" required />
-        </Field>
-        <Field label="تفاصيل العنوان" htmlFor="details" hint="رقم المبنى، الدور، علامة قريبة">
-          <Input id="details" name="details" />
-        </Field>
+        <NationalAddressFields />
         <Field label="ملاحظات على الطلب" htmlFor="note" hint="اختياري">
           <Textarea id="note" name="note" rows={3} />
         </Field>

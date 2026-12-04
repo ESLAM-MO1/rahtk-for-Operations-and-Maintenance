@@ -9,6 +9,7 @@ import { Field, selectClass } from "@/components/forms/field";
 import { submitServiceRequest, type FormState } from "@/modules/requests/actions";
 import { PLACE_LABELS, PLACE_TYPES, SERVICE_LABELS, SERVICE_KINDS } from "@/lib/options";
 import { PhoneField } from "@/components/forms/phone-field";
+import { NationalAddressFields } from "@/components/forms/national-address-fields";
 
 const initial: FormState = { ok: false };
 
@@ -56,14 +57,10 @@ export function ServiceForm({ defaultKind }: { defaultKind?: string }) {
         </Field>
         <PhoneField id="phone" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="المدينة" htmlFor="city">
-          <Input id="city" name="city" required defaultValue="الرياض" />
-        </Field>
-        <Field label="الموعد المفضل" htmlFor="preferredAt" hint="اختياري">
-          <Input id="preferredAt" name="preferredAt" type="datetime-local" />
-        </Field>
-      </div>
+      <NationalAddressFields />
+      <Field label="الموعد المفضل" htmlFor="preferredAt" hint="اختياري">
+        <Input id="preferredAt" name="preferredAt" type="datetime-local" />
+      </Field>
       <Field label="تفاصيل إضافية" htmlFor="note" hint="اختياري">
         <Textarea id="note" name="note" rows={3} placeholder="مساحة المكان، عدد الأدوار، ملاحظات..." />
       </Field>

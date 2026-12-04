@@ -11,6 +11,8 @@ const companyLinks = [
   { label: "عروض الجملة", href: "/wholesale" },
   { label: "اطلب عرض سعر", href: "/quote" },
   { label: "رشّح عميلاً", href: "/referral" },
+  { label: "الوظائف", href: "/careers" },
+  { label: "التدريب والتأهيل", href: "/training" },
 ];
 
 const serviceLinks = [

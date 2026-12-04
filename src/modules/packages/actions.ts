@@ -6,6 +6,7 @@ import { reference } from "@/lib/reference";
 import { getSessionUser } from "@/lib/session";
 import { startCardPayment } from "@/modules/payments/actions";
 import { notifyOrderCreated } from "@/lib/mail";
+import { nationalAddressSchema, formatNationalAddress } from "@/lib/national-address";
 
 export type PackageOrderState = {
   ok: boolean;
@@ -19,9 +20,7 @@ const schema = z.object({
   name: z.string().trim().min(3, "الاسم 3 أحرف على الأقل"),
   phone: z.string().trim().min(9, "أدخل رقم جوال صحيح"),
   email: z.string().trim().toLowerCase().email("أدخل بريداً إلكترونياً صحيحاً"),
-  city: z.string().trim().min(2, "اكتب المدينة"),
-  district: z.string().trim().min(2, "اكتب الحي"),
-  street: z.string().trim().min(3, "اكتب الشارع"),
+  address: nationalAddressSchema,
 });
 
 export async function orderPackageWithCard(input: z.input<typeof schema>): Promise<PackageOrderState> {
@@ -92,10 +91,8 @@ export async function orderPackageWithCard(input: z.input<typeof schema>): Promi
             name: data.name,
             phone: data.phone,
             email: data.email,
-            city: data.city,
-            district: data.district,
-            street: data.street,
-            details: "",
+            ...data.address,
+            details: formatNationalAddress(data.address),
           },
           items: { create: itemsData },
         },

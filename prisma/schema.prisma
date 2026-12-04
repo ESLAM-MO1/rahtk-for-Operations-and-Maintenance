@@ -76,7 +76,11 @@ model Address {
   city     String
   district String
   street   String
-  details  String?
+  details  String? // legacy free-text, kept for old rows
+  buildingNumber   String?
+  postalCode       String?
+  additionalNumber String?
+  shortAddress     String?
   phone    String
   isDefault Boolean @default(false)
 
@@ -253,7 +257,13 @@ model Quote {
   placeType   String   @default("company")
   entityName  String?
   city        String?
-  address     String?
+  address     String? // legacy free-text, kept for old rows
+  district    String?
+  street      String?
+  buildingNumber   String?
+  postalCode       String?
+  additionalNumber String?
+  shortAddress     String?
   crNumber    String?
   duration    String?
   note        String?
@@ -292,6 +302,12 @@ model ServiceRequest {
   name        String
   phone       String
   city        String
+  district    String?
+  street      String?
+  buildingNumber   String?
+  postalCode       String?
+  additionalNumber String?
+  shortAddress     String?
   preferredAt DateTime?
   note        String?
   status      String   @default("new")
@@ -567,6 +583,11 @@ model Referral {
   clientPhone String
   area       String
   district   String
+  street     String?
+  buildingNumber   String?
+  postalCode       String?
+  additionalNumber String?
+  shortAddress     String?
   workplace String?
   familySize Int?
   housingType String
@@ -592,4 +613,122 @@ model NewsletterSubscriber {
   createdAt DateTime @default(now())
 
   @@index([isActive, createdAt])
+}
+
+// ───────────────────────── التوظيف ─────────────────────────
+
+model Job {
+  id             String   @id @default(cuid())
+  title          String
+  department     String
+  city           String   @default("الرياض")
+  employmentType String   @default("full_time") // full_time | part_time | remote | contract
+  description    String
+  requirements   String
+  salaryRange    String?
+  isActive       Boolean  @default(true)
+  position       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  applications CareerApplication[]
+
+  @@index([isActive, position])
+}
+
+model CareerApplication {
+  id         String @id @default(cuid())
+  number     String @unique
+  jobId      String
+  userId     String?
+  fullName   String
+  email      String
+  phone      String
+  nationalId String?
+
+  // العنوان الوطني
+  city             String
+  district         String
+  street           String
+  buildingNumber   String
+  postalCode       String
+  additionalNumber String?
+  shortAddress     String
+
+  experienceYears String?
+  expectedSalary  String?
+  availableFrom   String?
+  notes           String?
+
+  // CV stored in the database, never served from a public folder
+  cvBytes Bytes
+  cvName  String
+  cvMime  String
+  cvSize  Int
+
+  status    String   @default("new") // new | reviewing | interview | accepted | rejected
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, status])
+  @@index([status, createdAt])
+}
+
+// ───────────────────────── التدريب ─────────────────────────
+
+model TrainingCourse {
+  id          String    @id @default(cuid())
+  title       String
+  category    String    @default("general")
+  description String
+  duration    String
+  mode        String    @default("onsite") // onsite | online | hybrid
+  city        String    @default("الرياض")
+  venue       String?
+  startDate   DateTime?
+  price       Int       @default(0) // halalas
+  seats       Int       @default(20)
+  booked      Int       @default(0)
+  isActive    Boolean   @default(true)
+  position    Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  enrollments TrainingEnrollment[]
+
+  @@index([isActive, position])
+}
+
+model TrainingEnrollment {
+  id           String @id @default(cuid())
+  number       String @unique
+  courseId     String
+  userId       String?
+  fullName     String
+  email        String
+  phone        String
+  organization String?
+
+  // العنوان الوطني
+  city             String
+  district         String
+  street           String
+  buildingNumber   String
+  postalCode       String
+  additionalNumber String?
+  shortAddress     String
+
+  notes     String?
+  status    String   @default("new") // new | confirmed | waiting | cancelled | completed
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course TrainingCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, status])
+  @@index([status, createdAt])
 }

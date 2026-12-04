@@ -12,6 +12,7 @@ import {
   type ReferralStatus,
 } from "@/lib/labels";
 import { Phone, UserRound } from "lucide-react";
+import { formatNationalAddress } from "@/lib/national-address";
 
 export const dynamic = "force-dynamic";
 
@@ -156,7 +157,17 @@ export default async function AdminReferralsPage({
                     </span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {referral.area} — {referral.district} · {referral.housingType}
+                    {referral.shortAddress || referral.street
+                      ? formatNationalAddress({
+                          city: referral.area,
+                          district: referral.district,
+                          street: referral.street ?? "",
+                          buildingNumber: referral.buildingNumber ?? "",
+                          postalCode: referral.postalCode ?? "",
+                          additionalNumber: referral.additionalNumber ?? "",
+                          shortAddress: referral.shortAddress ?? "",
+                        })
+                      : `${referral.area} — ${referral.district}`} · {referral.housingType}
                     {referral.workplace ? ` · ${referral.workplace}` : ""}
                     {referral.familySize ? ` · ${referral.familySize} أفراد` : ""}
                   </p>

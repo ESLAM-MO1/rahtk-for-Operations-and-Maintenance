@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AdminContractForm } from "@/components/admin/admin-contract-form";
 import { adminSendChatMessageAction } from "@/modules/chat/actions";
 import type { ContractData } from "@/lib/contract-template";
+import type { NationalAddress } from "@/lib/national-address";
 
 export type AdminChatMessage = {
   id: string;
@@ -25,6 +26,7 @@ export function AdminConversation({
   entityType,
   entityName,
   address,
+  addressDefaults,
   messages,
   contractData,
 }: {
@@ -36,6 +38,7 @@ export function AdminConversation({
   entityType: string;
   entityName: string;
   address: string;
+  addressDefaults?: Partial<NationalAddress>;
   messages: AdminChatMessage[];
   contractData?: Partial<ContractData>;
 }) {
@@ -138,6 +141,7 @@ export function AdminConversation({
             entityType={entityType}
             entityName={entityName}
             address={address}
+            addressDefaults={addressDefaults}
             initial={contractData}
           />
         </div>

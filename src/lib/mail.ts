@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { env, site } from "@/lib/env";
 import { formatSar } from "@/lib/money";
 
-type MailInput = {
+export type MailInput = {
   to: string;
   subject: string;
   title: string;
@@ -12,6 +12,11 @@ type MailInput = {
   details?: { label: string; value: string }[];
   cta?: { label: string; href: string };
 };
+
+/** Generic branded mail for the modules that build their own copy. */
+export async function sendTemplatedMail(input: MailInput): Promise<void> {
+  await sendMail(input).catch(() => undefined);
+}
 
 function esc(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
@@ -252,7 +257,15 @@ export async function notifyReferralReceived(input: {
   to: string;
   number: string;
   referrerName: string;
-  clients: { name: string; phone: string; area: string; district: string; housingType: string; services: string[] }[];
+  clients: {
+    name: string;
+    phone: string;
+    area: string;
+    district: string;
+    address?: string;
+    housingType: string;
+    services: string[];
+  }[];
 }) {
   const rows = input.clients
     .map(
@@ -260,7 +273,7 @@ export async function notifyReferralReceived(input: {
         <tr>
           <td style="padding:8px 14px;border-bottom:1px solid #e8eeea;color:#123d2b;font-size:13px;font-weight:700;">${esc(client.name)}</td>
           <td style="padding:8px 14px;border-bottom:1px solid #e8eeea;color:#42544c;font-size:13px;" dir="ltr">${esc(client.phone)}</td>
-          <td style="padding:8px 14px;border-bottom:1px solid #e8eeea;color:#42544c;font-size:13px;">${esc(client.area)} — ${esc(client.district)}</td>
+          <td style="padding:8px 14px;border-bottom:1px solid #e8eeea;color:#42544c;font-size:13px;">${esc(client.address && client.address !== "—" ? client.address : `${client.area} — ${client.district}`)}</td>
           <td style="padding:8px 14px;border-bottom:1px solid #e8eeea;color:#42544c;font-size:13px;">${esc(client.housingType)}</td>
         </tr>`,
     )
@@ -310,7 +323,7 @@ export async function notifyReferralReceived(input: {
               <tr>
                 <th style="padding:10px 14px;background:#f2f7f4;color:#123d2b;font-size:12px;text-align:right;">العميل</th>
                 <th style="padding:10px 14px;background:#f2f7f4;color:#123d2b;font-size:12px;text-align:right;">الجوال</th>
-                <th style="padding:10px 14px;background:#f2f7f4;color:#123d2b;font-size:12px;text-align:right;">المنطقة</th>
+                <th style="padding:10px 14px;background:#f2f7f4;color:#123d2b;font-size:12px;text-align:right;">العنوان الوطني</th>
                 <th style="padding:10px 14px;background:#f2f7f4;color:#123d2b;font-size:12px;text-align:right;">نوع السكن</th>
               </tr>
               ${rows}

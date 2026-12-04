@@ -26,6 +26,7 @@ import {
   type QuoteStatus,
 } from "@/lib/labels";
 import type { ContractData } from "@/lib/contract-template";
+import { formatNationalAddress } from "@/lib/national-address";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +120,21 @@ export default async function AdminRequestsPage({
                         {ENTITY_LABELS[quote.placeType as EntityType] ?? quote.placeType}
                         {quote.entityName ? ` — ${quote.entityName}` : ""} · {quote.phone} · {date(quote.createdAt)}
                       </p>
+                      {(quote.shortAddress || quote.street || quote.address) ? (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {quote.shortAddress || quote.street
+                            ? formatNationalAddress({
+                                city: quote.city ?? "",
+                                district: quote.district ?? "",
+                                street: quote.street ?? "",
+                                buildingNumber: quote.buildingNumber ?? "",
+                                postalCode: quote.postalCode ?? "",
+                                additionalNumber: quote.additionalNumber ?? "",
+                                shortAddress: quote.shortAddress ?? "",
+                              })
+                            : quote.address}
+                        </p>
+                      ) : null}
                     </div>
                     <Badge variant="outline">{QUOTE_STATUS_LABELS[status] ?? quote.status}</Badge>
                   </div>
@@ -173,6 +189,15 @@ export default async function AdminRequestsPage({
                         entityType={quote.placeType}
                         entityName={quote.entityName ?? ""}
                         address={quote.address ?? ""}
+                        addressDefaults={{
+                          city: quote.city ?? "",
+                          district: quote.district ?? "",
+                          street: quote.street ?? "",
+                          buildingNumber: quote.buildingNumber ?? "",
+                          postalCode: quote.postalCode ?? "",
+                          additionalNumber: quote.additionalNumber ?? "",
+                          shortAddress: quote.shortAddress ?? "",
+                        }}
                         contractData={contractData}
                         messages={messages.map((message) => ({
                           id: message.id,
@@ -210,6 +235,19 @@ export default async function AdminRequestsPage({
                       {request.name} · {request.phone} · {request.city}
                       {request.preferredAt ? ` · ${date(request.preferredAt)}` : ""}
                     </p>
+                    {request.shortAddress || request.street ? (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {formatNationalAddress({
+                          city: request.city,
+                          district: request.district ?? "",
+                          street: request.street ?? "",
+                          buildingNumber: request.buildingNumber ?? "",
+                          postalCode: request.postalCode ?? "",
+                          additionalNumber: request.additionalNumber ?? "",
+                          shortAddress: request.shortAddress ?? "",
+                        })}
+                      </p>
+                    ) : null}
                   </div>
                   <form action={updateServiceStatusAction} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={request.id} />

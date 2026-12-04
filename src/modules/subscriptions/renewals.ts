@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { commerce } from "@/lib/env";
 import { reference } from "@/lib/reference";
+import { formatNationalAddress } from "@/lib/national-address";
 
 export type RenewalSummary = {
   processed: number;
@@ -49,14 +50,24 @@ export async function runSubscriptionRenewals(now = new Date()): Promise<Renewal
     const vat = Math.round((total * commerce.vatRate) / (100 + commerce.vatRate));
 
     const address = sub.user.addresses[0];
-    const addressSnapshot = address
+    const national = address
       ? {
-          name: sub.user.name,
-          phone: address.phone,
           city: address.city,
           district: address.district,
           street: address.street,
-          details: address.details ?? "",
+          buildingNumber: address.buildingNumber ?? "",
+          postalCode: address.postalCode ?? "",
+          additionalNumber: address.additionalNumber ?? "",
+          shortAddress: address.shortAddress ?? "",
+        }
+      : null;
+    const nationalText = national ? formatNationalAddress(national) : "—";
+    const addressSnapshot = address && national
+      ? {
+          name: sub.user.name,
+          phone: address.phone,
+          ...national,
+          details: nationalText === "—" ? (address.details ?? "") : nationalText,
         }
       : {
           name: sub.user.name,
@@ -64,6 +75,10 @@ export async function runSubscriptionRenewals(now = new Date()): Promise<Renewal
           city: "",
           district: "",
           street: "",
+          buildingNumber: "",
+          postalCode: "",
+          additionalNumber: "",
+          shortAddress: "",
           details: "عنوان الاشتراك — يؤكده الفريق قبل الشحن",
         };
 

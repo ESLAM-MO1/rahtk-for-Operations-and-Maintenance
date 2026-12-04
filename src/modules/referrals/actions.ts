@@ -9,7 +9,12 @@ import { reference } from "@/lib/reference";
 import { normalizePhone, phonePattern } from "@/lib/phone";
 import { notifyReferralReceived } from "@/lib/mail";
 import {
-  REFERRAL_AREAS,
+  optionalNationalAddressSchema,
+  formatNationalAddress,
+  type NationalAddress,
+  type NationalAddressKey,
+} from "@/lib/national-address";
+import {
   REFERRAL_HOUSING_TYPES,
   REFERRAL_SERVICES,
   REFERRAL_STATUSES,
@@ -18,11 +23,25 @@ import {
 
 const phone = z.string().trim().regex(phonePattern, "أدخل رقم جوال صحيح مع كود البلاد");
 
+/** Normalize the JSON address blob carried by the controlled client card. */
+function readClientAddress(raw: unknown): NationalAddress {
+  const obj = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const get = (key: NationalAddressKey) => (typeof obj[key] === "string" ? String(obj[key]).trim() : "");
+  return {
+    city: get("city"),
+    district: get("district"),
+    street: get("street"),
+    buildingNumber: get("buildingNumber"),
+    postalCode: get("postalCode"),
+    additionalNumber: get("additionalNumber"),
+    shortAddress: get("shortAddress"),
+  };
+}
+
 const clientSchema = z.object({
   clientName: z.string().trim().min(2, "اسم العميل مطلوب"),
   clientPhone: phone,
-  area: z.enum(REFERRAL_AREAS),
-  district: z.string().trim().min(2, "الحي مطلوب"),
+  address: optionalNationalAddressSchema,
   workplace: z.string().trim().optional(),
   familySize: z.number().int().min(1).max(50).optional(),
   housingType: z.enum(REFERRAL_HOUSING_TYPES),
@@ -58,8 +77,7 @@ export async function submitReferral(
       return {
         clientName: parsed.clientName ?? "",
         clientPhone: parsed.clientPhone ?? "",
-        area: parsed.area ?? "",
-        district: parsed.district ?? "",
+        address: readClientAddress(parsed.address),
         workplace: parsed.workplace ?? "",
         familySize: parsed.familySize ? Number(parsed.familySize) : undefined,
         housingType: parsed.housingType ?? "",
@@ -99,8 +117,13 @@ export async function submitReferral(
         referrerEmail: parsed.data.referrerEmail || null,
         clientName: client.clientName,
         clientPhone: client.clientPhone,
-        area: client.area,
-        district: client.district,
+        area: client.address.city || "غير محدد",
+        district: client.address.district || "",
+        street: client.address.street || null,
+        buildingNumber: client.address.buildingNumber || null,
+        postalCode: client.address.postalCode || null,
+        additionalNumber: client.address.additionalNumber || null,
+        shortAddress: client.address.shortAddress || null,
         workplace: client.workplace || null,
         familySize: client.familySize ?? null,
         housingType: client.housingType,
@@ -123,8 +146,9 @@ export async function submitReferral(
     clients: parsed.data.clients.map((client) => ({
       name: client.clientName,
       phone: client.clientPhone,
-      area: client.area,
-      district: client.district,
+      area: client.address.city || "غير محدد",
+      district: client.address.district || "",
+      address: formatNationalAddress(client.address),
       housingType: client.housingType,
       services: client.services,
     })),

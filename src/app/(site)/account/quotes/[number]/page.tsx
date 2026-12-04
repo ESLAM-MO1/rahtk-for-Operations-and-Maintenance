@@ -12,6 +12,7 @@ import { listChatMessages } from "@/modules/chat/queries";
 import { getContractByQuote } from "@/modules/contracts/queries";
 import { buildContractSections } from "@/lib/contract-sections";
 import { emptyContractData, type ContractData } from "@/lib/contract-template";
+import { formatNationalAddress } from "@/lib/national-address";
 import {
   ENTITY_LABELS,
   QUOTE_STATUS_LABELS,
@@ -56,7 +57,20 @@ export default async function QuoteDetailPage({ params }: { params: Promise<{ nu
     entityType: contract?.entityType ?? quote.placeType,
     entityName: contract?.entityName ?? quote.entityName ?? "",
     crNumber: quote.crNumber ?? "",
-    address: [quote.city, quote.address].filter(Boolean).join("، "),
+    address: (() => {
+      const formatted = formatNationalAddress({
+        city: quote.city ?? "",
+        district: quote.district ?? "",
+        street: quote.street ?? "",
+        buildingNumber: quote.buildingNumber ?? "",
+        postalCode: quote.postalCode ?? "",
+        additionalNumber: quote.additionalNumber ?? "",
+        shortAddress: quote.shortAddress ?? "",
+      });
+      return formatted !== "—"
+        ? formatted.split(" · ").join("\n")
+        : [quote.city, quote.address].filter(Boolean).join("، ");
+    })(),
   };
 
   const status = quote.status as QuoteStatus;

@@ -8,8 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field, selectClass } from "@/components/forms/field";
 import { submitReferral, type ReferralState } from "@/modules/referrals/actions";
 import { PhoneField } from "@/components/forms/phone-field";
+import { NationalAddressFields } from "@/components/forms/national-address-fields";
+import type { NationalAddress, NationalAddressKey } from "@/lib/national-address";
 import {
-  REFERRAL_AREAS,
   REFERRAL_HOUSING_TYPES,
   REFERRAL_SERVICES,
 } from "@/lib/labels";
@@ -21,8 +22,7 @@ type ClientDraft = {
   clientName: string;
   clientPhone: string;
   phoneLocal: string;
-  area: string;
-  district: string;
+  address: NationalAddress;
   workplace: string;
   familySize: string;
   housingType: string;
@@ -36,8 +36,15 @@ function blankClient(key: number): ClientDraft {
     clientName: "",
     clientPhone: "",
     phoneLocal: "",
-    area: "الرياض",
-    district: "",
+    address: {
+      city: "الرياض",
+      district: "",
+      street: "",
+      buildingNumber: "",
+      postalCode: "",
+      additionalNumber: "",
+      shortAddress: "",
+    },
     workplace: "",
     familySize: "",
     housingType: "شقة",
@@ -71,6 +78,14 @@ export function ReferralForm() {
 
   function updateClient(key: number, patch: Partial<ClientDraft>) {
     setClients((prev) => prev.map((client) => (client.key === key ? { ...client, ...patch } : client)));
+  }
+
+  function updateAddress(key: number, field: NationalAddressKey, value: string) {
+    setClients((prev) =>
+      prev.map((client) =>
+        client.key === key ? { ...client, address: { ...client.address, [field]: value } } : client,
+      ),
+    );
   }
 
   function toggleService(key: number, service: string) {
@@ -150,8 +165,7 @@ export function ReferralForm() {
                 value={JSON.stringify({
                   clientName: client.clientName,
                   clientPhone: client.clientPhone || client.phoneLocal,
-                  area: client.area,
-                  district: client.district,
+                  address: client.address,
                   workplace: client.workplace,
                   familySize: client.familySize ? Number(client.familySize) : undefined,
                   housingType: client.housingType,
@@ -179,30 +193,6 @@ export function ReferralForm() {
                     inputMode="numeric"
                     placeholder="05xxxxxxxx"
                     dir="ltr"
-                  />
-                </Field>
-                <Field label="المنطقة" htmlFor={`area-${client.key}`} required>
-                  <select
-                    id={`area-${client.key}`}
-                    value={client.area}
-                    onChange={(event) => updateClient(client.key, { area: event.target.value })}
-                    className={selectClass}
-                    required
-                  >
-                    {REFERRAL_AREAS.map((area) => (
-                      <option key={area} value={area}>
-                        {area}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="الحي" htmlFor={`district-${client.key}`} required>
-                  <Input
-                    id={`district-${client.key}`}
-                    value={client.district}
-                    onChange={(event) => updateClient(client.key, { district: event.target.value })}
-                    required
-                    placeholder="اسم الحي"
                   />
                 </Field>
                 <Field label="جهة العمل" htmlFor={`workplace-${client.key}`} hint="اختياري">
@@ -238,6 +228,16 @@ export function ReferralForm() {
                     ))}
                   </select>
                 </Field>
+              </div>
+
+              <div className="mt-5">
+                <NationalAddressFields
+                  prefix={`ref-${client.key}-`}
+                  title="العنوان الوطني (اختياري)"
+                  optional
+                  values={client.address}
+                  onChange={(field, value) => updateAddress(client.key, field, value)}
+                />
               </div>
 
               <div className="mt-4 space-y-2">
