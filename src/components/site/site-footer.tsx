@@ -6,6 +6,7 @@ import { Phone, Mail, MapPin } from "lucide-react";
 
 const companyLinks = [
   { label: "من نحن", href: "/about" },
+  { label: "الملف التعريفي", href: "/profile" },
   { label: "الجودة والشهادات", href: "/quality" },
   { label: "الباقات الجاهزة", href: "/packages" },
   { label: "عروض الجملة", href: "/wholesale" },
@@ -103,8 +104,17 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-border bg-background">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
-          <p>© {new Date().getFullYear()} راحتك للتشغيل والصيانة. جميع الحقوق محفوظة.</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
+          <div className="flex flex-wrap items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/vision2030.webp"
+              alt="رؤية المملكة العربية السعودية 2030"
+              title="رؤية المملكة العربية السعودية 2030"
+              className="h-10 w-auto rounded-md border border-black/5 object-contain shadow-sm"
+            />
+            <p>© {new Date().getFullYear()} راحتك للتشغيل والصيانة. جميع الحقوق محفوظة.</p>
+          </div>
           <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
             {paymentRow.map((item) => (
               <span key={item} className="rounded border border-border bg-secondary/60 px-2 py-1">

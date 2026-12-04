@@ -66,7 +66,7 @@ const items: EcosystemItem[] = [
     name: "تطبيق راحتك لطلبات",
     tagline: "تاجر / عميل / سائق",
     url: "#",
-    logo: "/brand/logo-clean.png",
+    logo: "/brand/logo-shipping.png",
     apps: [{ label: "التاجر" }, { label: "العميل" }, { label: "السائق" }],
     accent: "#2E7D5B",
   },
@@ -75,7 +75,7 @@ const items: EcosystemItem[] = [
     name: "تطبيق منصات راحتك",
     tagline: "كل المنصات من شاشة واحدة",
     url: "#",
-    logo: "/brand/logo-clean.png",
+    logo: "/brand/logo-fatoora.png",
     apps: [{ label: "منصات راحتك" }],
     accent: "#3B5BA9",
   },
@@ -148,6 +148,38 @@ export function EcosystemStrip() {
         >
           <ChevronDown className="size-4" />
         </button>
+
+        {/* الملف التعريفي — أيقونة PDF صغيرة */}
+        <div className="group relative mt-1 flex justify-center">
+          <a
+            href="/profile"
+            aria-label="الملف التعريفي"
+            title="الملف التعريفي"
+            className="flex size-9 items-center justify-center rounded-full border border-[#C9A227]/40 bg-[#1B5E3E] shadow-md transition duration-300 hover:scale-110 hover:border-[#C9A227]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/profile-icon.svg" alt="" className="size-6 object-contain" />
+          </a>
+          <div className="pointer-events-none absolute right-full top-1/2 mr-3 w-[216px] -translate-y-1/2 translate-x-1 rounded-xl border border-black/5 bg-white p-3 opacity-0 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100">
+            <p className="text-xs font-bold text-[#1B5E3E]">الملف التعريفي</p>
+            <p className="mt-1 text-[10px] leading-4 text-black/55">منظومة راحتك لخدمات الأعمال — PDF</p>
+            <div className="mt-2 flex gap-1.5">
+              <a
+                href="/profile"
+                className="flex-1 rounded-md bg-[#1B5E3E] px-2 py-1.5 text-center text-[10px] font-semibold text-white"
+              >
+                فتح الملف
+              </a>
+              <a
+                href="/rahtk-profile.pdf"
+                download="rahtk-profile.pdf"
+                className="flex-1 rounded-md border border-[#1B5E3E]/20 px-2 py-1.5 text-center text-[10px] font-semibold text-[#1B5E3E]"
+              >
+                تنزيل PDF
+              </a>
+            </div>
+          </div>
+        </div>
 
         {/* small green pointer, like the reference image */}
         <AnimatePresence>
