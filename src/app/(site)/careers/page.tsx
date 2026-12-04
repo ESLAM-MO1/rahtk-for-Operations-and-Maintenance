@@ -6,23 +6,23 @@ import { JOB_EMPLOYMENT_LABELS } from "@/lib/careers-training";
 
 export const metadata: Metadata = {
   title: "الوظائف والتوظيف",
-  description: "وظائف راحتك للتشغيل والصيانة — قدّم سيرتك الذاتية وتعرف المطلوب والراتب قبل التقديم.",
+  description: "وظائف راحتك للتشغيل والصيانة — قدّم سيرتك الذاتية وتعرّف على المطلوب والراتب قبل التقديم.",
 };
 
 export const dynamic = "force-dynamic";
 
 const steps = [
   {
-    title: "ابعت سيرتك",
-    text: "ارفع ملفك من تحت الصفحة. ولو مفيش خبرة سابقة في نفس المجال، اكتب كل اللي عملته قبل كده وخلينا نقرأه.",
+    title: "إرسال السيرة الذاتية",
+    text: "أرفق ملفك من الاستمارة أدناه. وإن لم تكن لديك خبرة سابقة في المجال نفسه، اذكر أعمالك السابقة ليطّلع عليها فريق التوظيف.",
   },
   {
     title: "مكالمة قصيرة",
-    text: "نتكلم حوالي عشر دقائق: خبرتك، الدوام اللي يناسبك، والمنطقة اللي تفضل الشغل فيها.",
+    text: "نتحدث نحو عشر دقائق عن خبرتك، ونظام العمل المناسب لك، والمنطقة التي تفضّل العمل فيها.",
   },
   {
     title: "رد واضح",
-    text: "نقول لك مقبول أو لأ، من غير ما تنتظر أسابيع. ولو احتجنا ترتيب مقابلة في الموقع نحددها معاك وقتها.",
+    text: "نُبلّغك بالقرار دون انتظار طويل. وإذا لزم الأمر، نحدّد موعد مقابلة في الموقع عند تواصلنا معك.",
   },
 ];
 
@@ -40,15 +40,15 @@ export default async function CareersPage({
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-10">
       <header className="max-w-3xl space-y-4">
         <p className="text-xs font-semibold text-primary">وظائف راحتك</p>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">شغل واضح، وفريق عارف شغله</h1>
+        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">فرص عمل في راحتك للتشغيل والصيانة</h1>
         <p className="text-base leading-8 text-muted-foreground">
-          بنشتغل في التنظيف والتشغيل والصيانة لعملاء في الرياض. قبل ما تقدّم، هتلاقي في كل إعلان
-          المطلوب منك والراتب وطبيعة الدوام. وأي سؤال تفضّل كلّمنا مباشرة على الأرقام في آخر الصفحة.
+          نعمل في مجالات التنظيف والتشغيل والصيانة، ونبحث عن من ينضم إلى فرقنا. قبل التقديم، تجد في كل إعلان
+          طبيعة العمل والمؤهلات المطلوبة والراتب. ولأي استفسار، تواصل معنا عبر الأرقام الواردة في نهاية الصفحة.
         </p>
       </header>
 
       <section className="border-y border-border py-6">
-        <h2 className="mb-5 text-sm font-bold">هيحصل إيه بعد ما تبعته؟</h2>
+        <h2 className="mb-5 text-sm font-bold">خطوات التقديم</h2>
         <div className="grid gap-0 md:grid-cols-3">
           {steps.map((step, index) => (
             <div key={step.title} className="border-border py-4 md:px-6 md:first:ps-0 md:last:pe-0 md:[&:not(:first-child)]:border-s">
@@ -62,13 +62,13 @@ export default async function CareersPage({
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-xl font-bold">الوظائف المطلوبة ({jobs.length})</h2>
-          <p className="text-xs text-muted-foreground">اختار الوظيفة، واستمارة التقديم هتفتح لك تحت.</p>
+          <h2 className="text-xl font-bold">الوظائف المتاحة ({jobs.length})</h2>
+          <p className="text-xs text-muted-foreground">اختر الوظيفة لتُفتح استمارة التقديم أدناه.</p>
         </div>
 
         {jobs.length === 0 ? (
           <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-            مفيش وظائف متاحة دلوقتي. تابع الصفحة بعد أيام.
+            لا توجد وظائف متاحة حالياً. تابع الصفحة لاحقاً.
           </p>
         ) : (
           <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -95,7 +95,7 @@ export default async function CareersPage({
                       </p>
                       <p className="mt-3 text-sm leading-7 text-muted-foreground">{job.description}</p>
                       <p className="mt-2 text-xs leading-6 text-muted-foreground">
-                        <span className="font-semibold text-foreground">المطلوب: </span>
+                        <span className="font-semibold text-foreground">المتطلبات: </span>
                         {job.requirements}
                       </p>
                       <a
@@ -104,7 +104,7 @@ export default async function CareersPage({
                           isSelected ? "text-primary" : "text-foreground"
                         }`}
                       >
-                        {isSelected ? "استمارة التقديم مفتوحة" : "قدّم على الوظيفة"}
+                        {isSelected ? "استمارة التقديم مفتوحة" : "التقديم على الوظيفة"}
                         <span aria-hidden>←</span>
                       </a>
                     </div>
@@ -121,7 +121,7 @@ export default async function CareersPage({
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-semibold text-primary">استمارة التقديم</p>
-            <h2 className="mt-1 text-lg font-bold">اكتب لنا عن نفسك بصدق</h2>
+            <h2 className="mt-1 text-lg font-bold">قدّم بياناتك بوضوح</h2>
           </div>
           <a
             href="https://wa.me/966500000000"
@@ -130,7 +130,7 @@ export default async function CareersPage({
             className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
             <MessageCircle className="size-4 text-primary" />
-            تسأل قبل ما تقدّم؟
+            هل لديك سؤال قبل التقديم؟
           </a>
         </div>
         {jobs.length > 0 ? (
@@ -139,13 +139,13 @@ export default async function CareersPage({
             selectedJobId={selected}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">مفيش وظائف مفتوحة دلوقتي.</p>
+          <p className="text-sm text-muted-foreground">لا توجد وظائف مفتوحة حالياً.</p>
         )}
       </section>
 
       <p className="flex items-center gap-2 border-t border-border pt-6 text-xs text-muted-foreground">
         <Phone className="size-3.5 text-primary" />
-        أي استفسار عن الوظائف: 0555555555
+        للاستفسار عن الوظائف: 0555555555
       </p>
     </div>
   );

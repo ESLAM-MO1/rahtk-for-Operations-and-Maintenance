@@ -26,7 +26,7 @@ export type TrainingMode = (typeof TRAINING_MODES)[number];
 
 export const TRAINING_MODE_LABELS: Record<TrainingMode, string> = {
   onsite: "حضوري",
-  online: "أونلاين",
+  online: "عبر الإنترنت",
   hybrid: "هجين",
 };
 

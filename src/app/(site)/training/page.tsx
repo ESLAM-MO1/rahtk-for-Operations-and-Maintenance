@@ -11,28 +11,28 @@ import {
 
 export const metadata: Metadata = {
   title: "التدريب والتأهيل",
-  description: "دورات راحتك العملية في النظافة والصيانة والسلامة وإدارة الفرق — سجّل واعرف التفاصيل قبل الحضور.",
+  description: "دورات راحتك العملية في النظافة والصيانة والسلامة وإدارة الفرق — سجّل وتعرّف على التفاصيل قبل الحضور.",
 };
 
 export const dynamic = "force-dynamic";
 
 function dateText(value: Date | null) {
-  if (!value) return "الموعد هيتم تحديده بعد التسجيل";
+  if (!value) return "سيُحدَّد الموعد بعد التسجيل";
   return new Intl.DateTimeFormat("ar-SA", { dateStyle: "medium" }).format(value);
 }
 
 const flow = [
   {
-    title: "هتعرف إيه قبل ما تبدأ",
-    text: "في بداية الدورة نقول لك بالظبط إيه اللي هتعمله، وإيه الأدوات اللي هتستخدمها، وقدّرنا وقتها كام ساعة.",
+    title: "ما الذي ستعرفه قبل البدء",
+    text: "نوضّح لك في بداية الدورة مهامها والأدوات المستخدمة ومدتها بالساعات.",
   },
   {
-    title: "هتجرّب بنفسك",
-    text: "الشرح قصير والتطبيق هو الأساس. هتشتغل على نفس المواد والمعدات اللي بنستخدمها في مواقع العملاء.",
+    title: "تطبيق عملي",
+    text: "الشرح موجز، والتطبيق هو الأساس. تتدرب على المواد والمعدات نفسها المستخدمة في مواقع العمل لدينا.",
   },
   {
-    title: "هتطلع بفكرة واضحة",
-    text: "في الآخر هتعرف تقرأ الموقع، وتفرّق بين الأعمال اليومية والتنظيف العميق، وتسأل عن أي حاجة محتاجها.",
+    title: "نتيجة واضحة",
+    text: "في النهاية ستتمكن من قراءة الموقع، والتمييز بين الأعمال اليومية والتنظيف العميق، وطرح ما تحتاج معرفته.",
   },
 ];
 
@@ -53,15 +53,15 @@ export default async function TrainingPage({
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-10">
       <header className="max-w-3xl space-y-4">
         <p className="text-xs font-semibold text-primary">تدريب راحتك</p>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">تعلّم الشغل من اللي بيمارسه</h1>
+        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">تعلّم العمل من ممارسيه</h1>
         <p className="text-base leading-8 text-muted-foreground">
-          دورات قصيرة عملية في النظافة والصيانة والسلامة وإدارة الفرق. السعر والمكان وعدد المقاعد
-          مكتوبين قدّم واضح. أي استفسار قبل التسجيل كلّمنا على الأرقام في آخر الصفحة.
+          دورات قصيرة عملية في النظافة والصيانة والسلامة وإدارة الفرق. تكون التكلفة والمكان وعدد المقاعد واضحة
+          قبل التسجيل. ولأي استفسار، تواصل معنا عبر الأرقام في نهاية الصفحة.
         </p>
       </header>
 
       <section className="border-y border-border py-6">
-        <h2 className="mb-5 text-sm font-bold">إيه اللي هيحصل في الدورة؟</h2>
+        <h2 className="mb-5 text-sm font-bold">ماذا تتضمن الدورة؟</h2>
         <div className="grid gap-0 md:grid-cols-3">
           {flow.map((item, index) => (
             <div key={item.title} className="border-border py-4 md:px-6 md:first:ps-0 md:last:pe-0 md:[&:not(:first-child)]:border-s">
@@ -76,12 +76,12 @@ export default async function TrainingPage({
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <h2 className="text-xl font-bold">الدورات المعروضة ({courses.length})</h2>
-          <p className="text-xs text-muted-foreground">المقاعد بتتحدّث فور كل تسجيل.</p>
+          <p className="text-xs text-muted-foreground">يُحدَّث عدد المقاعد بعد كل تسجيل.</p>
         </div>
 
         {courses.length === 0 ? (
           <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-            مفيش دورات معروضة دلوقتي.
+            لا توجد دورات معروضة حالياً.
           </p>
         ) : (
           <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -122,7 +122,7 @@ export default async function TrainingPage({
                       </div>
                       {full ? (
                         <p className="mt-4 text-sm font-semibold text-muted-foreground">
-                          اكتمل عدد المتدربين — متابعة الدورة القادمة
+                          اكتملت مقاعد الدورة — تابع الدورة القادمة
                         </p>
                       ) : (
                         <a
@@ -131,7 +131,7 @@ export default async function TrainingPage({
                             isSelected ? "text-primary" : "text-foreground"
                           }`}
                         >
-                          {isSelected ? "استمارة التسجيل مفتوحة" : "سجّل في الدورة"}
+                          {isSelected ? "استمارة التسجيل مفتوحة" : "التسجيل في الدورة"}
                           <span aria-hidden>←</span>
                         </a>
                       )}
@@ -148,7 +148,7 @@ export default async function TrainingPage({
       <section className="rounded-2xl border border-primary/25 bg-primary/[0.03] p-5 sm:p-8">
         <div className="mb-6">
           <p className="text-xs font-semibold text-primary">استمارة التسجيل</p>
-          <h2 className="mt-1 text-lg font-bold">اكتب بياناتك وهنتواصل معاك لتأكيد الحضور</h2>
+          <h2 className="mt-1 text-lg font-bold">أدخل بياناتك، وسنتواصل معك لتأكيد الحضور</h2>
         </div>
         {available.length > 0 ? (
           <TrainingEnrollmentForm
@@ -156,12 +156,12 @@ export default async function TrainingPage({
             selectedCourseId={selected}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">مفيش دورات مفتوحة للتسجيل دلوقتي.</p>
+          <p className="text-sm text-muted-foreground">لا توجد دورات مفتوحة للتسجيل حالياً.</p>
         )}
       </section>
 
       <p className="border-t border-border pt-6 text-xs text-muted-foreground">
-        أي استفسار عن الدورات أو التدريب داخل المنشآت: 0555555555
+        للاستفسار عن الدورات أو التدريب داخل المنشآت: 0555555555
       </p>
     </div>
   );
