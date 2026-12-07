@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+export PATH=/opt/flutter/bin:$PATH
+export PUB_CACHE=/srv/rahtk/shared/.pub-cache
+
+su - rahtk -s /bin/bash -c '
+set -o pipefail
+export PATH=/opt/flutter/bin:$PATH
+export PUB_CACHE=/srv/rahtk/shared/.pub-cache
+cd /srv/rahtk/staging/mobile
+
+echo "=== FORMAT CHECK ==="
+dart format --output=none --set-exit-if-changed lib test 2>&1 | tail -5
+
+echo "=== ANALYSE ==="
+flutter analyze --fatal-infos 2>&1 | tail -5
+
+echo "=== TESTS ==="
+flutter test 2>&1 | tail -3
+'

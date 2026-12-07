@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# راحتك — منصة التشغيل والصيانة
 
-## Getting Started
+## البنية
 
-First, run the development server:
+| المجلد | المحتوى |
+| --- | --- |
+| `front/` | موقع راحتك (Next.js + TypeScript + Tailwind) |
+| `back/` | واجهة API (Laravel + PHP) للموبايل |
+| `mobile/` | تطبيق راحتك (Flutter) |
+| `design/tokens.json` | ألوان وخطوط الهوية مشتركة بين الموقع والتطبيق |
+| `tooling/` | مولّد التوكنز وفاحص الكود |
+| `ops/` | سكربتات التشغيل |
+| `.github/workflows/` | فحص آلي لكل جزء |
+
+## التشغيل
 
 ```bash
+npm install --prefix front
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+أوامر الجذر `npm run build` و`npm start` تشغّل الموقع من `front/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## التطبيق
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
 
-## Learn More
+بنية التطبيق: `core/` للإعدادات والتوكنز والتوجيه، و`features/` لكل شاشة على حدة. الواجهة تستخدم Forui و google_nav_bar و flutter_chat_ui، بألوان الموقع من `design/tokens.json`.
 
-To learn more about Next.js, take a look at the following resources:
+## الواجهة الخلفية
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd back
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan test
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## التوكنز
 
-## Deploy on Vercel
+بعد تعديل `design/tokens.json`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+node tooling/build-tokens.mjs
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## النشر
+
+يتم النشر بعد التأكد محلياً وبعد موافقة صريحة. لا يتم رفع ملفات `.env` أو مفاتيح التوقيع إلى GitHub.

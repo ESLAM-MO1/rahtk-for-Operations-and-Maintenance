@@ -1,57 +1,75 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+front/node_modules/
+front/.next/
+front/out/
+front/build/
+front/.env*
+!front/.env.example
+front/*.tsbuildinfo
+front/next-env.d.ts
+front/coverage/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+back/vendor/
+back/node_modules/
+back/storage/*.key
+back/storage/logs/*.log
+back/storage/framework/cache/data/*
+back/storage/framework/sessions/*
+back/storage/framework/views/*
+back/storage/framework/testing/*
+back/bootstrap/cache/*.php
+back/public/build/
+back/public/storage
+back/public/hot
+back/.phpunit.cache/
+back/.phpunit.result.cache
+back/coverage/
+back/.env
+back/.env.*
+!back/.env.example
 
-# testing
-/coverage
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/coverage/
+mobile/ios/Pods/
+mobile/ios/.symlinks/
+mobile/ios/Flutter/Flutter.framework
+mobile/ios/Flutter/Flutter.podspec
+mobile/ios/Flutter/ephemeral/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+mobile/android/key.properties
 
-# next.js
-/.next/
-/out/
+tooling/node_modules/
 
-# production
-/build
-
-# misc
-.DS_Store
+*.jks
+*.keystore
+*.p12
 *.pem
+*.key
+!.gitkeep
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+.local/
+.opencode/
+AGENTS.md
+.claude/
+.cursor/
+.idea/
+.vscode/
+docs/
+internal/
+secrets/
+env/
+env.*
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
-
-# agent tooling stays local
-/.opencode
-/AGENTS.md
-/.claude
-/.cursor
-/.idea
-/.vscode
-
-# local data
-/uploads
-/.local
-
-# product/AI docs stay local
-/docs
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+*.iml
