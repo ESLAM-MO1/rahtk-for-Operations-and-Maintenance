@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Search, User, Phone, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
 import { CartLink } from "@/components/cart/cart-link";
@@ -33,8 +33,21 @@ export function SiteHeader({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className={cn("sticky top-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80", mobileOpen ? "z-[60]" : "z-40")}>
       {/* Top utility bar — dark green, inspired by the reference site's clean band */}
       <div className="bg-primary text-primary-foreground">
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-xs">
@@ -103,9 +116,9 @@ export function SiteHeader({
 
       {/* Mobile menu overlay */}
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-[70] md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute start-0 top-0 h-full w-80 max-w-[85vw] bg-background p-5 shadow-2xl">
+          <div className="absolute inset-x-0 top-0 h-full w-full overflow-y-auto bg-background p-5 shadow-2xl sm:inset-x-auto sm:end-0 sm:w-80 sm:max-w-[85vw]">
             <div className="mb-6 flex items-center justify-between">
               <Logo className="h-12 w-12" />
               <Button variant="ghost" size="icon" aria-label="إغلاق" onClick={() => setMobileOpen(false)}>

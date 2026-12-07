@@ -22,6 +22,9 @@ const schema = z.object({
   SMTP_FROM_NAME: z.string().optional(),
   SHIPPING_API_URL: z.string().url().optional(),
   SHIPPING_PARTNER_SECRET: z.string().optional(),
+  SMS_API_URL: z.string().url().optional(),
+  SMS_API_KEY: z.string().optional(),
+  SMS_SENDER: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

@@ -103,25 +103,26 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t border-border bg-background">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 text-xs text-muted-foreground sm:flex-row">
-          <div className="flex flex-wrap items-center gap-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/brand/vision2030.webp"
-              alt="رؤية المملكة العربية السعودية 2030"
-              title="رؤية المملكة العربية السعودية 2030"
-              className="h-10 w-auto rounded-md border border-black/5 object-contain shadow-sm"
-            />
-            <p>© {new Date().getFullYear()} راحتك للتشغيل والصيانة. جميع الحقوق محفوظة.</p>
+      {/* ── رؤية 2030 — شريط سفلي أخضر مثل الموقع المرجعي ─────────── */}
+      <div className="bg-[#0A5F4A] text-white/90">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/vision2030.webp"
+            alt="رؤية المملكة العربية السعودية 2030"
+            title="رؤية المملكة العربية السعودية 2030"
+            className="h-24 w-auto object-contain sm:h-28"
+          />
+          <div className="flex flex-col items-center gap-3 sm:items-end">
+            <p className="text-xs">© {new Date().getFullYear()} راحتك للتشغيل والصيانة. جميع الحقوق محفوظة.</p>
+            <p className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px]">
+              {paymentRow.map((item) => (
+                <span key={item} className="rounded border border-white/20 bg-white/10 px-2 py-1">
+                  {item}
+                </span>
+              ))}
+            </p>
           </div>
-          <p className="flex flex-wrap justify-center gap-x-3 gap-y-1">
-            {paymentRow.map((item) => (
-              <span key={item} className="rounded border border-border bg-secondary/60 px-2 py-1">
-                {item}
-              </span>
-            ))}
-          </p>
         </div>
       </div>
     </footer>

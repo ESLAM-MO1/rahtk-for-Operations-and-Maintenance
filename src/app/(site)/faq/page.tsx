@@ -4,7 +4,7 @@ import { listFaqs } from "@/modules/content/queries";
 
 export const metadata: Metadata = {
   title: "الأسئلة الشائعة",
-  description: "أجوبة عن التوصيل والجملة والضمان والاشتراكات في متجر راحتك.",
+  description: "الأسئلة الشائعة عن راحتك للتشغيل والصيانة: الخدمات، المنتجات، الطلب، التوصيل، الدفع، والعقود.",
 };
 
 export const dynamic = "force-dynamic";
@@ -14,10 +14,10 @@ export default async function FaqPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-10 px-4 py-10">
-      <header className="space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary/70">الدعم</p>
+      <header className="space-y-2 text-center">
         <h1 className="text-3xl font-bold sm:text-4xl">الأسئلة الشائعة</h1>
-        <p className="text-base text-muted-foreground">كل ما تحتاج معرفته قبل الطلب.</p>
+        <p className="text-base font-semibold text-foreground">راحتك للتشغيل والصيانة</p>
+        <p className="text-sm font-semibold text-primary">منظومة واحدة | علامة واحدة | وعد واحد: راحتك</p>
       </header>
 
       <div className="space-y-3">
@@ -27,10 +27,14 @@ export default async function FaqPage() {
               {faq.question}
               <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-45">+</span>
             </summary>
-            <p className="border-t border-border px-5 pb-5 pt-4 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
+            <p className="whitespace-pre-line border-t border-border px-5 pb-5 pt-4 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
           </details>
         ))}
       </div>
+
+      <p className="border-t border-border pt-8 text-center text-sm font-bold text-primary">
+        راحتك... منظومة واحدة، علامة واحدة، وعد واحد: راحتك
+      </p>
 
       <div className="rounded-2xl bg-secondary/40 p-6 text-center">
         <p className="font-bold">لم تجد إجابتك؟</p>

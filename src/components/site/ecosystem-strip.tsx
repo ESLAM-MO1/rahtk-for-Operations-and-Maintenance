@@ -26,15 +26,6 @@ const items: EcosystemItem[] = [
     accent: "#1B5E3E",
   },
   {
-    id: "shipping",
-    name: "منصة شحن راحتك",
-    tagline: "حلول الشحن والتوصيل الذكية",
-    url: "https://rahtk.net",
-    logo: "/brand/logo-shipping.png",
-    apps: [{ label: "شحن راحتك" }],
-    accent: "#1E4D8C",
-  },
-  {
     id: "injaza",
     name: "منصة إنجاز راحتك",
     tagline: "إدارة المشاريع والتشغيل",
@@ -53,24 +44,6 @@ const items: EcosystemItem[] = [
     accent: "#0F4C5C",
   },
   {
-    id: "academy",
-    name: "أكاديمية راحتك",
-    tagline: "تدريب وتأهيل فرق العمل",
-    url: "https://mithaqd.com",
-    logo: "/brand/logo-academy.png",
-    apps: [{ label: "أكاديمية راحتك" }],
-    accent: "#C9A227",
-  },
-  {
-    id: "orders",
-    name: "تطبيق راحتك لطلبات",
-    tagline: "تاجر / عميل / سائق",
-    url: "#",
-    logo: "/brand/logo-shipping.png",
-    apps: [{ label: "التاجر" }, { label: "العميل" }, { label: "السائق" }],
-    accent: "#2E7D5B",
-  },
-  {
     id: "platforms",
     name: "تطبيق منصات راحتك",
     tagline: "كل المنصات من شاشة واحدة",
@@ -78,6 +51,33 @@ const items: EcosystemItem[] = [
     logo: "/brand/logo-fatoora.png",
     apps: [{ label: "منصات راحتك" }],
     accent: "#3B5BA9",
+  },
+  {
+    id: "shipping",
+    name: "منصة شحن راحتك",
+    tagline: "حلول الشحن والتوصيل الذكية",
+    url: "https://rahtk.net",
+    logo: "/brand/logo-shipping.png",
+    apps: [{ label: "شحن راحتك" }],
+    accent: "#1E4D8C",
+  },
+  {
+    id: "maintenance",
+    name: "منصة راحتك للتشغيل والصيانة",
+    tagline: "تشغيل وصيانة ونظافة بمعايير ثابتة وجودة مضبوطة",
+    url: "https://rahatk.sa",
+    logo: "/brand/logo.png",
+    apps: [],
+    accent: "#2E7D5B",
+  },
+  {
+    id: "academy",
+    name: "منصة اكاديمية راحتك",
+    tagline: "تدريب وتأهيل فرق العمل",
+    url: "https://mithaqd.com",
+    logo: "/brand/logo-academy.png",
+    apps: [{ label: "أكاديمية راحتك" }],
+    accent: "#C9A227",
   },
 ];
 
@@ -101,7 +101,7 @@ export function EcosystemStrip() {
   return (
     <div
       dir="rtl"
-      className="fixed right-2 top-1/2 z-40 -translate-y-1/2 sm:right-4"
+      className="fixed left-2 top-1/2 z-40 -translate-y-1/2 sm:left-4"
       onMouseLeave={() => setHovered(null)}
     >
       <div className="relative flex flex-col items-center gap-1.5">
@@ -160,7 +160,7 @@ export function EcosystemStrip() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/profile-icon.svg" alt="" className="size-6 object-contain" />
           </a>
-          <div className="pointer-events-none absolute right-full top-1/2 mr-3 w-[216px] -translate-y-1/2 translate-x-1 rounded-xl border border-black/5 bg-white p-3 opacity-0 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100">
+          <div className="pointer-events-none absolute left-full top-1/2 ml-3 w-[216px] -translate-y-1/2 -translate-x-1 rounded-xl border border-black/5 bg-white p-3 opacity-0 shadow-[0_12px_36px_rgba(0,0,0,0.22)] transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100">
             <p className="text-xs font-bold text-[#1B5E3E]">الملف التعريفي</p>
             <p className="mt-1 text-[10px] leading-4 text-black/55">منظومة راحتك لخدمات الأعمال — PDF</p>
             <div className="mt-2 flex gap-1.5">
@@ -186,14 +186,14 @@ export function EcosystemStrip() {
           {active ? (
             <motion.span
               key="pointer"
-              initial={{ opacity: 0, x: 6 }}
+              initial={{ opacity: 0, x: -6 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 6 }}
-              className="absolute right-full top-1/2 -z-10 -translate-y-1/2 text-[#1B5E3E]"
+              exit={{ opacity: 0, x: -6 }}
+              className="absolute left-full top-1/2 -z-10 -translate-y-1/2 text-[#1B5E3E]"
               aria-hidden
             >
               <svg width="12" height="20" viewBox="0 0 12 20" fill="currentColor">
-                <path d="M0 10 12 0v20L0 10Z" />
+                <path d="M12 10 0 0v20L12 10Z" />
               </svg>
             </motion.span>
           ) : null}
@@ -204,11 +204,11 @@ export function EcosystemStrip() {
           {active && open !== null ? (
             <motion.div
               key={active.id}
-              initial={{ opacity: 0, x: 14, scale: 0.96 }}
+              initial={{ opacity: 0, x: -14, scale: 0.96 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 10, scale: 0.98 }}
+              exit={{ opacity: 0, x: -10, scale: 0.98 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute right-full top-1/2 mr-3 w-[248px] -translate-y-1/2 rounded-2xl border border-black/5 bg-white p-4 text-right shadow-[0_20px_60px_rgba(0,0,0,0.28)] sm:mr-4 sm:w-[286px]"
+              className="absolute left-full top-1/2 ml-3 w-[220px] -translate-y-1/2 rounded-2xl border border-black/5 bg-white p-4 text-right shadow-[0_20px_60px_rgba(0,0,0,0.28)] sm:ml-4 sm:w-[286px]"
               onMouseEnter={() => setHovered(open)}
             >
               <button

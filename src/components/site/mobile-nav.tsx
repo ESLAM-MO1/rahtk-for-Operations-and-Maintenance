@@ -17,9 +17,9 @@ export function MobileNav() {
       </Button>
 
       {open ? (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-[70] md:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <div className="absolute start-0 top-0 h-full w-80 max-w-[85vw] bg-background p-5 shadow-2xl">
+          <div className="absolute inset-x-0 top-0 h-full w-full overflow-y-auto bg-background p-5 shadow-2xl sm:inset-x-auto sm:end-0 sm:w-80 sm:max-w-[85vw]">
             <div className="mb-6 flex items-center justify-between">
               <Logo className="h-12 w-12" />
               <Button variant="ghost" size="icon" aria-label="إغلاق" onClick={() => setOpen(false)}>

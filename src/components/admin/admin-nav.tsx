@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, BriefcaseBusiness, Building2, ClipboardList, FileText, GraduationCap, LayoutDashboard, Package, RefreshCcw, Settings, ShoppingCart, Tags, UserRound, Users, UserPlus, Mail } from "lucide-react";
+import { Boxes, BriefcaseBusiness, Building2, ClipboardList, FileText, GraduationCap, LayoutDashboard, MessageSquare, Package, RefreshCcw, Settings, ShoppingCart, Tags, UserRound, Users, UserPlus, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/referrals", label: "ترشيحات العملاء", icon: UserPlus },
   { href: "/admin/careers", label: "التوظيف", icon: BriefcaseBusiness },
   { href: "/admin/training", label: "التدريب", icon: GraduationCap },
+  { href: "/admin/messages", label: "رسائل العملاء", icon: MessageSquare },
   { href: "/admin/newsletter", label: "النشرة البريدية", icon: Mail },
   { href: "/admin/products", label: "المنتجات", icon: Boxes },
   { href: "/admin/categories", label: "الأقسام", icon: Tags },
