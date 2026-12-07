@@ -2,11 +2,29 @@ abstract final class Strings {
   static const String locale = 'ar';
   static const String currencySymbol = 'ر.س';
 
-  static const String appName = 'راحتك';
-  static const String tagline = 'كل خدماتك في راحتك';
+  static const String appName = 'راحتك للتشغيل والصيانة';
+  static const String tagline = 'نظافة تريحك.. وصيانة تريح بالك';
+  static const String homeHeadline = 'نظافة تريحك.. وصيانة تريح بالك';
+  static const String homeBrief =
+      'من منظفات مصنعة بجودة ثابتة إلى فريق تشغيل وصيانة يوصلك في وقتك. سعر المفرد للبيت وسعر الكرتون للمدارس والمنشآت، بفاتورة واحدة ومشرف مسؤول.';
+  static const String shopNow = 'تسوق الآن';
+  static const String requestQuote = 'اطلب عرض سعر';
+  static const String store = 'المتجر';
+  static const String packages = 'الباقات';
+  static const String about = 'من نحن';
+  static const String faq = 'الأسئلة الشائعة';
+  static const String careers = 'الوظائف';
+  static const String training = 'التدريب';
+  static const String profile = 'الملف التعريفي';
+  static const String contact = 'تواصل معنا';
+  static const String more = 'المزيد';
+  static const String servicesTitle = 'تشغيل وصيانة تريح بالك';
+  static const String whyUs = 'لماذا راحتك؟';
+  static const String bestSellers = 'الأكثر مبيعاً';
+  static const String ourServices = 'خدماتنا';
 
   static const String navHome = 'الرئيسية';
-  static const String navServices = 'خدماتي';
+  static const String navServices = 'التشغيل والصيانة';
   static const String navPerks = 'مزايا';
   static const String navWallet = 'محفظتي';
   static const String navOrders = 'طلباتي';
@@ -24,7 +42,6 @@ abstract final class Strings {
   static const String topUp = 'شحن';
   static const String walletBalance = 'رصيد المحفظة';
   static const String platforms = 'المنصات';
-  static const String ourServices = 'خدماتنا';
 
   static const String invoicing = 'فاتورة راحتك';
   static const String invoicingBrief =

@@ -67,6 +67,7 @@ secrets/
 env/
 env.*
 
+*.apk
 *.log
 *.tmp
 .DS_Store

@@ -98,6 +98,6 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: RahtkApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text(Strings.ourServices), findsOneWidget);
+    expect(find.text(Strings.homeHeadline), findsOneWidget);
   });
 }
