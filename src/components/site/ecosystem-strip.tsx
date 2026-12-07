@@ -152,7 +152,9 @@ export function EcosystemStrip() {
         {/* الملف التعريفي — أيقونة PDF صغيرة */}
         <div className="group relative mt-1 flex justify-center">
           <a
-            href="/profile"
+            href="/rahtk-profile.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label="الملف التعريفي"
             title="الملف التعريفي"
             className="flex size-9 items-center justify-center rounded-full border border-[#C9A227]/40 bg-[#1B5E3E] shadow-md transition duration-300 hover:scale-110 hover:border-[#C9A227]"
@@ -165,7 +167,9 @@ export function EcosystemStrip() {
             <p className="mt-1 text-[10px] leading-4 text-black/55">منظومة راحتك لخدمات الأعمال — PDF</p>
             <div className="mt-2 flex gap-1.5">
               <a
-                href="/profile"
+                href="/rahtk-profile.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex-1 rounded-md bg-[#1B5E3E] px-2 py-1.5 text-center text-[10px] font-semibold text-white"
               >
                 فتح الملف

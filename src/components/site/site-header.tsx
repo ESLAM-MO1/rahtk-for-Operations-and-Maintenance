@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Search, User, Phone, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
 import { CartLink } from "@/components/cart/cart-link";
@@ -47,7 +48,8 @@ export function SiteHeader({
   }, [mobileOpen]);
 
   return (
-    <header className={cn("sticky top-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80", mobileOpen ? "z-[60]" : "z-40")}>
+    <>
+      <header className={cn("sticky top-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80", mobileOpen ? "z-[60]" : "z-40")}>
       {/* Top utility bar — dark green, inspired by the reference site's clean band */}
       <div className="bg-primary text-primary-foreground">
         <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 text-xs">
@@ -114,11 +116,19 @@ export function SiteHeader({
         </div>
       </div>
 
-      {/* Mobile menu overlay */}
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-[70] md:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute inset-x-0 top-0 h-full w-full overflow-y-auto bg-background p-5 shadow-2xl sm:inset-x-auto sm:end-0 sm:w-80 sm:max-w-[85vw]">
+      </header>
+
+      {/*
+        Mobile menu overlay. MUST stay outside <header>: the header uses
+        backdrop-blur, and any element with a backdrop-filter becomes the
+        containing block for position:fixed descendants — which used to clip
+        this overlay to the header's height instead of the whole viewport.
+      */}
+      {mobileOpen && typeof document !== "undefined"
+        ? createPortal(
+            <div className="fixed inset-0 z-[100] md:hidden" style={{ height: "100dvh" }}>
+          <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
+          <div className="absolute inset-x-0 top-0 h-[100dvh] w-full overflow-y-auto overscroll-contain bg-background p-5 shadow-2xl sm:inset-x-auto sm:end-0 sm:h-full sm:w-80 sm:max-w-[85vw]" dir="rtl">
             <div className="mb-6 flex items-center justify-between">
               <Logo className="h-12 w-12" />
               <Button variant="ghost" size="icon" aria-label="إغلاق" onClick={() => setMobileOpen(false)}>
@@ -151,9 +161,11 @@ export function SiteHeader({
                 </Link>
               ))}
             </div>
-          </div>
-        </div>
-      ) : null}
-    </header>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   );
 }

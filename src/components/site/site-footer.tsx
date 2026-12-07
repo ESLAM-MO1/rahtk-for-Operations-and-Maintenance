@@ -103,15 +103,18 @@ export function SiteFooter() {
         </div>
       </div>
 
-      {/* ── رؤية 2030 — شريط سفلي أخضر مثل الموقع المرجعي ─────────── */}
-      <div className="bg-[#0A5F4A] text-white/90">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-8 sm:flex-row sm:items-center">
+      {/* ── رؤية 2030 — شريط سفلي أخضر داكن مثل الموقع المرجعي ─────── */}
+      <div className="bg-[#09372C] text-white/90">
+        <div dir="ltr" className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 py-7 sm:flex-row sm:items-center">
+          {/* شعار شفاف عالي الدقة بدون خلفية مربعة باهتة */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/brand/vision2030.webp"
+            src="/brand/vision2030.png"
             alt="رؤية المملكة العربية السعودية 2030"
             title="رؤية المملكة العربية السعودية 2030"
-            className="h-24 w-auto object-contain sm:h-28"
+            width={1376}
+            height={952}
+            className="h-20 w-auto max-w-[220px] object-contain sm:h-24"
           />
           <div className="flex flex-col items-center gap-3 sm:items-end">
             <p className="text-xs">© {new Date().getFullYear()} راحتك للتشغيل والصيانة. جميع الحقوق محفوظة.</p>
