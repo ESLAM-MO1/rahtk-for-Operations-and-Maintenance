@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
+import '../../core/network/site_api.dart';
 import 'app_shell.dart';
 import 'data.dart';
 import 'ui.dart';
@@ -29,14 +30,37 @@ final class _QuoteScreenState extends State<QuoteScreen> {
     super.dispose();
   }
 
-  void submit() {
+  Future<void> submit() async {
+    final String name = nameController.text.trim();
+    final String phone = phoneController.text.trim();
+    final String details = detailsController.text.trim();
     final String text =
         'طلب عرض سعر\n'
-        'الاسم: ${nameController.text.trim()}\n'
-        'الجوال: ${phoneController.text.trim()}\n'
+        'الاسم: $name\n'
+        'الجوال: $phone\n'
         'الخدمة: $selectedService\n'
-        'التفاصيل: ${detailsController.text.trim()}';
-    launchUrl(
+        'التفاصيل: $details';
+
+    final String? number = await SiteApi().submitQuote(
+      name: name,
+      phone: phone,
+      service: selectedService,
+      note: details,
+    );
+
+    if (!mounted) {
+      return;
+    }
+    if (number != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تم إرسال الطلب $number إلى إدارة راحتك')),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تعذر الإرسال للخادم، سيتم فتح واتساب')),
+    );
+    await launchUrl(
       Uri.parse('${SiteData.whatsapp}?text=${Uri.encodeComponent(text)}'),
     );
   }
@@ -138,7 +162,7 @@ final class _QuoteScreenState extends State<QuoteScreen> {
             ),
             actions: <Widget>[
               rahtkButton(
-                'إرسال الطلب عبر واتساب',
+                'إرسال الطلب',
                 icon: Icons.send_outlined,
                 onPressed: submit,
               ),

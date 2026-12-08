@@ -1,7 +1,7 @@
 abstract final class AppConfig {
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://rahtk.sa/api/v1',
+    defaultValue: 'https://rahatk.sa/api/public',
   );
 
   static const Duration connectTimeout = Duration(seconds: 15);

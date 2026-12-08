@@ -100,7 +100,7 @@ final class _Hero extends StatelessWidget {
                   size: GFSize.SMALL,
                 ),
                 const SizedBox(height: AppSpacing.x3),
-                const GFTypography(
+                GFTypography(
                   text: SiteData.heroTitle,
                   type: GFTypographyType.typo2,
                   showDivider: false,
