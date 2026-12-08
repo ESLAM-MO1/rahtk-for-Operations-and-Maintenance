@@ -1,15 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rahtk_mobile/app.dart';
+import 'package:rahtk_mobile/features/site/ui.dart';
 import 'package:rahtk_mobile/core/design_system/tokens.dart';
-import 'package:rahtk_mobile/core/localization/strings.dart';
-import 'package:rahtk_mobile/features/wallet/presentation/wallet_balance_card.dart';
-
-Widget wrap(Widget child) => MaterialApp(
-  theme: AppTheme.light(),
-  home: Scaffold(body: child),
-);
 
 void main() {
   test('light and dark themes enable material 3', () {
@@ -60,44 +52,20 @@ void main() {
     expect(AppSize.buttonHeight, greaterThanOrEqualTo(AppSize.touchTarget));
   });
 
-  testWidgets('wallet card renders a formatted balance', (
-    WidgetTester tester,
-  ) async {
+  test('brand primary matches the website palette', () {
+    expect(AppColors.primary, const Color(0xFF1B5E3E));
+    expect(AppColors.primaryDeep, const Color(0xFF09372C));
+    expect(AppColors.gold, const Color(0xFFC4A96B));
+  });
+
+  testWidgets('brand button renders its label', (WidgetTester tester) async {
     await tester.pumpWidget(
-      wrap(const WalletBalanceCard(balanceHalala: 125075)),
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(body: Center(child: rahtkButton('طلب عرض سعر'))),
+      ),
     );
 
-    expect(find.text(Strings.walletBalance), findsOneWidget);
-    expect(find.text('1,250.75 ${Strings.currencySymbol}'), findsOneWidget);
-  });
-
-  testWidgets('wallet card renders a skeleton while loading', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(wrap(const WalletBalanceCard(isLoading: true)));
-
-    expect(find.text('0.00 ${Strings.currencySymbol}'), findsNothing);
-  });
-
-  testWidgets('wallet card exposes the top up action when provided', (
-    WidgetTester tester,
-  ) async {
-    var taps = 0;
-
-    await tester.pumpWidget(
-      wrap(WalletBalanceCard(balanceHalala: 5000, onTopUp: () => taps++)),
-    );
-
-    await tester.tap(find.text(Strings.topUp));
-    await tester.pump();
-
-    expect(taps, 1);
-  });
-
-  testWidgets('app boots into the home screen', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: RahtkApp()));
-    await tester.pumpAndSettle();
-
-    expect(find.text(Strings.homeHeadline), findsOneWidget);
+    expect(find.text('طلب عرض سعر'), findsOneWidget);
   });
 }

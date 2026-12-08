@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
 import 'app_shell.dart';
 import 'data.dart';
+import 'ui.dart';
 
 final class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -18,76 +19,56 @@ final class ProfileScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.x10),
         children: <Widget>[
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(AppSpacing.x4),
-            padding: const EdgeInsets.all(AppSpacing.x5),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(AppRadius.sheet),
-            ),
-            child: Column(
+          const SizedBox(height: AppSpacing.x4),
+          rahtkCard(
+            color: AppColors.primary,
+            content: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  'الملف التعريفي لمنظومة راحتك',
-                  style: AppTypography.headline.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
+                const GFTypography(
+                  text: 'الملف التعريفي لمنظومة راحتك',
+                  type: GFTypographyType.typo3,
+                  showDivider: false,
+                  textColor: AppColors.onPrimary,
+                  fontWeight: FontWeight.w700,
                 ),
                 const SizedBox(height: AppSpacing.x2),
                 Text(
                   'تعرّف على منظومة راحتك: التصنيع، التشغيل والصيانة، المتجر، الفاتورة، والتدريب في ملف واحد.',
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.onPrimary,
+                  style: TextStyle(
+                    color: AppColors.onPrimary.withValues(alpha: 0.9),
+                    fontSize: 13,
+                    height: 1.7,
                   ),
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FCard(
-              child: FButton(
-                onPress: () => launchUrl(Uri.parse(SiteData.profilePdf)),
-                child: const Text('فتح الملف التعريفي (PDF)'),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x6),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: Text('ما تشمله المنظومة', style: AppTypography.title),
-          ),
-          const SizedBox(height: AppSpacing.x3),
-          for (final String item in SiteData.stats)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.x4,
-                0,
-                AppSpacing.x4,
-                AppSpacing.x2,
-              ),
-              child: FCard(
-                child: Row(
-                  children: <Widget>[
-                    const Icon(
-                      Icons.verified_outlined,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: AppSpacing.x3),
-                    Expanded(child: Text(item, style: AppTypography.label)),
-                  ],
+          rahtkCard(
+            content: Column(
+              children: <Widget>[
+                rahtkButton(
+                  'فتح الملف التعريفي (PDF)',
+                  icon: Icons.picture_as_pdf_outlined,
+                  onPressed: () => launchUrl(Uri.parse(SiteData.profilePdf)),
                 ),
-              ),
+                const SizedBox(height: AppSpacing.x2),
+                rahtkButton(
+                  'اطلب نسخة عبر واتساب',
+                  type: GFButtonType.outline,
+                  icon: Icons.chat_outlined,
+                  onPressed: () => launchUrl(Uri.parse(SiteData.whatsapp)),
+                ),
+              ],
             ),
-          const SizedBox(height: AppSpacing.x4),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => launchUrl(Uri.parse(SiteData.whatsapp)),
-              child: const Text('اطلب نسخة عبر واتساب'),
+          ),
+          rahtkSectionTitle('ما تشمله المنظومة'),
+          rahtkCard(
+            content: Column(
+              children: <Widget>[
+                for (final String item in SiteData.stats)
+                  rahtkRow(icon: Icons.verified_outlined, title: item),
+              ],
             ),
           ),
         ],

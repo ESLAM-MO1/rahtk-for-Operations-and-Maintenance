@@ -1,113 +1,108 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
 import 'app_shell.dart';
 import 'data.dart';
+import 'ui.dart';
 
-final class ShopScreen extends StatefulWidget {
+final class ShopScreen extends StatelessWidget {
   const ShopScreen({super.key});
 
   @override
-  State<ShopScreen> createState() => _ShopScreenState();
-}
-
-final class _ShopScreenState extends State<ShopScreen> {
-  final TextEditingController _search = TextEditingController();
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final List<String> categories = SiteData.categories
-        .where((String item) => item.contains(_search.text.trim()))
-        .toList();
-
     return SiteShell(
       tab: 2,
       title: Strings.store,
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.x10),
         children: <Widget>[
+          const SizedBox(height: AppSpacing.x4),
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.x4),
-            child: Column(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+            child: GFSearchBar<String>(
+              searchList: SiteData.categories,
+              searchBoxInputDecoration: InputDecoration(
+                filled: true,
+                fillColor: AppColors.surfaceRaised,
+                prefixIcon: const Icon(Icons.search, color: AppColors.primary),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.x4,
+                  vertical: AppSpacing.x3,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+              ),
+              overlaySearchListItemBuilder: (String item) {
+                return GFListTile(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x4,
+                    vertical: AppSpacing.x3,
+                  ),
+                  titleText: item,
+                );
+              },
+              searchQueryBuilder: (String query, List<String> list) {
+                return list
+                    .where((String item) => item.contains(query))
+                    .toList();
+              },
+              onItemSelected: (String item) {},
+            ),
+          ),
+          rahtkSectionTitle('أقسام المتجر'),
+          rahtkCard(
+            content: Column(
+              children: <Widget>[
+                for (final String category in SiteData.categories)
+                  rahtkRow(
+                    icon: Icons.local_offer_outlined,
+                    title: category,
+                    onTap: () =>
+                        launchUrl(Uri.parse('${SiteData.baseUrl}/shop')),
+                  ),
+              ],
+            ),
+          ),
+          rahtkCard(
+            content: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text('متجر راحتك', style: AppTypography.headline),
-                const SizedBox(height: AppSpacing.x2),
-                const Text(
-                  'منتجات مصنعنا مباشرة إليك بأسعار المصنع. اختر من أقسام النظافة الثمانية، وأضف الكرتون لطلب الجملة.',
-                  style: AppTypography.body,
+                Text(
+                  'الشراء من المتجر',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.x4),
-                TextField(
-                  controller: _search,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    hintText: 'ابحث عن منتج...',
-                    prefixIcon: const Icon(
-                      Icons.search,
-                      color: AppColors.primary,
-                    ),
-                    filled: true,
-                    fillColor: AppColors.surfaceRaised,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.control),
-                      borderSide: const BorderSide(color: AppColors.border),
-                    ),
+                SizedBox(height: AppSpacing.x2),
+                Text(
+                  'الأسعار تشمل ضريبة القيمة المضافة، والدفع متاح بمدى وفيزا وماستركارد والتحويل البنكي والدفع عند الاستلام.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.7,
                   ),
                 ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: Text(
-              '${categories.length} قسم متاح — الأسعار تشمل ضريبة القيمة المضافة',
-              style: AppTypography.caption,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x3),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisExtent: 132,
-              crossAxisSpacing: AppSpacing.x3,
-              mainAxisSpacing: AppSpacing.x3,
-            ),
-            itemCount: categories.length,
-            itemBuilder: (BuildContext context, int index) {
-              return FCard(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    const CircleAvatar(
-                      radius: 26,
-                      backgroundColor: AppColors.primaryContainer,
-                      child: Icon(
-                        Icons.cleaning_services_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.x3),
-                    Text(
-                      categories[index],
-                      textAlign: TextAlign.center,
-                      style: AppTypography.label,
-                    ),
-                  ],
-                ),
-              );
-            },
+            actions: <Widget>[
+              rahtkButton(
+                'فتح المتجر',
+                icon: Icons.shopping_bag_outlined,
+                onPressed: () =>
+                    launchUrl(Uri.parse('${SiteData.baseUrl}/shop')),
+              ),
+            ],
           ),
         ],
       ),

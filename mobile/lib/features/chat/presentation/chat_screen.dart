@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_core/flutter_chat_core.dart';
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/design_system/tokens.dart';
 import '../../../core/localization/strings.dart';
 
 final class ChatScreen extends StatefulWidget {
@@ -15,33 +16,50 @@ final class ChatScreen extends StatefulWidget {
 }
 
 final class _ChatScreenState extends State<ChatScreen> {
-  final InMemoryChatController _chatController = InMemoryChatController();
-  final Uuid _uuid = const Uuid();
+  final InMemoryChatController chatController = InMemoryChatController();
+  final Uuid uuid = const Uuid();
 
   @override
   void dispose() {
-    _chatController.dispose();
+    chatController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return FScaffold(
-      header: FHeader.nested(
-        title: const Text(Strings.supportChat),
-        prefixes: <Widget>[FHeaderAction.back(onPress: () => context.pop())],
+    return Scaffold(
+      backgroundColor: AppColors.surfaceSunken,
+      appBar: GFAppBar(
+        backgroundColor: AppColors.primaryDeep,
+        elevation: 0,
+        leading: GFIconButton(
+          icon: const Icon(
+            Icons.arrow_forward,
+            color: AppColors.onPrimary,
+            size: 20,
+          ),
+          type: GFButtonType.transparent,
+          onPressed: () => context.pop(),
+        ),
+        title: const GFTypography(
+          text: Strings.supportChat,
+          type: GFTypographyType.typo5,
+          showDivider: false,
+          textColor: AppColors.onPrimary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
-      child: Chat(
+      body: Chat(
         currentUserId: 'me',
         resolveUser: (id) async => User(
           id: id,
           name: id == 'me' ? Strings.appName : Strings.supportAgent,
         ),
-        chatController: _chatController,
+        chatController: chatController,
         onMessageSend: (text) async {
-          await _chatController.insertMessage(
+          await chatController.insertMessage(
             Message.text(
-              id: _uuid.v4(),
+              id: uuid.v4(),
               authorId: 'me',
               text: text,
               createdAt: DateTime.now(),

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
 import '../../core/routing/app_router.dart';
 import 'app_shell.dart';
+import 'ui.dart';
 
 final class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -58,34 +59,39 @@ final class MoreScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.x10),
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.x4),
-            child: Text('كل خدمات راحتك', style: AppTypography.headline),
+          const SizedBox(height: AppSpacing.x4),
+          rahtkCard(
+            content: Column(
+              children: <Widget>[
+                for (final entry in entries)
+                  rahtkRow(
+                    icon: entry.icon,
+                    title: entry.label,
+                    onTap: () => context.push(entry.route),
+                  ),
+              ],
+            ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FCard(
-              child: Column(
-                children: <Widget>[
-                  for (final entry in entries)
-                    FTile(
-                      prefix: CircleAvatar(
-                        backgroundColor: AppColors.primaryContainer,
-                        child: Icon(
-                          entry.icon,
-                          color: AppColors.primary,
-                          size: 20,
-                        ),
-                      ),
-                      title: Text(entry.label, style: AppTypography.label),
-                      suffix: const Icon(
-                        Icons.chevron_left,
-                        color: AppColors.textSecondary,
-                      ),
-                      onPress: () => context.push(entry.route),
-                    ),
-                ],
-              ),
+          rahtkCard(
+            content: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                GFTypography(
+                  text: 'راحتك للتشغيل والصيانة',
+                  type: GFTypographyType.typo5,
+                  showDivider: false,
+                  textColor: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+                SizedBox(height: AppSpacing.x2),
+                Text(
+                  'النسخة 1.0.0 — ${Strings.tagline}',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

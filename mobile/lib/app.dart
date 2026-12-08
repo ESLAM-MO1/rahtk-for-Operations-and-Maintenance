@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:forui/forui.dart';
 
-import 'core/design_system/theme.dart';
 import 'core/design_system/tokens.dart';
 import 'core/localization/strings.dart';
 import 'core/routing/app_router.dart';
@@ -12,27 +10,24 @@ final class RahtkApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FTheme(
-      data: AppForuiTheme.light(),
-      child: MaterialApp.router(
-        title: Strings.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light(),
-        darkTheme: AppTheme.dark(),
-        themeMode: ThemeMode.system,
-        locale: const Locale('ar'),
-        supportedLocales: const <Locale>[Locale('ar')],
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        builder: (BuildContext context, Widget? child) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
-        ),
-        routerConfig: appRouter,
+    return MaterialApp.router(
+      title: Strings.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
+      locale: const Locale('ar'),
+      supportedLocales: const <Locale>[Locale('ar')],
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (BuildContext context, Widget? child) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: child ?? const SizedBox.shrink(),
       ),
+      routerConfig: appRouter,
     );
   }
 }

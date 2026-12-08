@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
 
@@ -15,45 +15,54 @@ final class SiteShell extends StatelessWidget {
     required this.child,
     super.key,
   });
+
   final int tab;
   final String title;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return FScaffold(
-      header: FHeader(
+    return Scaffold(
+      backgroundColor: AppColors.surfaceSunken,
+      appBar: GFAppBar(
+        backgroundColor: AppColors.primaryDeep,
+        elevation: 0,
+        centerTitle: false,
         title: Row(
           children: <Widget>[
-            ClipRRect(
+            GFAvatar(
+              size: 34,
+              shape: GFAvatarShape.square,
               borderRadius: BorderRadius.circular(AppRadius.control),
-              child: Image.network(
-                SiteData.logo,
-                width: 36,
-                height: 36,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.storefront_outlined),
-              ),
+              backgroundColor: AppColors.surfaceRaised,
+              backgroundImage: const NetworkImage(SiteData.logo),
             ),
             const SizedBox(width: AppSpacing.x3),
             Expanded(
-              child: Text(
-                title,
-                style: AppTypography.title,
-                overflow: TextOverflow.ellipsis,
+              child: GFTypography(
+                text: title,
+                type: GFTypographyType.typo5,
+                showDivider: false,
+                textColor: AppColors.onPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
         ),
-        suffixes: <Widget>[
-          FHeaderAction(
-            icon: const Icon(Icons.chat_bubble_outline),
-            onPress: () => context.push(AppRoutes.chat),
+        actions: <Widget>[
+          GFIconButton(
+            icon: const Icon(
+              Icons.chat_bubble_outline,
+              color: AppColors.onPrimary,
+              size: 20,
+            ),
+            type: GFButtonType.transparent,
+            onPressed: () => context.push(AppRoutes.chat),
           ),
+          const SizedBox(width: AppSpacing.x2),
         ],
       ),
-      footer: GNav(
+      bottomNavigationBar: GNav(
         selectedIndex: tab,
         onTabChange: (int index) {
           switch (index) {
@@ -84,7 +93,7 @@ final class SiteShell extends StatelessWidget {
           GButton(icon: Icons.grid_view_outlined, text: Strings.more),
         ],
       ),
-      child: child,
+      body: SafeArea(top: false, child: child),
     );
   }
 }

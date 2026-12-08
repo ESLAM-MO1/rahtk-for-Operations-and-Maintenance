@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
 import 'app_shell.dart';
 import 'data.dart';
+import 'ui.dart';
 
 final class CareersScreen extends StatelessWidget {
   const CareersScreen({super.key});
@@ -18,124 +19,95 @@ final class CareersScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.x10),
         children: <Widget>[
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(AppSpacing.x4),
-            padding: const EdgeInsets.all(AppSpacing.x5),
-            decoration: BoxDecoration(
-              color: AppColors.primaryDeep,
-              borderRadius: BorderRadius.circular(AppRadius.sheet),
+          const SizedBox(height: AppSpacing.x4),
+          rahtkCard(
+            content: const Text(
+              'انضم لفريق راحتك. نبحث عن أشخاص يلتزمون بالجودة ويحبون العمل الميداني، وندربهم في أكاديمية راحتك قبل أول يوم.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.7,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'انضم إلى فريق راحتك',
-                  style: AppTypography.headline.copyWith(
-                    color: AppColors.onPrimary,
+          ),
+          rahtkSectionTitle('الوظائف المتاحة'),
+          for (final JobEntry job in SiteData.jobs)
+            rahtkCard(
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    job.title,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.x2),
-                Text(
-                  'نبحث عن أشخاص يؤمنون أن النظافة والتشغيل والصيانة مهنة تستحق الاحترام. تدريب مستمر، فريق داعم، وعمل واضح في مواقع حقيقية.',
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.onPrimary,
+                  const SizedBox(height: AppSpacing.x2),
+                  Wrap(
+                    spacing: AppSpacing.x2,
+                    runSpacing: AppSpacing.x2,
+                    children: <Widget>[
+                      GFBadge(
+                        text: job.department,
+                        color: AppColors.primaryContainer,
+                        textColor: AppColors.primary,
+                        size: GFSize.SMALL,
+                      ),
+                      GFBadge(
+                        text: job.city,
+                        color: AppColors.surfaceSunken,
+                        textColor: AppColors.textSecondary,
+                        size: GFSize.SMALL,
+                      ),
+                      GFBadge(
+                        text: job.type,
+                        color: AppColors.surfaceSunken,
+                        textColor: AppColors.textSecondary,
+                        size: GFSize.SMALL,
+                      ),
+                      GFBadge(
+                        text: job.salary,
+                        color: AppColors.surfaceSunken,
+                        textColor: AppColors.textSecondary,
+                        size: GFSize.SMALL,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.x3),
+                  Text(
+                    job.description,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                      height: 1.7,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.x2),
+                  Text(
+                    'المتطلبات: ${job.requirements}',
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 12,
+                      height: 1.7,
+                    ),
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                rahtkButton(
+                  'تقديم على الوظيفة',
+                  icon: Icons.send_outlined,
+                  size: GFSize.SMALL,
+                  onPressed: () => launchUrl(
+                    Uri.parse(
+                      '${SiteData.whatsapp}?text=${Uri.encodeComponent('تقديم على وظيفة: ${job.title}')}',
+                    ),
                   ),
                 ),
               ],
             ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: Text('الوظائف المتاحة', style: AppTypography.title),
-          ),
-          const SizedBox(height: AppSpacing.x3),
-          for (final JobEntry job in SiteData.jobs)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.x4,
-                0,
-                AppSpacing.x4,
-                AppSpacing.x3,
-              ),
-              child: FCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(job.title, style: AppTypography.title),
-                    const SizedBox(height: AppSpacing.x1),
-                    Wrap(
-                      spacing: AppSpacing.x2,
-                      runSpacing: AppSpacing.x1,
-                      children: <Widget>[
-                        Chip(
-                          label: Text(
-                            job.department,
-                            style: AppTypography.caption,
-                          ),
-                          backgroundColor: AppColors.primaryContainer,
-                        ),
-                        Chip(
-                          label: Text(job.city, style: AppTypography.caption),
-                          backgroundColor: AppColors.surfaceSunken,
-                        ),
-                        Chip(
-                          label: Text(job.type, style: AppTypography.caption),
-                          backgroundColor: AppColors.surfaceSunken,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.x2),
-                    Text(job.description, style: AppTypography.body),
-                    const SizedBox(height: AppSpacing.x2),
-                    Text(
-                      'المتطلبات: ${job.requirements}',
-                      style: AppTypography.body,
-                    ),
-                    const SizedBox(height: AppSpacing.x1),
-                    Text('الراتب: ${job.salary}', style: AppTypography.caption),
-                    const SizedBox(height: AppSpacing.x3),
-                    FButton(
-                      onPress: () {
-                        final String text =
-                            'أريد التقديم على وظيفة ${job.title}';
-                        launchUrl(
-                          Uri.parse(
-                            '${SiteData.whatsapp}?text=${Uri.encodeComponent(text)}',
-                          ),
-                        );
-                      },
-                      child: const Text('تقديم عبر واتساب'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FCard(
-              child: Column(
-                children: <Widget>[
-                  const Text(
-                    'ما لقيت وظيفة تناسبك؟',
-                    style: AppTypography.title,
-                  ),
-                  const SizedBox(height: AppSpacing.x1),
-                  const Text(
-                    'ابعث لنا نبذة عنك وسنعود إليك عند توفر فرصة مناسبة.',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.body,
-                  ),
-                  const SizedBox(height: AppSpacing.x4),
-                  FButton(
-                    variant: FButtonVariant.outline,
-                    onPress: () => launchUrl(Uri.parse(SiteData.whatsapp)),
-                    child: const Text('تواصل معنا'),
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );

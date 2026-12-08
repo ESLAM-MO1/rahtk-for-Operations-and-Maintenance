@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/tokens.dart';
@@ -7,6 +7,7 @@ import '../../core/localization/strings.dart';
 import '../../core/routing/app_router.dart';
 import 'app_shell.dart';
 import 'data.dart';
+import 'ui.dart';
 
 final class PackagesScreen extends StatelessWidget {
   const PackagesScreen({super.key});
@@ -14,85 +15,73 @@ final class PackagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SiteShell(
-      tab: 0,
+      tab: 3,
       title: Strings.packages,
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.x10),
         children: <Widget>[
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(AppSpacing.x4),
-            padding: const EdgeInsets.all(AppSpacing.x5),
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(AppRadius.sheet),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'باقات راحتك الجاهزة',
-                  style: AppTypography.headline.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.x2),
-                Text(
-                  'اخترنا لك المنتجات التي تحتاجها فعلاً في باقة واحدة بسعر أقل من شرائها مفردة. مناسبة للبيت والمدرسة والمسجد والفندق والسيارة.',
-                  style: AppTypography.body.copyWith(
-                    color: AppColors.onPrimary,
-                  ),
-                ),
-              ],
+          const SizedBox(height: AppSpacing.x4),
+          rahtkCard(
+            content: const Text(
+              'باقات جاهزة بسعر أوفر، تجمع احتياجات المكان الواحد في كرتون واحد، مع توصيل سريع وضمان استرجاع سبعة أيام.',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+                height: 1.7,
+              ),
             ),
           ),
-          for (final SitePackage item in SiteData.packages)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.x4,
-                0,
-                AppSpacing.x4,
-                AppSpacing.x3,
-              ),
-              child: FCard(
+          for (final SitePackage package in SiteData.packages)
+            rahtkCard(
+              padding: EdgeInsets.zero,
+              image: rahtkImage(package.image, height: 160),
+              content: Padding(
+                padding: const EdgeInsets.all(AppSpacing.x4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.control),
-                      child: Image.network(
-                        item.image,
-                        height: 150,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          height: 150,
-                          color: AppColors.cream,
-                          child: const Icon(
-                            Icons.inventory_2_outlined,
-                            color: AppColors.primary,
-                          ),
-                        ),
+                    Text(
+                      package.name,
+                      style: const TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.x1),
+                    Text(
+                      package.audience,
+                      style: const TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      package.description,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        height: 1.7,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.x3),
-                    Text(item.name, style: AppTypography.title),
-                    Text(item.audience, style: AppTypography.caption),
-                    const SizedBox(height: AppSpacing.x2),
-                    Text(item.description, style: AppTypography.body),
-                    const SizedBox(height: AppSpacing.x3),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        Text(
-                          item.price,
-                          style: AppTypography.titleLarge.copyWith(
-                            color: AppColors.primary,
+                        Expanded(
+                          child: GFTypography(
+                            text: package.price,
+                            type: GFTypographyType.typo4,
+                            showDivider: false,
+                            textColor: AppColors.primary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        FButton(
-                          onPress: () => context.push(AppRoutes.quote),
-                          child: const Text(Strings.requestQuote),
+                        rahtkButton(
+                          'اطلب الباقة',
+                          icon: Icons.shopping_bag_outlined,
+                          size: GFSize.SMALL,
+                          onPressed: () => context.push(AppRoutes.quote),
                         ),
                       ],
                     ),
@@ -100,14 +89,6 @@ final class PackagesScreen extends StatelessWidget {
                 ),
               ),
             ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => context.push(AppRoutes.contact),
-              child: const Text(Strings.contact),
-            ),
-          ),
         ],
       ),
     );

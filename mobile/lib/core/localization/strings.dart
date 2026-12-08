@@ -7,6 +7,7 @@ abstract final class Strings {
   static const String homeHeadline = 'نظافة تريحك.. وصيانة تريح بالك';
   static const String homeBrief =
       'من منظفات مصنعة بجودة ثابتة إلى فريق تشغيل وصيانة يوصلك في وقتك. سعر المفرد للبيت وسعر الكرتون للمدارس والمنشآت، بفاتورة واحدة ومشرف مسؤول.';
+
   static const String shopNow = 'تسوق الآن';
   static const String requestQuote = 'اطلب عرض سعر';
   static const String store = 'المتجر';
@@ -25,41 +26,15 @@ abstract final class Strings {
 
   static const String navHome = 'الرئيسية';
   static const String navServices = 'التشغيل والصيانة';
-  static const String navPerks = 'مزايا';
-  static const String navWallet = 'محفظتي';
-  static const String navOrders = 'طلباتي';
   static const String navChat = 'الدردشة';
   static const String supportChat = 'دردشة الدعم';
   static const String supportAgent = 'فريق راحتك';
-  static const String heroBrief =
-      'صيانة وتشغيل، فاتورة، شحن وتوصيل في تطبيق واحد.';
   static const String exploreServices = 'استكشف خدماتنا';
 
   static const String notifications = 'الإشعارات';
   static const String settings = 'الإعدادات';
   static const String viewAll = 'الكل';
   static const String retry = 'إعادة المحاولة';
-  static const String topUp = 'شحن';
-  static const String walletBalance = 'رصيد المحفظة';
-  static const String platforms = 'المنصات';
-
-  static const String invoicing = 'فاتورة راحتك';
-  static const String invoicingBrief =
-      'محاسبة، فاتورة إلكترونية، نقاط بيع، متجر';
-  static const String shipping = 'شحن راحتك';
-  static const String shippingBrief = 'شركات الشحن، بوليصة موحدة، تتبع';
-  static const String freelance = 'إنجاز راحتك';
-  static const String freelanceBrief = 'مشاريع، عروض، مراحل، ضمان حق';
-  static const String auctions = 'مزاد راحتك';
-  static const String auctionsBrief = 'عقار، سيارات، منتجات';
-  static const String delivery = 'توصيل راحتك';
-  static const String deliveryBrief = 'طلب، متجر، سائق';
-
-  static const String labelInvoicing = 'فاتورة';
-  static const String labelShipping = 'شحن';
-  static const String labelFreelance = 'إنجاز';
-  static const String labelAuctions = 'مزاد';
-  static const String labelDelivery = 'توصيل';
 
   static const String networkUnavailable =
       'تعذر الاتصال. تحقق من الشبكة وحاول مرة أخرى.';

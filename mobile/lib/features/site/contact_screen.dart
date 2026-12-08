@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:forui/forui.dart';
+import 'package:getwidget/getwidget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
 import 'app_shell.dart';
 import 'data.dart';
+import 'ui.dart';
 
 final class ContactScreen extends StatelessWidget {
   const ContactScreen({super.key});
@@ -21,108 +22,96 @@ final class ContactScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: AppSpacing.x10),
         children: <Widget>[
-          const Padding(
-            padding: EdgeInsets.all(AppSpacing.x4),
-            child: Column(
+          const SizedBox(height: AppSpacing.x4),
+          rahtkCard(
+            content: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('تواصل معنا', style: AppTypography.display),
-                SizedBox(height: AppSpacing.x2),
                 Text(
                   'أي استفسار عن المنتجات أو الباقات أو عقود التشغيل والصيانة، فريق راحتك جاهز للرد.',
-                  style: AppTypography.body,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.7,
+                  ),
                 ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FCard(
-              child: Column(
-                children: <Widget>[
-                  FTile(
-                    prefix: const CircleAvatar(
-                      backgroundColor: AppColors.primaryContainer,
-                      child: Icon(
-                        Icons.chat_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    title: const Text('واتساب', style: AppTypography.label),
-                    subtitle: const Text('رد سريع خلال ساعات العمل'),
-                    suffix: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPress: () => launchUrl(Uri.parse(SiteData.whatsapp)),
-                  ),
-                  FTile(
-                    prefix: const CircleAvatar(
-                      backgroundColor: AppColors.primaryContainer,
-                      child: Icon(
-                        Icons.email_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    title: const Text(email, style: AppTypography.label),
-                    subtitle: const Text('البريد الإلكتروني'),
-                    suffix: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPress: () => launchUrl(Uri.parse('mailto:$email')),
-                  ),
-                  FTile(
-                    prefix: const CircleAvatar(
-                      backgroundColor: AppColors.primaryContainer,
-                      child: Icon(
-                        Icons.phone_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    title: const Text(phone, style: AppTypography.label),
-                    subtitle: const Text('الاتصال المباشر'),
-                    suffix: const Icon(
-                      Icons.chevron_left,
-                      color: AppColors.textSecondary,
-                    ),
-                    onPress: () => launchUrl(Uri.parse('tel:$phone')),
-                  ),
-                ],
-              ),
+          rahtkCard(
+            content: Column(
+              children: <Widget>[
+                rahtkRow(
+                  icon: Icons.chat_outlined,
+                  title: 'واتساب',
+                  subtitle: 'رد سريع خلال ساعات العمل',
+                  onTap: () => launchUrl(Uri.parse(SiteData.whatsapp)),
+                ),
+                rahtkRow(
+                  icon: Icons.email_outlined,
+                  title: email,
+                  subtitle: 'البريد الإلكتروني',
+                  onTap: () => launchUrl(Uri.parse('mailto:$email')),
+                ),
+                rahtkRow(
+                  icon: Icons.phone_outlined,
+                  title: phone,
+                  subtitle: 'الاتصال المباشر',
+                  onTap: () => launchUrl(Uri.parse('tel:$phone')),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x6),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: FCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Text('الموقع الرسمي', style: AppTypography.title),
-                  const SizedBox(height: AppSpacing.x1),
-                  const Text(SiteData.baseUrl, style: AppTypography.body),
-                  const SizedBox(height: AppSpacing.x3),
-                  FButton(
-                    variant: FButtonVariant.outline,
-                    onPress: () => launchUrl(Uri.parse(SiteData.baseUrl)),
-                    child: const Text('فتح الموقع'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x6),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: Column(
+          rahtkCard(
+            content: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('أسئلة متكررة', style: AppTypography.title),
+                GFTypography(
+                  text: 'الموقع الرسمي',
+                  type: GFTypographyType.typo5,
+                  showDivider: false,
+                  textColor: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+                SizedBox(height: AppSpacing.x2),
+                Text(
+                  SiteData.baseUrl,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              rahtkButton(
+                'فتح الموقع',
+                type: GFButtonType.outline,
+                icon: Icons.open_in_new,
+                onPressed: () => launchUrl(Uri.parse(SiteData.baseUrl)),
+              ),
+            ],
+          ),
+          rahtkCard(
+            content: const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'أسئلة متكررة',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 SizedBox(height: AppSpacing.x2),
                 Text(
                   'إجابات عن التوصيل والدفع والعقود والمنتجات تجدها في صفحة الأسئلة الشائعة.',
-                  style: AppTypography.body,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                    height: 1.7,
+                  ),
                 ),
               ],
             ),
