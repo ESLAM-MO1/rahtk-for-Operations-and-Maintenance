@@ -82,6 +82,12 @@ export async function GET() {
       subscriptionPrice: item.subscriptionPrice,
       imageUrl: item.imageUrl ?? art[item.audience] ?? art.home,
       itemsCount: item.items.length,
+      items: item.items.map((row) => ({
+        productName: row.product.nameAr,
+        qty: row.qty,
+        size: row.variant?.size ?? null,
+        scent: row.variant?.scent ?? null,
+      })),
     })),
     products: products.map((item) => ({
       nameAr: item.nameAr,
@@ -90,6 +96,7 @@ export async function GET() {
       imageUrl: item.images[0]?.url ?? art[item.subcategory.category.slug] ?? art.home,
     })),
     categories: categories.map((item) => ({
+      slug: item.slug,
       nameAr: item.nameAr,
       tagline: item.tagline ?? "",
       imageUrl: art[item.slug] ?? art.home,
