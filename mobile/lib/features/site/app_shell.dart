@@ -7,6 +7,7 @@ import '../../core/design_system/tokens.dart';
 import '../../core/localization/strings.dart';
 import '../../core/routing/app_router.dart';
 import 'data.dart';
+import 'ui.dart';
 
 final class SiteShell extends StatelessWidget {
   const SiteShell({
@@ -35,7 +36,12 @@ final class SiteShell extends StatelessWidget {
               shape: GFAvatarShape.square,
               borderRadius: BorderRadius.circular(AppRadius.control),
               backgroundColor: AppColors.surfaceRaised,
-              backgroundImage: const NetworkImage(SiteData.logo),
+              child: rahtkImage(
+                SiteData.logo,
+                height: 26,
+                width: 26,
+                fit: BoxFit.contain,
+              ),
             ),
             const SizedBox(width: AppSpacing.x3),
             Expanded(
@@ -77,9 +83,11 @@ final class SiteShell extends StatelessWidget {
           }
         },
         gap: AppSpacing.x2,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x3,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.x4,
+          AppSpacing.x3,
+          AppSpacing.x4,
+          AppSpacing.x8,
         ),
         color: AppColors.textSecondary,
         activeColor: AppColors.primary,

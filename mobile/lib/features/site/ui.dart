@@ -137,21 +137,27 @@ Widget rahtkButton(
   );
 }
 
-Image rahtkImage(String url, {double? height, BoxFit fit = BoxFit.cover}) {
-  return Image.network(
-    url,
+Image rahtkImage(
+  String asset, {
+  double? height,
+  double? width,
+  BoxFit fit = BoxFit.cover,
+}) {
+  return Image.asset(
+    asset,
     height: height,
-    width: double.infinity,
+    width: width,
     fit: fit,
     errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
       return Container(
         height: height,
+        width: width,
         color: AppColors.primaryContainer,
         alignment: Alignment.center,
-        child: const Icon(
-          Icons.storefront_outlined,
-          color: AppColors.primary,
-          size: 40,
+        child: Image.asset(
+          'assets/brand/logo.png',
+          height: (height ?? 80) * 0.55,
+          fit: BoxFit.contain,
         ),
       );
     },

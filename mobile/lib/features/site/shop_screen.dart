@@ -58,16 +58,51 @@ final class ShopScreen extends StatelessWidget {
               onItemSelected: (String item) {},
             ),
           ),
-          rahtkSectionTitle('أقسام المتجر'),
+          rahtkSectionTitle('تسوق حسب القسم'),
           rahtkCard(
             content: Column(
               children: <Widget>[
-                for (final String category in SiteData.categories)
-                  rahtkRow(
-                    icon: Icons.local_offer_outlined,
-                    title: category,
+                for (final SiteCategory category in SiteData.shopCategories)
+                  GFListTile(
+                    avatar: GFAvatar(
+                      size: 54,
+                      shape: GFAvatarShape.square,
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                      backgroundColor: AppColors.primaryContainer,
+                      backgroundImage: AssetImage(category.image),
+                    ),
+                    titleText: category.name,
+                    subTitleText: category.tagline,
                     onTap: () =>
                         launchUrl(Uri.parse('${SiteData.baseUrl}/shop')),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.x2,
+                      vertical: AppSpacing.x2,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          rahtkSectionTitle('الأكثر مبيعاً'),
+          rahtkCard(
+            content: Column(
+              children: <Widget>[
+                for (final SiteProduct product in SiteData.bestSellers)
+                  GFListTile(
+                    avatar: GFAvatar(
+                      size: 54,
+                      shape: GFAvatarShape.square,
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                      backgroundImage: AssetImage(product.image),
+                    ),
+                    titleText: product.name,
+                    subTitleText: '${product.category}  •  ${product.price}',
+                    onTap: () =>
+                        launchUrl(Uri.parse('${SiteData.baseUrl}/shop')),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.x2,
+                      vertical: AppSpacing.x2,
+                    ),
                   ),
               ],
             ),

@@ -28,6 +28,27 @@ final class AboutScreen extends StatelessWidget {
               child: rahtkImage(SiteData.factoryImage, height: 180),
             ),
           ),
+          rahtkCard(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            content: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.x4,
+              runSpacing: AppSpacing.x4,
+              children: <Widget>[
+                for (final SiteBrand brand in SiteData.ecosystem)
+                  GFAvatar(
+                    size: 52,
+                    shape: GFAvatarShape.square,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                    backgroundColor: AppColors.surfaceRaised,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.x1),
+                      child: Image.asset(brand.image, fit: BoxFit.contain),
+                    ),
+                  ),
+              ],
+            ),
+          ),
           rahtkSectionTitle('من نحن'),
           rahtkCard(
             content: const Column(

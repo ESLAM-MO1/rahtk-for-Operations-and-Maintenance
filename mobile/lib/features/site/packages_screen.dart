@@ -65,9 +65,25 @@ final class PackagesScreen extends StatelessWidget {
                         height: 1.7,
                       ),
                     ),
+                    const SizedBox(height: AppSpacing.x2),
+                    GFBadge(
+                      text: package.contents,
+                      color: AppColors.primaryContainer,
+                      textColor: AppColors.onPrimaryContainer,
+                      size: GFSize.SMALL,
+                    ),
                     const SizedBox(height: AppSpacing.x3),
                     Row(
                       children: <Widget>[
+                        Text(
+                          package.oldPrice,
+                          style: const TextStyle(
+                            color: AppColors.textDisabled,
+                            fontSize: 12,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.x2),
                         Expanded(
                           child: GFTypography(
                             text: package.price,

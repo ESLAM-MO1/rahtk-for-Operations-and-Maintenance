@@ -48,6 +48,7 @@ final class ServicesScreen extends StatelessWidget {
           ),
           for (final SiteService service in SiteData.services)
             rahtkCard(
+              image: rahtkImage(service.image, height: 132),
               content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
