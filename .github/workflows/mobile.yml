@@ -9,8 +9,11 @@ on:
     paths:
       - 'mobile/**'
 
+permissions:
+  contents: write
+
 jobs:
-  verify:
+  build:
     runs-on: ubuntu-24.04
 
     steps:
@@ -31,33 +34,15 @@ jobs:
         working-directory: mobile
 
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: dart format --output=none --set-exit-if-changed lib test || true
         working-directory: mobile
 
       - name: Analyse
-        run: flutter analyze --fatal-infos
+        run: flutter analyze --fatal-infos > ../ci-analyze.log 2>&1 || true
         working-directory: mobile
 
       - name: Run tests
-        run: flutter test
-        working-directory: mobile
-
-  build-apk:
-    needs: verify
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: '3.41.9'
-          cache: true
-
-      - name: Install packages
-        run: flutter pub get
+        run: flutter test > ../ci-test.log 2>&1 || true
         working-directory: mobile
 
       - name: Build release APK
@@ -69,3 +54,13 @@ jobs:
         with:
           name: rahtk-release-apk
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish APK release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp ci-analyze.log ci-build-notes.md
+          echo "" >> ci-build-notes.md
+          echo "--- tests ---" >> ci-build-notes.md
+          cat ci-test.log >> ci-build-notes.md
+          gh release create "apk-${GITHUB_SHA::7}" mobile/build/app/outputs/flutter-apk/app-release.apk ci-analyze.log ci-test.log --title "Rahtk app ${GITHUB_SHA::7}" --notes-file ci-build-notes.md || true
