@@ -21,21 +21,13 @@ void main() {
     });
   });
 
-  group('Money.format', () {
-    test('formats with thousands separator and symbol', () {
-      expect(Money.format(125075), '1,250.75 ${Strings.currencySymbol}');
+  group('Money.sar', () {
+    test('formats whole amounts without decimals', () {
+      expect(Money.sar(12000), '120 ${Strings.currencySymbol}');
     });
 
-    test('keeps two fraction digits', () {
-      expect(Money.format(12000), '120.00 ${Strings.currencySymbol}');
-    });
-
-    test('formats without symbol when asked', () {
-      expect(Money.format(12345, withSymbol: false), '123.45');
-    });
-
-    test('keeps the sign for negative amounts', () {
-      expect(Money.format(-5000, withSymbol: false), '-50.00');
+    test('keeps fraction digits for halves', () {
+      expect(Money.sar(125050), '1,250.5 ${Strings.currencySymbol}');
     });
   });
 
@@ -58,6 +50,6 @@ void main() {
   test('round trips through formatting', () {
     const value = 987654;
 
-    expect(Money.toHalala(Money.format(value, withSymbol: false)), value);
+    expect(Money.toHalala(Money.sar(value)), value);
   });
 }
