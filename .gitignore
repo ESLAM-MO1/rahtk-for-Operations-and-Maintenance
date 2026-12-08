@@ -66,6 +66,7 @@ internal/
 secrets/
 env/
 env.*
+!front/src/lib/env.ts
 
 *.apk
 *.log
