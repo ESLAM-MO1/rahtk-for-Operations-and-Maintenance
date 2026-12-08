@@ -1,75 +1,79 @@
 import 'package:flutter/material.dart';
-import 'package:getwidget/getwidget.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/design_system/components/app_button.dart';
+import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/tokens.dart';
-import '../../core/localization/strings.dart';
-import 'app_shell.dart';
-import 'data.dart';
-import 'ui.dart';
+import '../../core/utils/links.dart';
 
 final class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  static const String pdfUrl = 'https://rahatk.sa/rahtk-profile.pdf';
+
   @override
   Widget build(BuildContext context) {
-    return SiteShell(
-      tab: 3,
-      title: Strings.profile,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.x10),
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Scaffold(
+      backgroundColor: palette.surface,
+      appBar: AppBar(title: const Text('الملف التعريفي')),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.x4),
         children: <Widget>[
-          const SizedBox(height: AppSpacing.x4),
-          rahtkCard(
-            color: AppColors.primary,
-            content: Column(
+          AppPrimaryPanel(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const GFTypography(
-                  text: 'الملف التعريفي لمنظومة راحتك',
-                  type: GFTypographyType.typo3,
-                  showDivider: false,
-                  textColor: AppColors.onPrimary,
-                  fontWeight: FontWeight.w700,
+                Icon(Icons.description_outlined, size: 36, color: palette.gold),
+                const SizedBox(height: AppSpacing.x3),
+                Text(
+                  'الملف التعريفي',
+                  style: AppTypography.headline.copyWith(
+                    color: palette.onPrimary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.x2),
                 Text(
-                  'تعرّف على منظومة راحتك: التصنيع، التشغيل والصيانة، المتجر، الفاتورة، والتدريب في ملف واحد.',
-                  style: TextStyle(
-                    color: AppColors.onPrimary.withValues(alpha: 0.9),
-                    fontSize: 13,
-                    height: 1.7,
+                  'منظومة راحتك لخدمات الأعمال — منظومة واحدة | علامة واحدة | وعد واحد: راحتك',
+                  style: AppTypography.body.copyWith(
+                    color: palette.onPrimary.withValues(alpha: 0.8),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x4),
+                AppButton(
+                  label: 'فتح ملف PDF',
+                  icon: Icons.open_in_new,
+                  variant: AppButtonVariant.gold,
+                  onPressed: () => Links.open(pdfUrl),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.x4),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'ماذا يشمل الملف؟',
+                  style: AppTypography.title.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x3),
+                Text(
+                  'نبذة عن المصنع وخدمات التشغيل والصيانة، تراخيص وشهادات الجودة، قوائم المنتجات والأسعار، ومعلومات التواصل الرسمية.',
+                  style: AppTypography.body.copyWith(
+                    color: palette.textSecondary,
+                    height: 1.9,
                   ),
                 ),
               ],
             ),
           ),
-          rahtkCard(
-            content: Column(
-              children: <Widget>[
-                rahtkButton(
-                  'فتح الملف التعريفي (PDF)',
-                  icon: Icons.picture_as_pdf_outlined,
-                  onPressed: () => launchUrl(Uri.parse(SiteData.profilePdf)),
-                ),
-                const SizedBox(height: AppSpacing.x2),
-                rahtkButton(
-                  'اطلب نسخة عبر واتساب',
-                  type: GFButtonType.outline,
-                  icon: Icons.chat_outlined,
-                  onPressed: () => launchUrl(Uri.parse(SiteData.whatsapp)),
-                ),
-              ],
-            ),
-          ),
-          rahtkSectionTitle('ما تشمله المنظومة'),
-          rahtkCard(
-            content: Column(
-              children: <Widget>[
-                for (final String item in SiteData.stats)
-                  rahtkRow(icon: Icons.verified_outlined, title: item),
-              ],
-            ),
+          const SizedBox(height: AppSpacing.x2),
+          Text(
+            'إذا لم يفتح الملف على جوالك، تأكد من وجود عارض PDF مثبت على الجهاز.',
+            style: AppTypography.micro.copyWith(color: palette.textSecondary),
           ),
         ],
       ),

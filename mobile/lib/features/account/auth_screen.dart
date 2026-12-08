@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/design_system/components/app_button.dart';
+import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_field.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/network/site_api.dart';
-import '../../core/routing/app_router.dart';
-import '../../core/session/session_store.dart';
-import '../site/ui.dart';
+import '../../core/session/auth_state.dart';
 
 final class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -16,165 +17,141 @@ final class AuthScreen extends StatefulWidget {
 }
 
 final class _AuthScreenState extends State<AuthScreen> {
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController phoneController = TextEditingController();
-  bool register = false;
-  bool busy = false;
-  String? error;
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+  final TextEditingController _phone = TextEditingController();
+  bool _register = false;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final AuthSession session = await SiteApi().authenticate(
+        action: _register ? 'register' : 'login',
+        email: _email.text.trim(),
+        password: _password.text,
+        name: _register ? _name.text.trim() : null,
+        phone: _register ? _phone.text.trim() : null,
+      );
+      await AuthState.save(session.token);
+      if (!mounted) {
+        return;
+      }
+      showAppMessage(context, 'أهلاً ${session.user.name}');
+      context.pop();
+    } catch (error) {
+      setState(() => _error = error.toString().split(':').last.trim());
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
-    nameController.dispose();
-    phoneController.dispose();
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _phone.dispose();
     super.dispose();
-  }
-
-  InputDecoration decoration(String label) {
-    return InputDecoration(
-      labelText: label,
-      filled: true,
-      fillColor: AppColors.surfaceRaised,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AppRadius.control),
-        borderSide: const BorderSide(color: AppColors.border),
-      ),
-    );
-  }
-
-  Future<void> submit() async {
-    setState(() {
-      busy = true;
-      error = null;
-    });
-    final Map<String, dynamic>? response = await SiteApi().authenticate(
-      action: register ? 'register' : 'login',
-      email: emailController.text.trim(),
-      password: passwordController.text.trim(),
-      name: register ? nameController.text.trim() : null,
-      phone: register ? phoneController.text.trim() : null,
-    );
-    final Object? token = response?['token'];
-    if (response != null && response['ok'] == true && token is String) {
-      await SessionStore.save(token);
-      if (mounted) {
-        context.go(AppRoutes.account);
-      }
-      return;
-    }
-    if (mounted) {
-      setState(() {
-        busy = false;
-        error = response?['message'] as String? ?? 'تعذر تسجيل الدخول';
-      });
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
-      backgroundColor: AppColors.surfaceSunken,
-      appBar: GFAppBar(
-        backgroundColor: AppColors.primaryDeep,
-        title: GFTypography(
-          text: register ? 'إنشاء حساب' : 'تسجيل الدخول',
-          type: GFTypographyType.typo5,
-          showDivider: false,
-          textColor: AppColors.onPrimary,
-          fontWeight: FontWeight.w700,
-        ),
-        leading: GFIconButton(
-          icon: const Icon(Icons.arrow_forward, color: AppColors.onPrimary),
-          type: GFButtonType.transparent,
-          onPressed: () => context.go(AppRoutes.more),
-        ),
-      ),
+      backgroundColor: palette.surface,
+      appBar: AppBar(title: Text(_register ? 'حساب جديد' : 'تسجيل الدخول')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.x4),
         children: <Widget>[
-          rahtkCard(
-            content: Column(
+          AppCard(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const GFTypography(
-                  text: 'حسابك في راحتك',
-                  type: GFTypographyType.typo3,
-                  showDivider: false,
-                  textColor: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                ),
-                const SizedBox(height: AppSpacing.x2),
-                const Text(
-                  'تابع طلباتك وعروض الأسعار والرسائل من نفس حساب موقع راحتك.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.7,
+                Text(
+                  _register ? 'أنشئ حسابك' : 'أهلاً بعودتك',
+                  style: AppTypography.headline.copyWith(
+                    fontSize: 22,
+                    color: palette.textPrimary,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.x4),
-                if (register) ...<Widget>[
-                  GFTextField(
-                    controller: nameController,
-                    decoration: decoration('الاسم'),
-                    textDirection: TextDirection.rtl,
+                const SizedBox(height: AppSpacing.x1),
+                Text(
+                  _register
+                      ? 'حساب واحد يتابع طلباتك وعروضك ويحفظ عناوينك.'
+                      : 'سجل دخولك لمتابعة الطلبات والعروض والفواتير.',
+                  style: AppTypography.body.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x5),
+                if (_register) ...<Widget>[
+                  AppTextField(
+                    controller: _name,
+                    label: 'الاسم',
+                    hint: 'اسمك الكامل',
+                  ),
+                  const SizedBox(height: AppSpacing.x3),
+                  AppTextField(
+                    controller: _phone,
+                    label: 'الجوال',
+                    hint: '05xxxxxxxx',
+                    keyboardType: TextInputType.phone,
                   ),
                   const SizedBox(height: AppSpacing.x3),
                 ],
-                GFTextField(
-                  controller: emailController,
-                  decoration: decoration('البريد الإلكتروني'),
+                AppTextField(
+                  controller: _email,
+                  label: 'البريد الإلكتروني',
+                  hint: 'name@example.com',
                   keyboardType: TextInputType.emailAddress,
+                  textDirection: TextDirection.ltr,
                 ),
                 const SizedBox(height: AppSpacing.x3),
-                if (register) ...<Widget>[
-                  GFTextField(
-                    controller: phoneController,
-                    decoration: decoration('رقم الجوال'),
-                    keyboardType: TextInputType.phone,
-                    textDirection: TextDirection.rtl,
-                  ),
-                  const SizedBox(height: AppSpacing.x3),
-                ],
-                GFTextField(
-                  controller: passwordController,
-                  decoration: decoration('كلمة المرور'),
+                AppTextField(
+                  controller: _password,
+                  label: 'كلمة المرور',
+                  hint: '٦ أحرف على الأقل',
                   obscureText: true,
+                  textDirection: TextDirection.ltr,
                 ),
-                if (error != null) ...<Widget>[
+                if (_error != null) ...<Widget>[
                   const SizedBox(height: AppSpacing.x3),
                   Text(
-                    error!,
-                    style: const TextStyle(
-                      color: AppColors.error,
-                      fontSize: 12,
-                    ),
+                    _error!,
+                    style: AppTypography.caption.copyWith(color: palette.error),
                   ),
                 ],
+                const SizedBox(height: AppSpacing.x5),
+                AppButton(
+                  label: _register ? 'إنشاء الحساب' : 'دخول',
+                  expand: true,
+                  busy: _busy,
+                  onPressed: _busy ? null : _submit,
+                ),
+                const SizedBox(height: AppSpacing.x3),
+                Center(
+                  child: TextButton(
+                    onPressed: () => setState(() {
+                      _register = !_register;
+                      _error = null;
+                    }),
+                    child: Text(
+                      _register
+                          ? 'عندي حساب — سجل دخول'
+                          : 'ما عندك حساب؟ سجل الآن',
+                    ),
+                  ),
+                ),
               ],
             ),
-            actions: <Widget>[
-              rahtkButton(
-                register ? 'إنشاء الحساب' : 'دخول',
-                onPressed: busy ? null : submit,
-                icon: Icons.login_outlined,
-              ),
-              GFButton(
-                text: register ? 'عندي حساب' : 'حساب جديد',
-                type: GFButtonType.outline,
-                color: AppColors.primary,
-                textColor: AppColors.primary,
-                shape: GFButtonShape.pills,
-                onPressed: () => setState(() => register = !register),
-              ),
-            ],
           ),
         ],
       ),

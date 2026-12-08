@@ -1,210 +1,213 @@
 import 'package:flutter/material.dart';
-import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/design_system/components/app_button.dart';
+import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/brand_image.dart';
+import '../../core/design_system/components/qty_stepper.dart';
+import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
-import '../../core/localization/strings.dart';
-import '../../core/network/site_api.dart';
-import '../../core/routing/app_router.dart';
-import '../../core/session/session_store.dart';
-import '../site/app_shell.dart';
-import '../site/ui.dart';
+import '../../core/money/money.dart';
+import '../../core/routing/app_routes.dart';
 import 'cart_store.dart';
 
-final class CartScreen extends StatefulWidget {
+final class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
   @override
-  State<CartScreen> createState() => _CartScreenState();
-}
-
-final class _CartScreenState extends State<CartScreen> {
-  final TextEditingController addressController = TextEditingController();
-  bool busy = false;
-
-  @override
-  void dispose() {
-    addressController.dispose();
-    super.dispose();
-  }
-
-  Future<void> checkout() async {
-    if (!SessionStore.isLoggedIn) {
-      await context.push(AppRoutes.auth);
-      return;
-    }
-    if (addressController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('أدخل العنوان أولاً')));
-      return;
-    }
-    setState(() => busy = true);
-    final String? number = await SiteApi().createOrder(
-      lines: List<CartLine>.of(CartStore.lines),
-      address: addressController.text.trim(),
-    );
-    if (!mounted) {
-      return;
-    }
-    setState(() => busy = false);
-    if (number != null) {
-      CartStore.clear();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('تم إنشاء الطلب $number')));
-      context.go(AppRoutes.account);
-      return;
-    }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تعذر إنشاء الطلب، حاول مرة أخرى')),
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return SiteShell(
-      tab: 2,
-      title: 'السلة',
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.x10),
-        children: <Widget>[
-          const SizedBox(height: AppSpacing.x4),
-          if (CartStore.lines.isEmpty)
-            rahtkCard(
-              content: const Column(
-                children: <Widget>[
-                  Icon(
-                    Icons.shopping_cart_outlined,
-                    size: 48,
-                    color: AppColors.textDisabled,
-                  ),
-                  SizedBox(height: AppSpacing.x3),
-                  Text(
-                    'سلتك فاضية',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-              actions: <Widget>[
-                rahtkButton(
-                  Strings.store,
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return ValueListenableBuilder<int>(
+      valueListenable: CartStore.countNotifier,
+      builder: (BuildContext context, int _, _) {
+        final List<CartLine> lines = CartStore.lines;
+        return Scaffold(
+          backgroundColor: palette.surface,
+          appBar: AppBar(
+            title: Text(lines.isEmpty ? 'السلة' : 'السلة (${CartStore.count})'),
+          ),
+          body: lines.isEmpty
+              ? StateMessage(
                   icon: Icons.shopping_bag_outlined,
-                  onPressed: () => context.go(AppRoutes.shop),
-                ),
-              ],
-            )
-          else ...<Widget>[
-            rahtkCard(
-              content: Column(
-                children: <Widget>[
-                  for (final CartLine line in CartStore.lines)
-                    GFListTile(
-                      avatar: const GFAvatar(
-                        size: 38,
-                        backgroundColor: AppColors.primaryContainer,
-                        foregroundColor: AppColors.primary,
-                        child: Icon(Icons.inventory_2_outlined, size: 18),
-                      ),
-                      titleText: line.nameAr,
-                      subTitleText: '${line.unitPrice} ر.س × ${line.qty}',
-                      icon: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          GFIconButton(
-                            icon: const Icon(
-                              Icons.remove_circle_outline,
-                              size: 18,
-                            ),
-                            type: GFButtonType.transparent,
-                            color: AppColors.primary,
-                            onPressed: () => setState(
-                              () => CartStore.setQty(
-                                line.variantId,
-                                line.qty - 1,
+                  title: 'سلتك فاضية',
+                  body: 'ابدأ من المتجر وأضف منتجاتك، ونوصلها لبابك.',
+                  actionLabel: 'تسوق الآن',
+                  onAction: () => context.go(AppRoutes.shop),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(AppSpacing.x4),
+                  children: <Widget>[
+                    for (final CartLine line in lines)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.x3),
+                        child: AppCard(
+                          padding: const EdgeInsets.all(AppSpacing.x3),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.control,
+                                ),
+                                child: SizedBox(
+                                  width: 72,
+                                  height: 72,
+                                  child: BrandImage(line.imageUrl),
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: AppSpacing.x3),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(
+                                      line.nameAr,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.label.copyWith(
+                                        color: palette.textPrimary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      <String>[
+                                        line.sizeLabel,
+                                        if (line.scentLabel != null)
+                                          line.scentLabel!,
+                                      ].join(' • '),
+                                      style: AppTypography.micro.copyWith(
+                                        color: palette.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: AppSpacing.x2),
+                                    Row(
+                                      children: <Widget>[
+                                        QtyStepper(
+                                          value: line.qty,
+                                          onChanged: (int value) =>
+                                              CartStore.setQty(
+                                                line.variantId,
+                                                value,
+                                              ),
+                                        ),
+                                        const Spacer(),
+                                        Text(
+                                          Money.sar(line.total),
+                                          style: AppTypography.label.copyWith(
+                                            color: palette.primary,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () =>
+                                    CartStore.remove(line.variantId),
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 18,
+                                  color: palette.textDisabled,
+                                ),
+                                tooltip: 'إزالة',
+                              ),
+                            ],
                           ),
-                          Text('${line.qty}'),
-                          GFIconButton(
-                            icon: const Icon(
-                              Icons.add_circle_outline,
-                              size: 18,
-                            ),
-                            type: GFButtonType.transparent,
-                            color: AppColors.primary,
-                            onPressed: () => setState(
-                              () => CartStore.setQty(
-                                line.variantId,
-                                line.qty + 1,
+                        ),
+                      ),
+                    const SizedBox(height: AppSpacing.x2),
+                    AppBand(
+                      child: Column(
+                        children: <Widget>[
+                          _SummaryRow(
+                            label: 'المجموع',
+                            value: Money.sar(CartStore.subtotal),
+                          ),
+                          const SizedBox(height: AppSpacing.x2),
+                          _SummaryRow(
+                            label: 'التوصيل',
+                            value: CartStore.subtotal >= 30000
+                                ? 'مجاني'
+                                : 'يحدد عند التأكيد',
+                          ),
+                          const SizedBox(height: AppSpacing.x3),
+                          Divider(color: palette.border, height: 1),
+                          const SizedBox(height: AppSpacing.x3),
+                          _SummaryRow(
+                            label: 'الإجمالي',
+                            value: Money.sar(CartStore.subtotal),
+                            strong: true,
+                          ),
+                          const SizedBox(height: AppSpacing.x2),
+                          Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: Text(
+                              'الأسعار تشمل ضريبة القيمة المضافة',
+                              style: AppTypography.micro.copyWith(
+                                color: palette.textSecondary,
                               ),
                             ),
                           ),
                         ],
                       ),
                     ),
-                ],
-              ),
-            ),
-            rahtkCard(
-              content: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const GFTypography(
-                    text: 'ملخص الطلب',
-                    type: GFTypographyType.typo4,
-                    showDivider: false,
-                    textColor: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  const SizedBox(height: AppSpacing.x2),
-                  Text(
-                    'المجموع قبل الضريبة والشحن: ${CartStore.subtotal} ر.س',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
+                    const SizedBox(height: AppSpacing.x4),
+                    AppButton(
+                      label: 'إتمام الطلب',
+                      icon: Icons.arrow_back,
+                      expand: true,
+                      onPressed: () => context.push(AppRoutes.checkout),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.x2),
-                  const Text(
-                    'تُضاف ضريبة القيمة المضافة والشحن حسب المنطقة عند تأكيد الطلب.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 11,
-                      height: 1.6,
+                    const SizedBox(height: AppSpacing.x2),
+                    AppButton(
+                      label: 'متابعة التسوق',
+                      variant: AppButtonVariant.outline,
+                      expand: true,
+                      onPressed: () => context.go(AppRoutes.shop),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.x4),
-                  GFTextField(
-                    controller: addressController,
-                    maxLines: 3,
-                    textDirection: TextDirection.rtl,
-                    decoration: InputDecoration(
-                      labelText: 'عنوان التوصيل',
-                      filled: true,
-                      fillColor: AppColors.surfaceRaised,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.control),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              actions: <Widget>[
-                rahtkButton(
-                  busy ? 'جارٍ الإرسال...' : 'تأكيد الطلب',
-                  icon: Icons.check_circle_outline,
-                  onPressed: busy ? null : checkout,
+                  ],
                 ),
-              ],
-            ),
-          ],
-        ],
-      ),
+        );
+      },
+    );
+  }
+}
+
+final class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.strong = false,
+  });
+
+  final String label;
+  final String value;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Row(
+      children: <Widget>[
+        Text(
+          label,
+          style: (strong ? AppTypography.label : AppTypography.caption)
+              .copyWith(
+                color: strong ? palette.textPrimary : palette.textSecondary,
+                fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
+              ),
+        ),
+        const Spacer(),
+        Text(
+          value,
+          style: (strong ? AppTypography.title : AppTypography.label).copyWith(
+            color: strong ? palette.primary : palette.textPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

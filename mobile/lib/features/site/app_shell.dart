@@ -1,107 +1,80 @@
 import 'package:flutter/material.dart';
-import 'package:getwidget/getwidget.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_nav_bar/google_nav_bar.dart';
 
 import '../../core/design_system/tokens.dart';
-import '../../core/localization/strings.dart';
-import '../../core/routing/app_router.dart';
-import 'data.dart';
-import 'ui.dart';
 
-final class SiteShell extends StatelessWidget {
-  const SiteShell({
-    required this.tab,
-    required this.title,
-    required this.child,
-    super.key,
-  });
+final class AppShell extends StatelessWidget {
+  const AppShell({required this.navigationShell, super.key});
 
-  final int tab;
-  final String title;
-  final Widget child;
+  final StatefulNavigationShell navigationShell;
 
   @override
   Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
-      backgroundColor: AppColors.surfaceSunken,
-      appBar: GFAppBar(
-        backgroundColor: AppColors.primaryDeep,
-        elevation: 0,
-        centerTitle: false,
-        title: Row(
-          children: <Widget>[
-            GFAvatar(
-              size: 34,
-              shape: GFAvatarShape.square,
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              backgroundColor: AppColors.surfaceRaised,
-              child: rahtkImage(
-                SiteData.logo,
-                height: 26,
-                width: 26,
-                fit: BoxFit.contain,
-              ),
+      backgroundColor: palette.surfaceSunken,
+      body: navigationShell,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: palette.surfaceRaised,
+          border: Border(top: BorderSide(color: palette.border)),
+        ),
+        child: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (int index) => navigationShell.goBranch(
+            index,
+            initialLocation: index == navigationShell.currentIndex,
+          ),
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          height: AppSize.navbarHeight,
+          indicatorColor: palette.primaryContainer,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          labelTextStyle: WidgetStatePropertyAll<TextStyle>(
+            AppTypography.micro.copyWith(color: palette.textSecondary),
+          ),
+          destinations: <NavigationDestination>[
+            _destination(
+              palette,
+              Icons.home_outlined,
+              Icons.home_rounded,
+              'الرئيسية',
             ),
-            const SizedBox(width: AppSpacing.x3),
-            Expanded(
-              child: GFTypography(
-                text: title,
-                type: GFTypographyType.typo5,
-                showDivider: false,
-                textColor: AppColors.onPrimary,
-                fontWeight: FontWeight.w700,
-              ),
+            _destination(
+              palette,
+              Icons.storefront_outlined,
+              Icons.storefront,
+              'المتجر',
+            ),
+            _destination(
+              palette,
+              Icons.inventory_2_outlined,
+              Icons.inventory_2,
+              'الباقات',
+            ),
+            _destination(
+              palette,
+              Icons.grid_view_outlined,
+              Icons.grid_view_rounded,
+              'المزيد',
             ),
           ],
         ),
-        actions: <Widget>[
-          GFIconButton(
-            icon: const Icon(
-              Icons.chat_bubble_outline,
-              color: AppColors.onPrimary,
-              size: 20,
-            ),
-            type: GFButtonType.transparent,
-            onPressed: () => context.push(AppRoutes.chat),
-          ),
-          const SizedBox(width: AppSpacing.x2),
-        ],
       ),
-      bottomNavigationBar: GNav(
-        selectedIndex: tab,
-        onTabChange: (int index) {
-          switch (index) {
-            case 0:
-              context.go(AppRoutes.home);
-            case 1:
-              context.go(AppRoutes.services);
-            case 2:
-              context.go(AppRoutes.shop);
-            case 3:
-              context.go(AppRoutes.more);
-          }
-        },
-        gap: AppSpacing.x2,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.x4,
-          AppSpacing.x3,
-          AppSpacing.x4,
-          AppSpacing.x8,
-        ),
-        color: AppColors.textSecondary,
-        activeColor: AppColors.primary,
-        tabBackgroundColor: AppColors.primaryContainer,
-        tabBorderRadius: AppRadius.container,
-        backgroundColor: AppColors.surfaceRaised,
-        tabs: const <GButton>[
-          GButton(icon: Icons.home_outlined, text: Strings.navHome),
-          GButton(icon: Icons.build_outlined, text: Strings.navServices),
-          GButton(icon: Icons.shopping_bag_outlined, text: Strings.store),
-          GButton(icon: Icons.grid_view_outlined, text: Strings.more),
-        ],
-      ),
-      body: SafeArea(top: false, child: child),
+    );
+  }
+
+  NavigationDestination _destination(
+    RahtkPalette palette,
+    IconData icon,
+    IconData activeIcon,
+    String label,
+  ) {
+    return NavigationDestination(
+      icon: Icon(icon, color: palette.textSecondary),
+      selectedIcon: Icon(activeIcon, color: palette.primary),
+      label: label,
     );
   }
 }

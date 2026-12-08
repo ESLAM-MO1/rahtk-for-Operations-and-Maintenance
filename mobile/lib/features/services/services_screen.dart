@@ -1,0 +1,245 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/design_system/components/app_button.dart';
+import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/brand_image.dart';
+import '../../core/design_system/tokens.dart';
+import '../../core/routing/app_routes.dart';
+import '../forms/lead_form.dart';
+import 'service_content.dart';
+
+final class ServicesScreen extends StatelessWidget {
+  const ServicesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Scaffold(
+      backgroundColor: palette.surface,
+      appBar: AppBar(title: const Text('التشغيل والصيانة')),
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.sheet),
+              child: Stack(
+                children: <Widget>[
+                  const AspectRatio(
+                    aspectRatio: 16 / 11,
+                    child: BrandImage('services-banner.webp'),
+                  ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: <Color>[
+                            palette.surface.withValues(alpha: 0.96),
+                            palette.surface.withValues(alpha: 0.55),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.x5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'فريق داخلي، ليس وسيطاً',
+                          style: AppTypography.micro.copyWith(
+                            color: palette.primary,
+                            letterSpacing: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x2),
+                        Text(
+                          'تشغيل وصيانة تريح بالك',
+                          style: AppTypography.headline.copyWith(
+                            fontSize: 26,
+                            color: palette.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x3),
+                        Text(
+                          'عمال نظافة وصيانة بعقود واضحة، ومشرف واحد مسؤول عن منشأتك. نغطي الرياض والمنطقة الوسطى، ونخدم المدارس والمساجد والفنادق والشركات.',
+                          style: AppTypography.body.copyWith(
+                            color: palette.textSecondary,
+                            height: 1.8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+            child: Column(
+              children: <Widget>[
+                for (final ServiceContent service in servicePages)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.x3),
+                    child: AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: <Widget>[
+                          Icon(service.icon, size: 34, color: palette.primary),
+                          const SizedBox(height: AppSpacing.x3),
+                          Text(
+                            service.title,
+                            style: AppTypography.title.copyWith(
+                              color: palette.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            service.tagline,
+                            style: AppTypography.micro.copyWith(
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.x2),
+                          Text(
+                            service.intro,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.caption.copyWith(
+                              color: palette.textSecondary,
+                              height: 1.9,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.x3),
+                          AppButton(
+                            label: 'تفاصيل الخدمة',
+                            size: AppButtonSize.small,
+                            variant: AppButtonVariant.outline,
+                            onPressed: () =>
+                                context.push(AppRoutes.service(service.slug)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            child: AppBand(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'كيف نبدأ؟',
+                    style: AppTypography.title.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.x3),
+                  const CheckLine(
+                    title: 'معاينة مجانية',
+                    text: 'نزور المكان ونحدد الاحتياج والمساحات.',
+                  ),
+                  const CheckLine(
+                    title: 'عرض سعر مكتوب',
+                    text: 'تفصيل العمالة والمواد والمدة والسعر.',
+                  ),
+                  const CheckLine(
+                    title: 'بدء التشغيل',
+                    text: 'فريق ومشرف وخطة عمل واضحة.',
+                  ),
+                  const CheckLine(
+                    title: 'متابعة شهرية',
+                    text: 'تقرير واجتماع مراجعة مع المسؤول.',
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+            child: FormCard(
+              title: 'اطلب خدمة',
+              subtitle: 'عبّي البيانات وبنتواصل معك لتأكيد المعاينة.',
+              child: LeadForm(
+                source: 'services',
+                messageLabel: 'تفاصيل المكان والخدمة',
+                messageHint: 'نوع المنشأة، المساحة، عدد الأدوار، وأي ملاحظات',
+                submitLabel: 'إرسال الطلب',
+                extraFieldLabel: 'الخدمة المطلوبة',
+                extraOptions: servicePages
+                    .map((ServiceContent item) => item.title)
+                    .toList(growable: false),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.x4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+            child: AppPrimaryPanel(
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    'قطاعات نخدمها',
+                    style: AppTypography.title.copyWith(
+                      color: palette.onPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.x3),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpacing.x2,
+                    runSpacing: AppSpacing.x2,
+                    children: <Widget>[
+                      for (final String sector in <String>[
+                        'مدارس',
+                        'مستشفيات',
+                        'مساجد',
+                        'فنادق',
+                        'مطاعم',
+                        'شركات',
+                        'منازل',
+                      ])
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.x4,
+                            vertical: AppSpacing.x1 + 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.onPrimary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(
+                              color: palette.onPrimary.withValues(alpha: 0.2),
+                            ),
+                          ),
+                          child: Text(
+                            sector,
+                            style: AppTypography.caption.copyWith(
+                              color: palette.onPrimary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.x5),
+                  AppButton(
+                    label: 'اطلب عرض سعر لمنشأتك',
+                    variant: AppButtonVariant.gold,
+                    icon: Icons.apartment,
+                    onPressed: () => context.push(AppRoutes.quote),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
