@@ -52,16 +52,20 @@ final class FailureMapper {
     final status = response.statusCode ?? 0;
     final body = response.data;
     final errorBody = body is Map<String, dynamic> ? body['error'] : null;
+    final bodyMessage = body is Map<String, dynamic> ? body['message'] : null;
+
+    if (status == 401) {
+      return const UnauthenticatedFailure();
+    }
 
     if (errorBody is! Map<String, dynamic>) {
+      if (bodyMessage is String && bodyMessage.isNotEmpty) {
+        return ServerFailure(code: 'http_$status', message: bodyMessage);
+      }
       return ServerFailure(
         code: 'http_$status',
         message: Strings.requestFailed,
       );
-    }
-
-    if (status == 401) {
-      return const UnauthenticatedFailure();
     }
 
     final code = errorBody['code'] as String? ?? 'http_$status';

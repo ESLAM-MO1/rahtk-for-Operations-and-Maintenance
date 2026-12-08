@@ -1,11 +1,20 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/account/account_screen.dart';
 import '../../features/account/auth_screen.dart';
 import '../../features/chat/presentation/chat_screen.dart';
+import '../../features/forms/quote_screen.dart';
+import '../../features/services/service_detail_screen.dart';
+import '../../features/services/services_screen.dart';
 import '../../features/shop/cart_screen.dart';
+import '../../features/shop/category_screen.dart';
+import '../../features/shop/checkout_screen.dart';
+import '../../features/shop/package_screen.dart';
 import '../../features/shop/product_screen.dart';
+import '../../features/shop/shop_screen.dart';
 import '../../features/site/about_screen.dart';
+import '../../features/site/app_shell.dart';
 import '../../features/site/careers_screen.dart';
 import '../../features/site/contact_screen.dart';
 import '../../features/site/faq_screen.dart';
@@ -13,120 +22,145 @@ import '../../features/site/home_screen.dart';
 import '../../features/site/more_screen.dart';
 import '../../features/site/packages_screen.dart';
 import '../../features/site/profile_screen.dart';
-import '../../features/site/quote_screen.dart';
-import '../../features/site/services_screen.dart';
-import '../../features/site/shop_screen.dart';
+import '../../features/site/quality_screen.dart';
+import '../../features/site/referral_screen.dart';
+import '../../features/site/search_screen.dart';
 import '../../features/site/training_screen.dart';
+import '../../features/site/wholesale_screen.dart';
+import '../design_system/tokens.dart';
+import 'app_routes.dart';
 
-abstract final class AppRoutes {
-  static const String home = '/';
-  static const String services = '/services';
-  static const String packages = '/packages';
-  static const String shop = '/shop';
-  static const String more = '/more';
-  static const String faq = '/faq';
-  static const String careers = '/careers';
-  static const String training = '/training';
-  static const String about = '/about';
-  static const String quote = '/quote';
-  static const String contact = '/contact';
-  static const String profile = '/profile';
-  static const String chat = '/chat';
-  static const String auth = '/auth';
-  static const String account = '/account';
-  static const String cart = '/cart';
-  static const String product = '/product';
-}
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> _shopNavigatorKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> _packagesNavigatorKey =
+    GlobalKey<NavigatorState>();
 
 final GoRouter appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoutes.home,
+  errorBuilder: (BuildContext context, GoRouterState state) =>
+      const _NotFoundScreen(),
   routes: <RouteBase>[
-    GoRoute(
-      path: AppRoutes.home,
-      name: 'home',
-      builder: (context, state) => const HomeScreen(),
+    StatefulShellRoute.indexedStack(
+      builder:
+          (
+            BuildContext context,
+            GoRouterState state,
+            StatefulNavigationShell navigationShell,
+          ) => AppShell(navigationShell: navigationShell),
+      branches: <StatefulShellBranch>[
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: AppRoutes.home,
+              builder: (_, _) => const HomeScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _shopNavigatorKey,
+          routes: <RouteBase>[
+            GoRoute(
+              path: AppRoutes.shop,
+              builder: (_, _) => const ShopScreen(),
+              routes: <RouteBase>[
+                GoRoute(
+                  path: ':category',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (_, GoRouterState state) =>
+                      CategoryScreen(slug: state.pathParameters['category']!),
+                ),
+                GoRoute(
+                  path: 'p/:slug',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (_, GoRouterState state) =>
+                      ProductScreen(slug: state.pathParameters['slug']!),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _packagesNavigatorKey,
+          routes: <RouteBase>[
+            GoRoute(
+              path: AppRoutes.packages,
+              builder: (_, _) => const PackagesScreen(),
+              routes: <RouteBase>[
+                GoRoute(
+                  path: ':slug',
+                  parentNavigatorKey: _rootNavigatorKey,
+                  builder: (_, GoRouterState state) =>
+                      PackageScreen(slug: state.pathParameters['slug']!),
+                ),
+              ],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: AppRoutes.more,
+              builder: (_, _) => const MoreScreen(),
+            ),
+          ],
+        ),
+      ],
     ),
+    GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchScreen()),
+    GoRoute(path: AppRoutes.cart, builder: (_, _) => const CartScreen()),
+    GoRoute(
+      path: AppRoutes.checkout,
+      builder: (_, _) => const CheckoutScreen(),
+    ),
+    GoRoute(path: AppRoutes.account, builder: (_, _) => const AccountScreen()),
+    GoRoute(path: AppRoutes.auth, builder: (_, _) => const AuthScreen()),
+    GoRoute(path: AppRoutes.chat, builder: (_, _) => const ChatScreen()),
     GoRoute(
       path: AppRoutes.services,
-      name: 'services',
-      builder: (context, state) => const ServicesScreen(),
+      builder: (_, _) => const ServicesScreen(),
     ),
     GoRoute(
-      path: AppRoutes.packages,
-      name: 'packages',
-      builder: (context, state) => const PackagesScreen(),
+      path: '${AppRoutes.services}/:kind',
+      builder: (_, GoRouterState state) =>
+          ServiceDetailScreen(kind: state.pathParameters['kind']!),
     ),
-    GoRoute(
-      path: AppRoutes.shop,
-      name: 'shop',
-      builder: (context, state) => const ShopScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.more,
-      name: 'more',
-      builder: (context, state) => const MoreScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.faq,
-      name: 'faq',
-      builder: (context, state) => const FaqScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.careers,
-      name: 'careers',
-      builder: (context, state) => const CareersScreen(),
-    ),
+    GoRoute(path: AppRoutes.quote, builder: (_, _) => const QuoteScreen()),
+    GoRoute(path: AppRoutes.contact, builder: (_, _) => const ContactScreen()),
+    GoRoute(path: AppRoutes.about, builder: (_, _) => const AboutScreen()),
+    GoRoute(path: AppRoutes.quality, builder: (_, _) => const QualityScreen()),
+    GoRoute(path: AppRoutes.careers, builder: (_, _) => const CareersScreen()),
     GoRoute(
       path: AppRoutes.training,
-      name: 'training',
-      builder: (context, state) => const TrainingScreen(),
+      builder: (_, _) => const TrainingScreen(),
     ),
     GoRoute(
-      path: AppRoutes.about,
-      name: 'about',
-      builder: (context, state) => const AboutScreen(),
+      path: AppRoutes.wholesale,
+      builder: (_, _) => const WholesaleScreen(),
     ),
     GoRoute(
-      path: AppRoutes.quote,
-      name: 'quote',
-      builder: (context, state) => const QuoteScreen(),
+      path: AppRoutes.referral,
+      builder: (_, _) => const ReferralScreen(),
     ),
-    GoRoute(
-      path: AppRoutes.contact,
-      name: 'contact',
-      builder: (context, state) => const ContactScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.profile,
-      name: 'profile',
-      builder: (context, state) => const ProfileScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.chat,
-      name: 'chat',
-      builder: (context, state) => const ChatScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.auth,
-      name: 'auth',
-      builder: (context, state) => const AuthScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.account,
-      name: 'account',
-      builder: (context, state) => const AccountScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.cart,
-      name: 'cart',
-      builder: (context, state) => const CartScreen(),
-    ),
-    GoRoute(
-      path: AppRoutes.product,
-      name: 'product',
-      builder: (context, state) => ProductScreen(
-        product: state.extra as Map<String, dynamic>? ?? <String, dynamic>{},
-      ),
-    ),
+    GoRoute(path: AppRoutes.faq, builder: (_, _) => const FaqScreen()),
+    GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfileScreen()),
   ],
 );
+
+final class _NotFoundScreen extends StatelessWidget {
+  const _NotFoundScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Scaffold(
+      backgroundColor: palette.surfaceSunken,
+      body: Center(
+        child: Text(
+          'الصفحة غير موجودة',
+          style: AppTypography.title.copyWith(color: palette.textSecondary),
+        ),
+      ),
+    );
+  }
+}

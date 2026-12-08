@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-abstract final class AppColors {
+abstract final class RahtkColors {
   static const Color primary = Color(0xFF1B5E3E);
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color primaryContainer = Color(0xFFD9EBE1);
   static const Color onPrimaryContainer = Color(0xFF0B2A1C);
   static const Color primaryDeep = Color(0xFF09372C);
   static const Color brandBlue = Color(0xFF1E4D8C);
-  static const Color onBrandBlue = Color(0xFFFFFFFF);
   static const Color gold = Color(0xFFC4A96B);
   static const Color cream = Color(0xFFF7F4ED);
   static const Color accent = Color(0xFFC4A96B);
@@ -31,14 +30,13 @@ abstract final class AppColors {
   static const Color overlay = Color(0xFF0B1410);
 }
 
-abstract final class AppColorsDark {
+abstract final class RahtkColorsDark {
   static const Color primary = Color(0xFF4CAF7D);
   static const Color onPrimary = Color(0xFF08100B);
   static const Color primaryContainer = Color(0xFF1B2922);
   static const Color onPrimaryContainer = Color(0xFFD9EBE1);
   static const Color primaryDeep = Color(0xFF09372C);
   static const Color brandBlue = Color(0xFF7FB3E0);
-  static const Color onBrandBlue = Color(0xFF08100B);
   static const Color gold = Color(0xFFE0C588);
   static const Color cream = Color(0xFF1B2922);
   static const Color accent = Color(0xFFE0C588);
@@ -60,6 +58,182 @@ abstract final class AppColorsDark {
   static const Color info = Color(0xFF7FB3E0);
   static const Color infoContainer = Color(0xFF12293D);
   static const Color overlay = Color(0xFF000000);
+}
+
+final class RahtkPalette extends ThemeExtension<RahtkPalette> {
+  const RahtkPalette({
+    required this.primary,
+    required this.onPrimary,
+    required this.primaryContainer,
+    required this.onPrimaryContainer,
+    required this.primaryDeep,
+    required this.brandBlue,
+    required this.gold,
+    required this.accent,
+    required this.onAccent,
+    required this.background,
+    required this.surface,
+    required this.surfaceRaised,
+    required this.surfaceSunken,
+    required this.border,
+    required this.borderStrong,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textDisabled,
+    required this.success,
+    required this.successContainer,
+    required this.warning,
+    required this.error,
+    required this.errorContainer,
+    required this.info,
+    required this.overlay,
+  });
+
+  final Color primary;
+  final Color onPrimary;
+  final Color primaryContainer;
+  final Color onPrimaryContainer;
+  final Color primaryDeep;
+  final Color brandBlue;
+  final Color gold;
+  final Color accent;
+  final Color onAccent;
+  final Color background;
+  final Color surface;
+  final Color surfaceRaised;
+  final Color surfaceSunken;
+  final Color border;
+  final Color borderStrong;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textDisabled;
+  final Color success;
+  final Color successContainer;
+  final Color warning;
+  final Color error;
+  final Color errorContainer;
+  final Color info;
+  final Color overlay;
+
+  static const RahtkPalette light = RahtkPalette(
+    primary: RahtkColors.primary,
+    onPrimary: RahtkColors.onPrimary,
+    primaryContainer: RahtkColors.primaryContainer,
+    onPrimaryContainer: RahtkColors.onPrimaryContainer,
+    primaryDeep: RahtkColors.primaryDeep,
+    brandBlue: RahtkColors.brandBlue,
+    gold: RahtkColors.gold,
+    accent: RahtkColors.accent,
+    onAccent: RahtkColors.onAccent,
+    background: RahtkColors.surface,
+    surface: RahtkColors.surface,
+    surfaceRaised: RahtkColors.surfaceRaised,
+    surfaceSunken: RahtkColors.surfaceSunken,
+    border: RahtkColors.border,
+    borderStrong: RahtkColors.borderStrong,
+    textPrimary: RahtkColors.textPrimary,
+    textSecondary: RahtkColors.textSecondary,
+    textDisabled: RahtkColors.textDisabled,
+    success: RahtkColors.success,
+    successContainer: RahtkColors.successContainer,
+    warning: RahtkColors.warning,
+    error: RahtkColors.error,
+    errorContainer: RahtkColors.errorContainer,
+    info: RahtkColors.info,
+    overlay: RahtkColors.overlay,
+  );
+
+  static const RahtkPalette dark = RahtkPalette(
+    primary: RahtkColorsDark.primary,
+    onPrimary: RahtkColorsDark.onPrimary,
+    primaryContainer: RahtkColorsDark.primaryContainer,
+    onPrimaryContainer: RahtkColorsDark.onPrimaryContainer,
+    primaryDeep: RahtkColorsDark.primaryDeep,
+    brandBlue: RahtkColorsDark.brandBlue,
+    gold: RahtkColorsDark.gold,
+    accent: RahtkColorsDark.accent,
+    onAccent: RahtkColorsDark.onAccent,
+    background: RahtkColorsDark.surface,
+    surface: RahtkColorsDark.surface,
+    surfaceRaised: RahtkColorsDark.surfaceRaised,
+    surfaceSunken: RahtkColorsDark.surfaceSunken,
+    border: RahtkColorsDark.border,
+    borderStrong: RahtkColorsDark.borderStrong,
+    textPrimary: RahtkColorsDark.textPrimary,
+    textSecondary: RahtkColorsDark.textSecondary,
+    textDisabled: RahtkColorsDark.textDisabled,
+    success: RahtkColorsDark.success,
+    successContainer: RahtkColorsDark.successContainer,
+    warning: RahtkColorsDark.warning,
+    error: RahtkColorsDark.error,
+    errorContainer: RahtkColorsDark.errorContainer,
+    info: RahtkColorsDark.info,
+    overlay: RahtkColorsDark.overlay,
+  );
+
+  @override
+  RahtkPalette copyWith({Color? primary}) => RahtkPalette(
+    primary: primary ?? this.primary,
+    onPrimary: onPrimary,
+    primaryContainer: primaryContainer,
+    onPrimaryContainer: onPrimaryContainer,
+    primaryDeep: primaryDeep,
+    brandBlue: brandBlue,
+    gold: gold,
+    accent: accent,
+    onAccent: onAccent,
+    background: background,
+    surface: surface,
+    surfaceRaised: surfaceRaised,
+    surfaceSunken: surfaceSunken,
+    border: border,
+    borderStrong: borderStrong,
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textDisabled: textDisabled,
+    success: success,
+    successContainer: successContainer,
+    warning: warning,
+    error: error,
+    errorContainer: errorContainer,
+    info: info,
+    overlay: overlay,
+  );
+
+  @override
+  RahtkPalette lerp(ThemeExtension<RahtkPalette>? other, double t) {
+    if (other is! RahtkPalette) {
+      return this;
+    }
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return RahtkPalette(
+      primary: mix(primary, other.primary),
+      onPrimary: mix(onPrimary, other.onPrimary),
+      primaryContainer: mix(primaryContainer, other.primaryContainer),
+      onPrimaryContainer: mix(onPrimaryContainer, other.onPrimaryContainer),
+      primaryDeep: mix(primaryDeep, other.primaryDeep),
+      brandBlue: mix(brandBlue, other.brandBlue),
+      gold: mix(gold, other.gold),
+      accent: mix(accent, other.accent),
+      onAccent: mix(onAccent, other.onAccent),
+      background: mix(background, other.background),
+      surface: mix(surface, other.surface),
+      surfaceRaised: mix(surfaceRaised, other.surfaceRaised),
+      surfaceSunken: mix(surfaceSunken, other.surfaceSunken),
+      border: mix(border, other.border),
+      borderStrong: mix(borderStrong, other.borderStrong),
+      textPrimary: mix(textPrimary, other.textPrimary),
+      textSecondary: mix(textSecondary, other.textSecondary),
+      textDisabled: mix(textDisabled, other.textDisabled),
+      success: mix(success, other.success),
+      successContainer: mix(successContainer, other.successContainer),
+      warning: mix(warning, other.warning),
+      error: mix(error, other.error),
+      errorContainer: mix(errorContainer, other.errorContainer),
+      info: mix(info, other.info),
+      overlay: mix(overlay, other.overlay),
+    );
+  }
 }
 
 abstract final class AppTypography {
@@ -147,6 +321,7 @@ abstract final class AppRadius {
   static const double control = 8;
   static const double container = 12;
   static const double sheet = 16;
+  static const double pill = 999;
 }
 
 abstract final class AppSize {
@@ -156,7 +331,7 @@ abstract final class AppSize {
   static const double touchTarget = 44;
   static const double buttonHeight = 48;
   static const double fieldHeight = 52;
-  static const double navbarHeight = 56;
+  static const double navbarHeight = 64;
   static const double maxContentWidth = 720;
 }
 
@@ -164,42 +339,36 @@ abstract final class AppMotion {
   static const Duration stateChange = Duration(milliseconds: 150);
   static const Duration screenTransition = Duration(milliseconds: 250);
   static const Duration sheetEnter = Duration(milliseconds: 200);
-  static const Duration errorShake = Duration(milliseconds: 120);
   static const Curve standard = Curves.easeInOut;
-  static const Curve exit = Curves.easeOut;
 }
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(
-    surface: AppColors.surface,
-    surfaceRaised: AppColors.surfaceRaised,
-    border: AppColors.border,
-    primary: AppColors.primary,
-  );
+  static ThemeData light() => _build(RahtkPalette.light, Brightness.light);
 
-  static ThemeData dark() => _build(
-    surface: AppColorsDark.surface,
-    surfaceRaised: AppColorsDark.surfaceRaised,
-    border: AppColorsDark.border,
-    primary: AppColorsDark.primary,
-  );
+  static ThemeData dark() => _build(RahtkPalette.dark, Brightness.dark);
 
-  static ThemeData _build({
-    required Color surface,
-    required Color surfaceRaised,
-    required Color border,
-    required Color primary,
-  }) {
+  static ThemeData _build(RahtkPalette palette, Brightness brightness) {
+    final ColorScheme scheme =
+        ColorScheme.fromSeed(
+          seedColor: palette.primary,
+          brightness: brightness,
+        ).copyWith(
+          primary: palette.primary,
+          onPrimary: palette.onPrimary,
+          secondary: palette.gold,
+          onSecondary: palette.onAccent,
+          surface: palette.surface,
+          error: palette.error,
+          outline: palette.border,
+        );
+
     return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: primary,
-        brightness: surface.computeLuminance() > 0.5
-            ? Brightness.light
-            : Brightness.dark,
-      ),
-      scaffoldBackgroundColor: surface,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: palette.surfaceSunken,
       fontFamily: AppTypography.arabicFamily,
+      splashFactory: InkSparkle.splashFactory,
       textTheme: const TextTheme(
         displayLarge: AppTypography.display,
         headlineMedium: AppTypography.headline,
@@ -211,16 +380,38 @@ abstract final class AppTheme {
         bodySmall: AppTypography.caption,
         labelSmall: AppTypography.micro,
       ),
-      cardTheme: CardThemeData(
-        color: surfaceRaised,
+      appBarTheme: AppBarTheme(
+        backgroundColor: palette.surface,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(
+          color: palette.textPrimary,
+          size: AppSize.iconLarge,
+        ),
+        titleTextStyle: AppTypography.title.copyWith(
+          color: palette.textPrimary,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: palette.surfaceRaised,
+        elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.container),
-          side: BorderSide(color: border),
+          side: BorderSide(color: palette.border),
         ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: palette.border,
+        thickness: 1,
+        space: 1,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: palette.primary,
+          foregroundColor: palette.onPrimary,
           minimumSize: const Size.fromHeight(AppSize.buttonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.control),
@@ -228,23 +419,72 @@ abstract final class AppTheme {
           textStyle: AppTypography.label,
         ),
       ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: palette.textPrimary,
+          side: BorderSide(color: palette.borderStrong),
+          minimumSize: const Size.fromHeight(AppSize.buttonHeight),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+          ),
+          textStyle: AppTypography.label,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: palette.primary,
+          textStyle: AppTypography.label,
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: surfaceRaised,
+        fillColor: palette.surfaceRaised,
+        hintStyle: AppTypography.body.copyWith(color: palette.textDisabled),
+        labelStyle: AppTypography.body.copyWith(color: palette.textSecondary),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.x4,
           vertical: AppSpacing.x3,
         ),
-        border: OutlineInputBorder(
+        border: _fieldBorder(palette.border),
+        enabledBorder: _fieldBorder(palette.border),
+        focusedBorder: _fieldBorder(palette.primary, width: 1.6),
+        errorBorder: _fieldBorder(palette.error),
+        focusedErrorBorder: _fieldBorder(palette.error, width: 1.6),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: palette.primaryDeep,
+        contentTextStyle: AppTypography.body.copyWith(color: palette.onPrimary),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.control),
-          borderSide: BorderSide(color: border),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.control),
-          borderSide: BorderSide(color: border),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: palette.surfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
+          ),
+        ),
+        showDragHandle: true,
+        dragHandleColor: palette.borderStrong,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: palette.surfaceRaised,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.sheet),
         ),
       ),
       visualDensity: VisualDensity.standard,
+    ).copyWith(extensions: <ThemeExtension<dynamic>>[palette]);
+  }
+
+  static OutlineInputBorder _fieldBorder(Color color, {double width = 1}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      borderSide: BorderSide(color: color, width: width),
     );
   }
 }

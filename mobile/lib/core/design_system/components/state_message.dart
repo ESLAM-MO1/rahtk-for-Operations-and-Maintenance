@@ -1,6 +1,38 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/design_system/tokens.dart';
+import '../tokens.dart';
+import 'app_button.dart';
+
+final class LoadingView extends StatelessWidget {
+  const LoadingView({this.label, super.key});
+
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.x8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            CircularProgressIndicator(color: palette.primary),
+            if (label != null) ...<Widget>[
+              const SizedBox(height: AppSpacing.x4),
+              Text(
+                label!,
+                style: AppTypography.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 final class StateMessage extends StatelessWidget {
   const StateMessage({
@@ -20,49 +52,93 @@ final class StateMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.x6),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 40, color: AppColors.textDisabled),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: palette.surfaceSunken,
+                shape: BoxShape.circle,
+                border: Border.all(color: palette.border),
+              ),
+              child: Icon(icon, size: 28, color: palette.textDisabled),
+            ),
             const SizedBox(height: AppSpacing.x4),
             Text(
               title,
-              style: AppTypography.title,
+              style: AppTypography.title.copyWith(color: palette.textPrimary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: AppSpacing.x2),
             Text(
               body,
-              style: AppTypography.body.copyWith(
-                color: AppColors.textSecondary,
-              ),
+              style: AppTypography.body.copyWith(color: palette.textSecondary),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...<Widget>[
-              const SizedBox(height: AppSpacing.x6),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: onAction,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(AppSize.buttonHeight),
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.borderStrong),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppRadius.control),
-                    ),
-                    textStyle: AppTypography.label,
-                  ),
-                  child: Text(actionLabel!),
-                ),
+              const SizedBox(height: AppSpacing.x5),
+              AppButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                variant: AppButtonVariant.outline,
               ),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+final class SkeletonBox extends StatelessWidget {
+  const SkeletonBox({
+    this.width,
+    this.height = 14,
+    this.radius = AppRadius.control,
+    super.key,
+  });
+
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: palette.surfaceSunken,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: palette.border),
+      ),
+    );
+  }
+}
+
+final class ProductCardSkeleton extends StatelessWidget {
+  const ProductCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SkeletonBox(height: 140, radius: AppRadius.container),
+        SizedBox(height: AppSpacing.x2),
+        SkeletonBox(width: 60, height: 10),
+        SizedBox(height: AppSpacing.x1),
+        SkeletonBox(height: 12),
+        SizedBox(height: AppSpacing.x1),
+        SkeletonBox(width: 80, height: 12),
+      ],
     );
   }
 }

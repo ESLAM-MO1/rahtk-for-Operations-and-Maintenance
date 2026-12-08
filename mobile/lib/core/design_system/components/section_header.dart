@@ -1,51 +1,104 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/design_system/tokens.dart';
+import '../tokens.dart';
 
 final class SectionHeader extends StatelessWidget {
   const SectionHeader({
     required this.title,
+    this.eyebrow,
+    this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.centered = false,
     super.key,
   });
 
   final String title;
+  final String? eyebrow;
+  final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.x4,
-        right: AppSpacing.x4,
-        top: AppSpacing.x6,
-        bottom: AppSpacing.x3,
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              title,
-              style: AppTypography.title,
-              textAlign: TextAlign.start,
-            ),
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    final List<Widget> column = <Widget>[
+      if (eyebrow != null) ...<Widget>[
+        Text(
+          eyebrow!.toUpperCase(),
+          style: AppTypography.micro.copyWith(
+            color: palette.primary.withValues(alpha: 0.75),
+            letterSpacing: 1.6,
           ),
-          if (actionLabel != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(
-                  AppSize.touchTarget,
-                  AppSize.touchTarget,
+        ),
+        const SizedBox(height: AppSpacing.x2),
+      ],
+      Text(
+        title,
+        textAlign: centered ? TextAlign.center : TextAlign.start,
+        style: AppTypography.headline.copyWith(
+          fontSize: 22,
+          color: palette.textPrimary,
+        ),
+      ),
+      if (subtitle != null) ...<Widget>[
+        const SizedBox(height: AppSpacing.x2),
+        Text(
+          subtitle!,
+          textAlign: centered ? TextAlign.center : TextAlign.start,
+          style: AppTypography.body.copyWith(color: palette.textSecondary),
+        ),
+      ],
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.x4,
+        AppSpacing.x6,
+        AppSpacing.x4,
+        AppSpacing.x4,
+      ),
+      child: Column(
+        crossAxisAlignment: centered
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: centered
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: column,
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x2),
-                foregroundColor: AppColors.primary,
-                textStyle: AppTypography.label,
               ),
-              child: Text(actionLabel!),
+              if (actionLabel != null)
+                TextButton(
+                  onPressed: onAction,
+                  style: TextButton.styleFrom(
+                    foregroundColor: palette.primary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.x2,
+                    ),
+                  ),
+                  child: Text(actionLabel!),
+                ),
+            ],
+          ),
+          if (centered) ...<Widget>[
+            const SizedBox(height: AppSpacing.x2),
+            Container(
+              width: 40,
+              height: 3,
+              decoration: BoxDecoration(
+                color: palette.gold,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
             ),
+          ],
         ],
       ),
     );
