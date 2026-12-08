@@ -33,3 +33,6 @@ jobs:
 
       - name: Build
         run: npm --prefix front run build
+        env:
+          DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/rahtk?schema=public"
+          AUTH_SECRET: "ci-build-only-secret-at-least-32-chars"
