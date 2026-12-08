@@ -137,6 +137,23 @@ Widget rahtkButton(
   );
 }
 
+Image rahtkNetworkImage(String url, {double? height, double? width}) {
+  return Image.network(
+    url,
+    height: height,
+    width: width,
+    fit: BoxFit.cover,
+    errorBuilder: (BuildContext context, Object error, StackTrace? stack) {
+      return Image.asset(
+        'assets/brand/pkg-home.webp',
+        height: height,
+        width: width,
+        fit: BoxFit.cover,
+      );
+    },
+  );
+}
+
 Image rahtkImage(
   String asset, {
   double? height,

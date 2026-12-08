@@ -1,6 +1,10 @@
 import 'package:go_router/go_router.dart';
 
+import '../../features/account/account_screen.dart';
+import '../../features/account/auth_screen.dart';
 import '../../features/chat/presentation/chat_screen.dart';
+import '../../features/shop/cart_screen.dart';
+import '../../features/shop/product_screen.dart';
 import '../../features/site/about_screen.dart';
 import '../../features/site/careers_screen.dart';
 import '../../features/site/contact_screen.dart';
@@ -28,6 +32,10 @@ abstract final class AppRoutes {
   static const String contact = '/contact';
   static const String profile = '/profile';
   static const String chat = '/chat';
+  static const String auth = '/auth';
+  static const String account = '/account';
+  static const String cart = '/cart';
+  static const String product = '/product';
 }
 
 final GoRouter appRouter = GoRouter(
@@ -97,6 +105,28 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.chat,
       name: 'chat',
       builder: (context, state) => const ChatScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.auth,
+      name: 'auth',
+      builder: (context, state) => const AuthScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.account,
+      name: 'account',
+      builder: (context, state) => const AccountScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.cart,
+      name: 'cart',
+      builder: (context, state) => const CartScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.product,
+      name: 'product',
+      builder: (context, state) => ProductScreen(
+        product: state.extra as Map<String, dynamic>? ?? <String, dynamic>{},
+      ),
     ),
   ],
 );
