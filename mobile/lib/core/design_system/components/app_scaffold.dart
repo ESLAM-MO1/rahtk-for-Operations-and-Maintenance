@@ -77,6 +77,13 @@ final class AppBottomBar extends StatelessWidget {
   }
 }
 
+EdgeInsets bottomInset(BuildContext context) {
+  final MediaQueryData media = MediaQuery.of(context);
+  return EdgeInsets.only(
+    bottom: MediaQuery.viewInsetsOf(context).bottom + media.padding.bottom,
+  );
+}
+
 void showAppMessage(
   BuildContext context,
   String message, {

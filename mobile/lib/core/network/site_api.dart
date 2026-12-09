@@ -54,6 +54,9 @@ final class SiteApi {
     required String password,
     String? name,
     String? phone,
+    String? companyName,
+    String? companyType,
+    String? taxNumber,
   }) async {
     return _guard(() async {
       final Response<dynamic> response = await _dio.post<dynamic>(
@@ -64,7 +67,24 @@ final class SiteApi {
           'password': password,
           if (name != null) 'name': name,
           if (phone != null) 'phone': phone,
+          if (companyName != null) 'companyName': companyName,
+          if (companyType != null) 'companyType': companyType,
+          if (taxNumber != null) 'taxNumber': taxNumber,
         },
+      );
+      final Map<String, dynamic> body = _map(response.data);
+      return AuthSession(
+        token: (body['token'] ?? '').toString(),
+        user: AccountUser.fromJson(_map(body['user'])),
+      );
+    });
+  }
+
+  Future<AuthSession> authenticateWithGoogle(String idToken) async {
+    return _guard(() async {
+      final Response<dynamic> response = await _dio.post<dynamic>(
+        '/auth/google',
+        data: <String, dynamic>{'idToken': idToken},
       );
       final Map<String, dynamic> body = _map(response.data);
       return AuthSession(

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/brand_image.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/routing/app_routes.dart';
@@ -19,7 +20,9 @@ final class ServicesScreen extends StatelessWidget {
       backgroundColor: palette.surface,
       appBar: AppBar(title: const Text('التشغيل والصيانة')),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+        padding: EdgeInsets.only(
+          bottom: AppSpacing.x6 + bottomInset(context).bottom,
+        ),
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.all(AppSpacing.x4),

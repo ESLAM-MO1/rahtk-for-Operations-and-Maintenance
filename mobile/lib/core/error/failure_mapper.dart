@@ -55,6 +55,9 @@ final class FailureMapper {
     final bodyMessage = body is Map<String, dynamic> ? body['message'] : null;
 
     if (status == 401) {
+      if (bodyMessage is String && bodyMessage.isNotEmpty) {
+        return ServerFailure(code: 'unauthenticated', message: bodyMessage);
+      }
       return const UnauthenticatedFailure();
     }
 

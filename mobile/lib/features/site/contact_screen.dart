@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
 import '../../core/utils/links.dart';
@@ -22,7 +23,7 @@ final class ContactScreen extends StatelessWidget {
           final String whatsapp =
               snapshot.data?.whatsappNumber ?? '966500000000';
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4),
+            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
             children: <Widget>[
               Text(
                 'تواصل معنا',

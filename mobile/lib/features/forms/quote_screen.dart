@@ -81,7 +81,7 @@ final class _QuoteScreenState extends State<QuoteScreen> {
         builder: (BuildContext context, AsyncSnapshot<Bootstrap> snapshot) {
           final String whatsapp = snapshot.data?.whatsappNumber ?? '';
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4),
+            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
             children: <Widget>[
               Text(
                 'طلب عرض سعر',

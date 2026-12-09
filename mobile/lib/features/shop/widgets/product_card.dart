@@ -29,7 +29,15 @@ final class ProductCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AspectRatio(aspectRatio: 1, child: BrandImage(product.imageUrl)),
+              AspectRatio(
+                aspectRatio: 1,
+                child: product.image == null
+                    ? ProductArt(
+                        palette: palette,
+                        icon: categoryIcon(product.categorySlug),
+                      )
+                    : BrandImage(product.image),
+              ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.x3),
                 child: Column(
@@ -84,6 +92,45 @@ final class ProductRailCard extends StatelessWidget {
     return SizedBox(
       width: 168,
       child: ProductCard(product: product, onTap: onTap),
+    );
+  }
+}
+
+final class ProductArt extends StatelessWidget {
+  const ProductArt({required this.palette, required this.icon, super.key});
+
+  final RahtkPalette palette;
+  final String icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: <Color>[Color(0xFFF4F1E8), Color(0xFFE9EEF5)],
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              icon,
+              style: const TextStyle(fontSize: 34, color: Color(0xFF171717)),
+            ),
+            const SizedBox(height: AppSpacing.x1),
+            Text(
+              'راحتك',
+              style: AppTypography.micro.copyWith(
+                color: const Color(0xFF71717A),
+                letterSpacing: 2,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

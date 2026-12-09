@@ -66,7 +66,7 @@ final class SiteProduct {
     description: (json['description'] ?? '').toString(),
     category: (json['category'] ?? '').toString(),
     categorySlug: (json['categorySlug'] ?? '').toString(),
-    imageUrl: (json['imageUrl'] ?? '').toString(),
+    imageUrl: _realImageUrl(json['imageUrl']),
     variants: ((json['variants'] as List<Object?>?) ?? const <Object?>[])
         .whereType<Map<String, dynamic>>()
         .map(SiteVariant.fromJson)
@@ -99,7 +99,28 @@ final class SiteProduct {
     }
     return null;
   }
+
+  String? get image => imageUrl.isEmpty ? null : imageUrl;
+
+  static String _realImageUrl(Object? raw) {
+    final String value = (raw ?? '').toString();
+    return value.startsWith('http') ? value : '';
+  }
 }
+
+const Map<String, String> categoryIcons = <String, String>{
+  'personal-care': '🧴',
+  'disinfectants': '🧼',
+  'laundry': '👕',
+  'home-cleaning': '🏠',
+  'insect-control': '🦟',
+  'institutional': '🏢',
+  'car-care': '🚗',
+  'industrial': '⚙️',
+};
+
+String categoryIcon(String slug, {String fallback = '✨'}) =>
+    categoryIcons[slug] ?? fallback;
 
 final class SitePackage {
   const SitePackage({

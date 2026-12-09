@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/utils/links.dart';
 import '../forms/lead_form.dart';
@@ -19,7 +20,7 @@ final class ReferralScreen extends StatelessWidget {
       backgroundColor: palette.surface,
       appBar: AppBar(title: const Text('رشّح عميلاً')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.x4),
+        padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
         children: <Widget>[
           Text(
             'رشّح عميلاً — واربح معاً',

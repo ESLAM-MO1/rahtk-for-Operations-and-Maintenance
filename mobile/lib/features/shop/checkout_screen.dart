@@ -108,7 +108,9 @@ final class _CheckoutScreenState extends State<CheckoutScreen> {
                   onAction: () => context.go(AppRoutes.shop),
                 )
               : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.x4),
+                  padding:
+                      const EdgeInsets.all(AppSpacing.x4) +
+                      bottomInset(context),
                   children: <Widget>[
                     AppCard(
                       child: Column(

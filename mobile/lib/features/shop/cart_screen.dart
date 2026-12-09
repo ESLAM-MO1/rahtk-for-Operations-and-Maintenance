@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/brand_image.dart';
 import '../../core/design_system/components/qty_stepper.dart';
 import '../../core/design_system/components/state_message.dart';
@@ -35,7 +36,9 @@ final class CartScreen extends StatelessWidget {
                   onAction: () => context.go(AppRoutes.shop),
                 )
               : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.x4),
+                  padding:
+                      const EdgeInsets.all(AppSpacing.x4) +
+                      bottomInset(context),
                   children: <Widget>[
                     for (final CartLine line in lines)
                       Padding(

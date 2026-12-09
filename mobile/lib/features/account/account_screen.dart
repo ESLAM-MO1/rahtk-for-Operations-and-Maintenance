@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/design_system/components/app_badge.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -93,7 +94,7 @@ final class _AccountScreenState extends State<AccountScreen> {
             await _future;
           },
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4),
+            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
             children: <Widget>[
               AppCard(
                 child: Row(
@@ -293,7 +294,7 @@ final class _Guest extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.x4),
+      padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
       children: <Widget>[
         AppPrimaryPanel(
           child: Column(

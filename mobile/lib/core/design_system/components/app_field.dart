@@ -8,6 +8,7 @@ final class AppTextField extends StatelessWidget {
     this.controller,
     this.label,
     this.hint,
+    this.help,
     this.error,
     this.keyboardType,
     this.maxLines = 1,
@@ -28,6 +29,7 @@ final class AppTextField extends StatelessWidget {
   final TextEditingController? controller;
   final String? label;
   final String? hint;
+  final String? help;
   final String? error;
   final TextInputType? keyboardType;
   final int? maxLines;
@@ -85,6 +87,13 @@ final class AppTextField extends StatelessWidget {
             counterText: '',
           ),
         ),
+        if (help != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.x2),
+          Text(
+            help!,
+            style: AppTypography.micro.copyWith(color: palette.textSecondary),
+          ),
+        ],
       ],
     );
   }

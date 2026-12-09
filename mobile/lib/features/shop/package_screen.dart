@@ -127,7 +127,9 @@ final class _PackageScreenState extends State<PackageScreen> {
               }
 
               return ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+                padding:
+                    const EdgeInsets.only(bottom: AppSpacing.x6) +
+                    bottomInset(context),
                 children: <Widget>[
                   Padding(
                     padding: const EdgeInsets.all(AppSpacing.x4),

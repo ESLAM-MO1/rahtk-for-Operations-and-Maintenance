@@ -102,7 +102,12 @@ final class _ProductScreenState extends State<ProductScreen> {
                       aspectRatio: 1,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.sheet),
-                        child: BrandImage(product.imageUrl),
+                        child: product.image == null
+                            ? ProductArt(
+                                palette: palette,
+                                icon: categoryIcon(product.categorySlug),
+                              )
+                            : BrandImage(product.image),
                       ),
                     ),
                   ),
