@@ -4,6 +4,7 @@ import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -50,24 +51,15 @@ final class _WholesaleScreenState extends State<WholesaleScreen> {
           }
           final List<SiteProduct> products = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+            padding:
+                const EdgeInsets.only(top: AppSpacing.x2) +
+                bottomInset(context),
             children: <Widget>[
-              Text(
-                'أسعار الجملة بالكرتون',
-                style: AppTypography.headline.copyWith(
-                  fontSize: 23,
-                  color: palette.textPrimary,
-                ),
+              const SectionHeader(
+                title: 'أسعار الجملة بالكرتون',
+                subtitle:
+                    'للمدارس والمساجد والفنادق والشركات: الحد الأدنى 10 كراتين، وتُعتمد أسعار الشركات بعد التسجيل.',
               ),
-              const SizedBox(height: AppSpacing.x2),
-              Text(
-                'للمدارس والمساجد والفنادق والشركات: الحد الأدنى 10 كراتين، وتُعتمد أسعار الشركات بعد التسجيل.',
-                style: AppTypography.body.copyWith(
-                  color: palette.textSecondary,
-                  height: 1.8,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.x4),
               if (products.isEmpty)
                 const StateMessage(
                   icon: Icons.inventory_2_outlined,
@@ -75,66 +67,118 @@ final class _WholesaleScreenState extends State<WholesaleScreen> {
                   body: 'اطلب عرض سعر خاص لمنشأتك ونجهزه لك.',
                 )
               else
-                for (final SiteProduct product in products)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.x3),
-                    child: AppCard(
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Text(
-                                  product.nameAr,
-                                  style: AppTypography.label.copyWith(
-                                    color: palette.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  product.category,
-                                  style: AppTypography.micro.copyWith(
-                                    color: palette.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: <Widget>[
-                              Text(
-                                'جملة: ${Money.sar(product.wholesalePrice ?? 0)}',
-                                style: AppTypography.label.copyWith(
-                                  color: palette.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                'مفرد: ${Money.sar(product.cheapestPrice)}',
-                                style: AppTypography.micro.copyWith(
-                                  color: palette.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x4,
+                  ),
+                  child: AppCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: <Widget>[
+                        for (
+                          int index = 0;
+                          index < products.length;
+                          index++
+                        ) ...<Widget>[
+                          if (index > 0)
+                            Divider(color: palette.border, height: 1),
+                          _WholesaleRow(product: products[index]),
                         ],
-                      ),
+                      ],
                     ),
                   ),
-              const SizedBox(height: AppSpacing.x2),
-              AppButton(
-                label: 'اطلب عرض سعر جملة',
-                expand: true,
-                onPressed: () => Links.whatsapp(
-                  '966500000000',
-                  text: 'مرحباً، أرغب بعرض سعر جملة لمنشأتي.',
+                ),
+              const SizedBox(height: AppSpacing.x5),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: AppButton(
+                  label: 'اطلب عرض سعر جملة',
+                  size: AppButtonSize.large,
+                  expand: true,
+                  onPressed: () => Links.whatsapp(
+                    '966500000000',
+                    text: 'مرحباً، أرغب بعرض سعر جملة لمنشأتي.',
+                  ),
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+final class _WholesaleRow extends StatelessWidget {
+  const _WholesaleRow({required this.product});
+
+  final SiteProduct product;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.x4,
+        vertical: AppSpacing.x3,
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: palette.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadius.control),
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.inventory_2_outlined,
+              size: AppSize.iconMedium,
+              color: palette.primary,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  product.nameAr,
+                  style: AppTypography.label.copyWith(
+                    color: palette.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  product.category,
+                  style: AppTypography.micro.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.x2),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Text(
+                'جملة: ${Money.sar(product.wholesalePrice ?? 0)}',
+                style: AppTypography.label.copyWith(
+                  color: palette.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                'مفرد: ${Money.sar(product.cheapestPrice)}',
+                style: AppTypography.micro.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

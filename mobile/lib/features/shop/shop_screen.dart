@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/data/site_repository.dart';
+import '../../core/design_system/components/app_badge.dart';
 import '../../core/design_system/components/app_field.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -81,68 +83,39 @@ final class _ShopScreenState extends State<ShopScreen> {
                     const EdgeInsets.only(bottom: AppSpacing.x6) +
                     bottomInset(context),
                 children: <Widget>[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.x4,
-                      AppSpacing.x4,
-                      AppSpacing.x4,
-                      AppSpacing.x2,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          _activeQuery.isEmpty
-                              ? 'متجر راحتك'
-                              : 'نتائج البحث عن «$_activeQuery»',
-                          style: AppTypography.headline.copyWith(
-                            fontSize: 24,
-                            color: palette.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.x2),
-                        Text(
-                          'منتجات مصنعنا مباشرة إليك بأسعار المصنع. اختر من أقسام النظافة الثمانية، وأضف الكرتون لطلب الجملة.',
-                          style: AppTypography.body.copyWith(
-                            color: palette.textSecondary,
-                            height: 1.8,
-                          ),
-                        ),
-                      ],
-                    ),
+                  SectionHeader(
+                    title: _activeQuery.isEmpty
+                        ? 'متجر راحتك'
+                        : 'نتائج البحث عن «$_activeQuery»',
+                    subtitle:
+                        'منتجات مصنعنا مباشرة إليك بأسعار المصنع. اختر من أقسام النظافة الثمانية، وأضف الكرتون لطلب الجملة.',
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.x4,
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: <Widget>[
-                        Expanded(
-                          child: AppTextField(
-                            controller: _query,
-                            hint: 'ابحث عن منتج...',
-                            prefixIcon: Icons.search,
-                            textInputAction: TextInputAction.search,
-                            onSubmitted: (_) => _search(),
-                          ),
+                    child: AppTextField(
+                      controller: _query,
+                      hint: 'ابحث عن منتج...',
+                      prefixIcon: Icons.search,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _search(),
+                      suffix: IconButton(
+                        onPressed: _search,
+                        tooltip: 'بحث',
+                        icon: Icon(
+                          Icons.arrow_back,
+                          size: AppSize.iconMedium,
+                          color: palette.primary,
                         ),
-                        const SizedBox(width: AppSpacing.x2),
-                        SizedBox(
-                          height: AppSize.fieldHeight,
-                          child: FilledButton(
-                            onPressed: _search,
-                            child: const Text('بحث'),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                   if (bootstrap != null)
                     Padding(
                       padding: const EdgeInsets.only(top: AppSpacing.x4),
                       child: SizedBox(
-                        height: 40,
+                        height: 44,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(
@@ -154,20 +127,11 @@ final class _ShopScreenState extends State<ShopScreen> {
                           itemBuilder: (BuildContext context, int index) {
                             final SiteCategory category =
                                 bootstrap.categories[index];
-                            return ActionChip(
-                              onPressed: () => context.push(
+                            return AppChip(
+                              label: category.nameAr,
+                              selected: false,
+                              onTap: () => context.push(
                                 AppRoutes.category(category.slug),
-                              ),
-                              label: Text(category.nameAr),
-                              labelStyle: AppTypography.caption.copyWith(
-                                color: palette.textPrimary,
-                              ),
-                              backgroundColor: palette.surfaceRaised,
-                              side: BorderSide(color: palette.borderStrong),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.pill,
-                                ),
                               ),
                             );
                           },
@@ -181,13 +145,28 @@ final class _ShopScreenState extends State<ShopScreen> {
                       AppSpacing.x4,
                       AppSpacing.x3,
                     ),
-                    child: Text(
-                      loading
-                          ? 'جارٍ التحميل...'
-                          : '${products.length} منتج متاح — الأسعار تشمل ضريبة القيمة المضافة',
-                      style: AppTypography.caption.copyWith(
-                        color: palette.textSecondary,
-                      ),
+                    child: Row(
+                      children: <Widget>[
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: palette.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.x2),
+                        Expanded(
+                          child: Text(
+                            loading
+                                ? 'جارٍ التحميل...'
+                                : '${products.length} منتج متاح — الأسعار تشمل ضريبة القيمة المضافة',
+                            style: AppTypography.caption.copyWith(
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   if (loading)

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/data/site_repository.dart';
-import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
@@ -33,12 +32,21 @@ final class _CareersScreenState extends State<CareersScreen> {
           final List<SiteJob> jobs = bootstrap?.jobs ?? const <SiteJob>[];
           final bool loading = snapshot.connectionState != ConnectionState.done;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+            padding:
+                const EdgeInsets.fromLTRB(
+                  AppSpacing.x4,
+                  AppSpacing.x4,
+                  AppSpacing.x4,
+                  AppSpacing.x6,
+                ) +
+                bottomInset(context),
             children: <Widget>[
               Text(
                 'الوظائف والتوظيف',
                 style: AppTypography.headline.copyWith(
-                  color: palette.textPrimary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w300,
+                  color: palette.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.x2),
@@ -49,20 +57,33 @@ final class _CareersScreenState extends State<CareersScreen> {
                   height: 1.8,
                 ),
               ),
+              const SizedBox(height: AppSpacing.x5),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: <Widget>[
+                    const _Step(
+                      icon: Icons.description_outlined,
+                      title: 'إرسال السيرة الذاتية',
+                      text:
+                          'أرفق ملفك من الاستمارة أدناه، واذكر أعمالك السابقة.',
+                    ),
+                    Divider(height: 1, color: palette.border),
+                    const _Step(
+                      icon: Icons.call_outlined,
+                      title: 'مكالمة قصيرة',
+                      text: 'نتحدث نحو عشر دقائق عن خبرتك ونظام العمل المناسب.',
+                    ),
+                    Divider(height: 1, color: palette.border),
+                    const _Step(
+                      icon: Icons.mark_email_read_outlined,
+                      title: 'رد واضح',
+                      text: 'نُبلّغك بالقرار، ونحدد مقابلة الموقع إن لزم.',
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: AppSpacing.x4),
-              const CheckLine(
-                title: 'إرسال السيرة الذاتية',
-                text: 'أرفق ملفك من الاستمارة أدناه، واذكر أعمالك السابقة.',
-              ),
-              const CheckLine(
-                title: 'مكالمة قصيرة',
-                text: 'نتحدث نحو عشر دقائق عن خبرتك ونظام العمل المناسب.',
-              ),
-              const CheckLine(
-                title: 'رد واضح',
-                text: 'نُبلّغك بالقرار، ونحدد مقابلة الموقع إن لزم.',
-              ),
-              const SizedBox(height: AppSpacing.x2),
               if (loading)
                 const LoadingView(label: 'نحمل الوظائف المتاحة')
               else if (jobs.isEmpty)
@@ -77,7 +98,12 @@ final class _CareersScreenState extends State<CareersScreen> {
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: <Widget>[
-                      for (final SiteJob job in jobs) _JobRow(job: job),
+                      for (final (int index, SiteJob job)
+                          in jobs.indexed) ...<Widget>[
+                        if (index > 0)
+                          Divider(height: 1, color: palette.border),
+                        _JobRow(job: job),
+                      ],
                     ],
                   ),
                 ),
@@ -100,12 +126,10 @@ final class _CareersScreenState extends State<CareersScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.x3),
-              AppButton(
-                label: 'استفسار واتساب',
+              _LinkRow(
                 icon: Icons.chat_bubble_outline,
-                variant: AppButtonVariant.outline,
-                expand: true,
-                onPressed: () => Links.whatsapp(
+                label: 'استفسار واتساب',
+                onTap: () => Links.whatsapp(
                   '966500000000',
                   text: 'مرحباً، أرغب بالاستفسار عن الوظائف المتاحة.',
                 ),
@@ -113,6 +137,62 @@ final class _CareersScreenState extends State<CareersScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+final class _Step extends StatelessWidget {
+  const _Step({required this.icon, required this.title, required this.text});
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.x4,
+        vertical: AppSpacing.x3,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: palette.primaryContainer,
+              borderRadius: BorderRadius.circular(AppRadius.control),
+            ),
+            child: Icon(icon, size: 20, color: palette.primary),
+          ),
+          const SizedBox(width: AppSpacing.x3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  style: AppTypography.body.copyWith(
+                    color: palette.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  text,
+                  style: AppTypography.caption.copyWith(
+                    color: palette.textSecondary,
+                    height: 1.7,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -142,7 +222,22 @@ final class _JobRowState extends State<_JobRow> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: palette.primaryContainer,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
+                  child: Icon(
+                    Icons.work_outline,
+                    size: 20,
+                    color: palette.primary,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.x3),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -161,6 +256,7 @@ final class _JobRowState extends State<_JobRow> {
                           color: palette.textSecondary,
                         ),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         'الراتب: ${job.salary}',
                         style: AppTypography.micro.copyWith(
@@ -195,6 +291,46 @@ final class _JobRowState extends State<_JobRow> {
                 ),
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x4,
+          vertical: AppSpacing.x3 + 2,
+        ),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 20, color: palette.primary),
+            const SizedBox(width: AppSpacing.x3),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTypography.body.copyWith(color: palette.textPrimary),
+              ),
+            ),
+            Icon(Icons.chevron_left, size: 18, color: palette.textDisabled),
           ],
         ),
       ),

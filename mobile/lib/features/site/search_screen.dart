@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_field.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -67,7 +68,12 @@ final class _SearchScreenState extends State<SearchScreen> {
       body: Column(
         children: <Widget>[
           Padding(
-            padding: const EdgeInsets.all(AppSpacing.x4),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.x4,
+              AppSpacing.x4,
+              AppSpacing.x4,
+              AppSpacing.x2,
+            ),
             child: AppTextField(
               controller: _query,
               hint: 'ابحث عن منتج...',
@@ -76,8 +82,12 @@ final class _SearchScreenState extends State<SearchScreen> {
               onSubmitted: (_) => _search(),
               suffix: IconButton(
                 onPressed: _search,
-                icon: Icon(Icons.arrow_back, size: 20, color: palette.primary),
                 tooltip: 'بحث',
+                icon: Icon(
+                  Icons.arrow_back,
+                  size: AppSize.iconMedium,
+                  color: palette.primary,
+                ),
               ),
             ),
           ),
@@ -104,31 +114,41 @@ final class _SearchScreenState extends State<SearchScreen> {
                     title: 'لا توجد نتائج',
                     body: 'جرب كلمة بحث أخرى.',
                   )
-                : GridView.builder(
-                    padding:
-                        const EdgeInsets.fromLTRB(
-                          AppSpacing.x4,
-                          AppSpacing.x2,
-                          AppSpacing.x4,
-                          AppSpacing.x4,
-                        ) +
-                        bottomInset(context),
-                    itemCount: _results!.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: AppSpacing.x3,
-                          crossAxisSpacing: AppSpacing.x3,
-                          childAspectRatio: 0.66,
+                : Column(
+                    children: <Widget>[
+                      SectionHeader(
+                        title: 'نتائج البحث',
+                        subtitle: arabicCountProducts(_results!.length),
+                      ),
+                      Expanded(
+                        child: GridView.builder(
+                          padding:
+                              const EdgeInsets.fromLTRB(
+                                AppSpacing.x4,
+                                0,
+                                AppSpacing.x4,
+                                AppSpacing.x4,
+                              ) +
+                              bottomInset(context),
+                          itemCount: _results!.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                mainAxisSpacing: AppSpacing.x3,
+                                crossAxisSpacing: AppSpacing.x3,
+                                childAspectRatio: 0.66,
+                              ),
+                          itemBuilder: (BuildContext context, int index) {
+                            final SiteProduct product = _results![index];
+                            return ProductCard(
+                              product: product,
+                              onTap: () =>
+                                  context.push(AppRoutes.product(product.slug)),
+                            );
+                          },
                         ),
-                    itemBuilder: (BuildContext context, int index) {
-                      final SiteProduct product = _results![index];
-                      return ProductCard(
-                        product: product,
-                        onTap: () =>
-                            context.push(AppRoutes.product(product.slug)),
-                      );
-                    },
+                      ),
+                    ],
                   ),
           ),
         ],

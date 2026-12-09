@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/data/site_repository.dart';
+import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
@@ -71,40 +72,62 @@ final class _CategoryScreenState extends State<CategoryScreen> {
                     const EdgeInsets.only(bottom: AppSpacing.x6) +
                     bottomInset(context),
                 children: <Widget>[
-                  Container(
+                  AppCard(
                     margin: const EdgeInsets.all(AppSpacing.x4),
-                    padding: const EdgeInsets.all(AppSpacing.x5),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                        colors: <Color>[
-                          palette.surfaceSunken,
-                          palette.primaryContainer,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(AppRadius.sheet),
-                      border: Border.all(color: palette.border),
-                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          'قسم',
-                          style: AppTypography.micro.copyWith(
-                            color: palette.primary,
-                            letterSpacing: 1.4,
-                          ),
+                        Row(
+                          children: <Widget>[
+                            Text(
+                              'قسم',
+                              style: AppTypography.micro.copyWith(
+                                color: palette.primary,
+                                letterSpacing: 1.4,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${products.length} منتج في هذا القسم',
+                              style: AppTypography.micro.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: AppSpacing.x2),
-                        Text(
-                          category?.nameAr ?? 'القسم',
-                          style: AppTypography.headline.copyWith(
-                            color: palette.textPrimary,
-                          ),
+                        const SizedBox(height: AppSpacing.x3),
+                        Row(
+                          children: <Widget>[
+                            Container(
+                              width: 52,
+                              height: 52,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: palette.primaryContainer,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.card,
+                                ),
+                              ),
+                              child: Text(
+                                categoryIcon(category?.slug ?? widget.slug),
+                                style: const TextStyle(fontSize: 24),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.x3),
+                            Expanded(
+                              child: Text(
+                                category?.nameAr ?? 'القسم',
+                                style: AppTypography.headline.copyWith(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w300,
+                                  color: palette.primary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         if ((category?.tagline ?? '').isNotEmpty) ...<Widget>[
-                          const SizedBox(height: AppSpacing.x2),
+                          const SizedBox(height: AppSpacing.x3),
                           Text(
                             category!.tagline,
                             style: AppTypography.body.copyWith(
@@ -113,13 +136,6 @@ final class _CategoryScreenState extends State<CategoryScreen> {
                             ),
                           ),
                         ],
-                        const SizedBox(height: AppSpacing.x3),
-                        Text(
-                          '${products.length} منتج في هذا القسم',
-                          style: AppTypography.caption.copyWith(
-                            color: palette.textSecondary,
-                          ),
-                        ),
                       ],
                     ),
                   ),

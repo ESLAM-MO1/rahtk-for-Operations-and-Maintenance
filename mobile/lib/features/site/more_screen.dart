@@ -5,6 +5,7 @@ import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -33,47 +34,52 @@ final class _MoreScreenState extends State<MoreScreen> {
           final String whatsapp =
               snapshot.data?.whatsappNumber ?? '966500000000';
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+            padding:
+                const EdgeInsets.only(top: AppSpacing.x2) +
+                bottomInset(context),
             children: <Widget>[
-              AppCard(
-                child: Row(
-                  children: <Widget>[
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.control),
-                      child: Image.asset(
-                        'assets/brand/logo.png',
-                        width: 44,
-                        height: 44,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: AppCard(
+                  child: Row(
+                    children: <Widget>[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                        child: Image.asset(
+                          'assets/brand/logo.png',
+                          width: 44,
+                          height: 44,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.x3),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            'راحتك للتشغيل والصيانة',
-                            style: AppTypography.label.copyWith(
-                              color: palette.textPrimary,
-                              fontWeight: FontWeight.w700,
+                      const SizedBox(width: AppSpacing.x3),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              'راحتك للتشغيل والصيانة',
+                              style: AppTypography.label.copyWith(
+                                color: palette.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'نظافة تريحك.. وصيانة تريح بالك',
-                            style: AppTypography.micro.copyWith(
-                              color: palette.textSecondary,
+                            Text(
+                              'نظافة تريحك.. وصيانة تريح بالك',
+                              style: AppTypography.micro.copyWith(
+                                color: palette.textSecondary,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
+              const SectionHeader(title: 'المتجر'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: _MenuGroup(
                   children: <Widget>[
                     _Link(
                       icon: Icons.storefront_outlined,
@@ -98,10 +104,10 @@ final class _MoreScreenState extends State<MoreScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x3),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
+              const SectionHeader(title: 'راحتك'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: _MenuGroup(
                   children: <Widget>[
                     _Link(
                       icon: Icons.info_outline,
@@ -146,10 +152,10 @@ final class _MoreScreenState extends State<MoreScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x3),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
+              const SectionHeader(title: 'حسابك والدعم'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: _MenuGroup(
                   children: <Widget>[
                     _Link(
                       icon: Icons.account_circle_outlined,
@@ -174,13 +180,20 @@ final class _MoreScreenState extends State<MoreScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
-              AppButton(
-                label: 'تواصل واتساب',
-                icon: Icons.chat_bubble_outline,
-                variant: AppButtonVariant.gold,
-                expand: true,
-                onPressed: () => Links.whatsapp(whatsapp),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.x4,
+                  AppSpacing.x5,
+                  AppSpacing.x4,
+                  0,
+                ),
+                child: AppButton(
+                  label: 'تواصل واتساب',
+                  icon: Icons.chat_bubble_outline,
+                  size: AppButtonSize.large,
+                  expand: true,
+                  onPressed: () => Links.whatsapp(whatsapp),
+                ),
               ),
               if (snapshot.hasError)
                 Padding(
@@ -203,6 +216,28 @@ final class _MoreScreenState extends State<MoreScreen> {
   }
 }
 
+final class _MenuGroup extends StatelessWidget {
+  const _MenuGroup({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: <Widget>[
+          for (int index = 0; index < children.length; index++) ...<Widget>[
+            if (index > 0) Divider(color: palette.border, height: 1),
+            children[index],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 final class _Link extends StatelessWidget {
   const _Link({required this.icon, required this.label, required this.onTap});
 
@@ -215,23 +250,30 @@ final class _Link extends StatelessWidget {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x3 + 2,
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: 20, color: palette.primary),
-            const SizedBox(width: AppSpacing.x3),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTypography.body.copyWith(color: palette.textPrimary),
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: AppSize.iconMedium, color: palette.primary),
+              const SizedBox(width: AppSpacing.x3),
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppTypography.body.copyWith(
+                    fontSize: 15,
+                    color: palette.textPrimary,
+                  ),
+                ),
               ),
-            ),
-            Icon(Icons.chevron_left, size: 18, color: palette.textDisabled),
-          ],
+              Icon(
+                Icons.chevron_left,
+                size: AppSize.iconMedium,
+                color: palette.textSecondary,
+              ),
+            ],
+          ),
         ),
       ),
     );

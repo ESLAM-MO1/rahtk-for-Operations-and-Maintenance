@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/design_system/components/app_button.dart';
 import '../../../core/design_system/components/app_field.dart';
 import '../../../core/design_system/components/app_scaffold.dart';
 import '../../../core/design_system/components/state_message.dart';
@@ -107,17 +106,23 @@ final class _ChatScreenState extends State<ChatScreen> {
       valueListenable: AuthState.loggedIn,
       builder: (BuildContext context, bool loggedIn, _) {
         return Scaffold(
-          backgroundColor: palette.surfaceSunken,
+          backgroundColor: palette.surface,
+          resizeToAvoidBottomInset: false,
           appBar: AppBar(
+            backgroundColor: palette.surface,
             title: const Text('دردشة الدعم'),
             actions: <Widget>[
               if (loggedIn)
                 IconButton(
                   onPressed: _load,
-                  icon: const Icon(Icons.refresh),
+                  icon: const Icon(Icons.refresh_rounded),
                   tooltip: 'تحديث',
                 ),
             ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(1),
+              child: Container(height: 1, color: palette.border),
+            ),
           ),
           body: !loggedIn
               ? StateMessage(
@@ -149,7 +154,14 @@ final class _ChatScreenState extends State<ChatScreen> {
                             )
                           : ListView.builder(
                               controller: _scroll,
-                              padding: const EdgeInsets.all(AppSpacing.x4),
+                              keyboardDismissBehavior:
+                                  ScrollViewKeyboardDismissBehavior.onDrag,
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.x4,
+                                AppSpacing.x4,
+                                AppSpacing.x4,
+                                AppSpacing.x2,
+                              ),
                               itemCount: _messages.length,
                               itemBuilder: (BuildContext context, int index) {
                                 final ChatMessage message = _messages[index];
@@ -158,37 +170,69 @@ final class _ChatScreenState extends State<ChatScreen> {
                             ),
                     ),
                     if (_error == null)
-                      Container(
-                        decoration: BoxDecoration(
-                          color: palette.surfaceRaised,
-                          border: Border(
-                            top: BorderSide(color: palette.border),
+                      AnimatedPadding(
+                        duration: AppMotion.stateChange,
+                        curve: AppMotion.standard,
+                        padding:
+                            const EdgeInsets.fromLTRB(
+                              AppSpacing.x4,
+                              AppSpacing.x2,
+                              AppSpacing.x4,
+                              AppSpacing.x3,
+                            ) +
+                            bottomInset(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(AppSpacing.x2),
+                          decoration: BoxDecoration(
+                            color: palette.surfaceRaised,
+                            borderRadius: BorderRadius.circular(AppRadius.card),
+                            border: Border.all(color: palette.border),
+                            boxShadow: AppShadows.soft,
                           ),
-                        ),
-                        child: SafeArea(
-                          top: false,
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.x3),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: <Widget>[
-                                Expanded(
-                                  child: AppTextField(
-                                    controller: _input,
-                                    hint: 'اكتب رسالتك...',
-                                    maxLines: 4,
-                                    textInputAction: TextInputAction.send,
-                                    onSubmitted: (_) => _send(),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: <Widget>[
+                              Expanded(
+                                child: AppTextField(
+                                  controller: _input,
+                                  hint: 'اكتب رسالتك...',
+                                  maxLines: 4,
+                                  textInputAction: TextInputAction.send,
+                                  onSubmitted: (_) => _send(),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.x2),
+                              IconButton.filled(
+                                onPressed: _sending ? null : _send,
+                                tooltip: 'إرسال',
+                                icon: _sending
+                                    ? SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: palette.onPrimary,
+                                        ),
+                                      )
+                                    : const Icon(Icons.send_rounded),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: palette.primary,
+                                  foregroundColor: palette.onPrimary,
+                                  disabledBackgroundColor: palette.primary
+                                      .withValues(alpha: 0.45),
+                                  disabledForegroundColor: palette.onPrimary,
+                                  minimumSize: const Size(
+                                    AppSize.touchTarget,
+                                    AppSize.touchTarget,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.container,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.x2),
-                                AppButton(
-                                  label: 'إرسال',
-                                  busy: _sending,
-                                  onPressed: _sending ? null : _send,
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -220,19 +264,21 @@ final class _Bubble extends StatelessWidget {
           maxWidth: MediaQuery.sizeOf(context).width * 0.78,
         ),
         margin: const EdgeInsets.only(bottom: AppSpacing.x3),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x3,
-          vertical: AppSpacing.x2 + 2,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.x3,
+          AppSpacing.x2 + 2,
+          AppSpacing.x3,
+          AppSpacing.x2,
         ),
         decoration: BoxDecoration(
-          color: mine ? palette.primary : palette.surfaceRaised,
+          color: mine ? palette.primary : palette.surfaceSunken,
           borderRadius: BorderRadiusDirectional.only(
-            topStart: const Radius.circular(AppRadius.control),
-            topEnd: const Radius.circular(AppRadius.control),
-            bottomStart: Radius.circular(mine ? AppRadius.control : 2),
-            bottomEnd: Radius.circular(mine ? 2 : AppRadius.control),
+            topStart: const Radius.circular(AppRadius.card),
+            topEnd: const Radius.circular(AppRadius.card),
+            bottomStart: Radius.circular(mine ? AppRadius.card : AppSpacing.x1),
+            bottomEnd: Radius.circular(mine ? AppSpacing.x1 : AppRadius.card),
           ),
-          border: Border.all(color: mine ? palette.primary : palette.border),
+          boxShadow: mine ? null : AppShadows.soft,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

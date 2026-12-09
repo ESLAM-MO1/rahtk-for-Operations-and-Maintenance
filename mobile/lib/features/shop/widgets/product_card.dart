@@ -1,15 +1,36 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/design_system/components/app_scaffold.dart';
 import '../../../core/design_system/components/brand_image.dart';
 import '../../../core/design_system/components/price.dart';
 import '../../../core/design_system/tokens.dart';
 import '../../../core/models/catalog.dart';
+import '../cart_store.dart';
 
 final class ProductCard extends StatelessWidget {
   const ProductCard({required this.product, required this.onTap, super.key});
 
   final SiteProduct product;
   final VoidCallback onTap;
+
+  void _addCheapest(BuildContext context) {
+    final SiteVariant variant = product.variants.reduce(
+      (SiteVariant a, SiteVariant b) => a.retailPrice <= b.retailPrice ? a : b,
+    );
+    CartStore.add(
+      CartLine(
+        variantId: variant.id,
+        productSlug: product.slug,
+        nameAr: product.nameAr,
+        sizeLabel: sizeLabel(variant.size),
+        scentLabel: variant.scent == null ? null : scentLabel(variant.scent),
+        unitPrice: variant.retailPrice,
+        qty: 1,
+        imageUrl: product.imageUrl,
+      ),
+    );
+    showAppMessage(context, 'تمت إضافة ${product.nameAr} للسلة');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +83,36 @@ final class ProductCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.x2),
-                    PriceView(
-                      halalas: product.cheapestPrice,
-                      size: PriceSize.small,
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: PriceView(
+                            halalas: product.cheapestPrice,
+                            size: PriceSize.small,
+                          ),
+                        ),
+                        if (product.variants.isNotEmpty)
+                          Material(
+                            color: palette.primary,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.control,
+                            ),
+                            child: InkWell(
+                              onTap: () => _addCheapest(context),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.control,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.x1),
+                                child: Icon(
+                                  Icons.add,
+                                  size: 18,
+                                  color: palette.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_badge.dart';
-import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
@@ -35,12 +34,21 @@ final class _TrainingScreenState extends State<TrainingScreen> {
               bootstrap?.courses ?? const <SiteCourse>[];
           final bool loading = snapshot.connectionState != ConnectionState.done;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+            padding:
+                const EdgeInsets.fromLTRB(
+                  AppSpacing.x4,
+                  AppSpacing.x4,
+                  AppSpacing.x4,
+                  AppSpacing.x6,
+                ) +
+                bottomInset(context),
             children: <Widget>[
               Text(
                 'التدريب والتأهيل',
                 style: AppTypography.headline.copyWith(
-                  color: palette.textPrimary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w300,
+                  color: palette.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.x2),
@@ -51,7 +59,7 @@ final class _TrainingScreenState extends State<TrainingScreen> {
                   height: 1.8,
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpacing.x5),
               if (loading)
                 const LoadingView(label: 'نحمل الدورات')
               else if (courses.isEmpty)
@@ -72,6 +80,7 @@ final class _TrainingScreenState extends State<TrainingScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   Expanded(
                                     child: Text(
@@ -82,6 +91,7 @@ final class _TrainingScreenState extends State<TrainingScreen> {
                                       ),
                                     ),
                                   ),
+                                  const SizedBox(width: AppSpacing.x2),
                                   AppBadge(course.category),
                                 ],
                               ),
@@ -95,10 +105,10 @@ final class _TrainingScreenState extends State<TrainingScreen> {
                                   height: 1.8,
                                 ),
                               ),
-                              const SizedBox(height: AppSpacing.x2),
+                              const SizedBox(height: AppSpacing.x3),
                               Wrap(
-                                spacing: AppSpacing.x4,
-                                runSpacing: AppSpacing.x1,
+                                spacing: AppSpacing.x2,
+                                runSpacing: AppSpacing.x2,
                                 children: <Widget>[
                                   _Meta(
                                     icon: Icons.schedule,
@@ -142,12 +152,10 @@ final class _TrainingScreenState extends State<TrainingScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.x3),
-              AppButton(
-                label: 'استفسار واتساب',
+              _LinkRow(
                 icon: Icons.chat_bubble_outline,
-                variant: AppButtonVariant.outline,
-                expand: true,
-                onPressed: () => Links.whatsapp(
+                label: 'استفسار واتساب',
+                onTap: () => Links.whatsapp(
                   '966500000000',
                   text: 'مرحباً، أرغب بالاستفسار عن دورات التدريب.',
                 ),
@@ -169,16 +177,66 @@ final class _Meta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(icon, size: 13, color: palette.textSecondary),
-        const SizedBox(width: 4),
-        Text(
-          text,
-          style: AppTypography.micro.copyWith(color: palette.textSecondary),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.x2,
+        vertical: AppSpacing.x1,
+      ),
+      decoration: BoxDecoration(
+        color: palette.surfaceSunken,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: 13, color: palette.primary),
+          const SizedBox(width: AppSpacing.x1),
+          Text(
+            text,
+            style: AppTypography.micro.copyWith(color: palette.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x4,
+          vertical: AppSpacing.x3 + 2,
         ),
-      ],
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 20, color: palette.primary),
+            const SizedBox(width: AppSpacing.x3),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTypography.body.copyWith(color: palette.textPrimary),
+              ),
+            ),
+            Icon(Icons.chevron_left, size: 18, color: palette.textDisabled),
+          ],
+        ),
+      ),
     );
   }
 }

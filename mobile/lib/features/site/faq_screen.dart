@@ -5,6 +5,7 @@ import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -47,25 +48,15 @@ final class _FaqScreenState extends State<FaqScreen> {
           }
           final List<SiteFaq> faqs = snapshot.data!.faqs;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+            padding:
+                const EdgeInsets.only(top: AppSpacing.x2) +
+                bottomInset(context),
             children: <Widget>[
-              Text(
-                'الأسئلة الشائعة',
-                textAlign: TextAlign.center,
-                style: AppTypography.headline.copyWith(
-                  color: palette.textPrimary,
-                ),
+              const SectionHeader(
+                title: 'الأسئلة الشائعة',
+                subtitle: 'منظومة واحدة | علامة واحدة | وعد واحد: راحتك',
+                centered: true,
               ),
-              const SizedBox(height: AppSpacing.x1),
-              Text(
-                'منظومة واحدة | علامة واحدة | وعد واحد: راحتك',
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(
-                  color: palette.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.x4),
               if (faqs.isEmpty)
                 const StateMessage(
                   icon: Icons.help_outline,
@@ -73,96 +64,155 @@ final class _FaqScreenState extends State<FaqScreen> {
                   body: 'راسلنا من صفحة التواصل بأي سؤال.',
                 )
               else
-                ExpansionPanelList(
-                  elevation: 0,
-                  expansionCallback: (int index, bool expanded) => setState(() {
-                    if (!_open.add(index)) {
-                      _open.remove(index);
-                    }
-                  }),
-                  children: <ExpansionPanel>[
-                    for (int index = 0; index < faqs.length; index++)
-                      ExpansionPanel(
-                        backgroundColor: palette.surfaceRaised,
-                        canTapOnHeader: true,
-                        headerBuilder: (BuildContext context, bool expanded) =>
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: AppSpacing.x4,
-                              ),
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: Text(
-                                  faqs[index].question,
-                                  style: AppTypography.body.copyWith(
-                                    color: palette.textPrimary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        body: Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.x4,
-                            0,
-                            AppSpacing.x4,
-                            AppSpacing.x4,
-                          ),
-                          child: Text(
-                            faqs[index].answer,
-                            style: AppTypography.caption.copyWith(
-                              color: palette.textSecondary,
-                              height: 1.9,
-                            ),
-                          ),
-                        ),
-                        isExpanded: _open.contains(index),
-                      ),
-                  ],
-                ),
-              const SizedBox(height: AppSpacing.x5),
-              AppBand(
-                child: Column(
-                  children: <Widget>[
-                    Text(
-                      'لم تجد إجابتك؟',
-                      style: AppTypography.title.copyWith(
-                        color: palette.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.x1),
-                    Text(
-                      'فريقنا يرد على واتساب خلال ساعات العمل، أو راسلنا من صفحة التواصل.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.caption.copyWith(
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.x4),
-                    Row(
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x4,
+                  ),
+                  child: AppCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
                       children: <Widget>[
-                        Expanded(
-                          child: AppButton(
-                            label: 'واتساب',
-                            onPressed: () => Links.whatsapp('966500000000'),
+                        for (int index = 0; index < faqs.length; index++) ...[
+                          if (index > 0)
+                            Divider(color: palette.border, height: 1),
+                          _FaqRow(
+                            question: faqs[index].question,
+                            answer: faqs[index].answer,
+                            expanded: _open.contains(index),
+                            onTap: () => setState(() {
+                              if (!_open.add(index)) {
+                                _open.remove(index);
+                              }
+                            }),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.x2),
-                        Expanded(
-                          child: AppButton(
-                            label: 'تواصل معنا',
-                            variant: AppButtonVariant.outline,
-                            onPressed: () => context.push(AppRoutes.contact),
-                          ),
-                        ),
+                        ],
                       ],
                     ),
-                  ],
+                  ),
+                ),
+              const SizedBox(height: AppSpacing.x5),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: AppBand(
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        'لم تجد إجابتك؟',
+                        style: AppTypography.title.copyWith(
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.x1),
+                      Text(
+                        'فريقنا يرد على واتساب خلال ساعات العمل، أو راسلنا من صفحة التواصل.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.caption.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.x4),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: AppButton(
+                              label: 'واتساب',
+                              onPressed: () => Links.whatsapp('966500000000'),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.x2),
+                          Expanded(
+                            child: AppButton(
+                              label: 'تواصل معنا',
+                              variant: AppButtonVariant.outline,
+                              onPressed: () => context.push(AppRoutes.contact),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+final class _FaqRow extends StatelessWidget {
+  const _FaqRow({
+    required this.question,
+    required this.answer,
+    required this.expanded,
+    required this.onTap,
+  });
+
+  final String question;
+  final String answer;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.x4,
+          vertical: AppSpacing.x3 + 2,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(
+                  Icons.help_outline,
+                  size: AppSize.iconMedium,
+                  color: palette.primary,
+                ),
+                const SizedBox(width: AppSpacing.x3),
+                Expanded(
+                  child: Text(
+                    question,
+                    style: AppTypography.body.copyWith(
+                      color: palette.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  size: AppSize.iconMedium,
+                  color: palette.textSecondary,
+                ),
+              ],
+            ),
+            AnimatedCrossFade(
+              firstChild: const SizedBox.shrink(),
+              secondChild: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: AppSize.iconMedium + AppSpacing.x3,
+                  top: AppSpacing.x2,
+                ),
+                child: Text(
+                  answer,
+                  style: AppTypography.caption.copyWith(
+                    color: palette.textSecondary,
+                    height: 1.9,
+                  ),
+                ),
+              ),
+              crossFadeState: expanded
+                  ? CrossFadeState.showSecond
+                  : CrossFadeState.showFirst,
+              duration: AppMotion.stateChange,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
 import '../../core/utils/links.dart';
@@ -23,81 +24,126 @@ final class ContactScreen extends StatelessWidget {
           final String whatsapp =
               snapshot.data?.whatsappNumber ?? '966500000000';
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+            padding:
+                const EdgeInsets.only(bottom: AppSpacing.x6) +
+                bottomInset(context),
             children: <Widget>[
-              Text(
-                'تواصل معنا',
-                style: AppTypography.headline.copyWith(
-                  color: palette.textPrimary,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.x4,
+                  AppSpacing.x4,
+                  AppSpacing.x4,
+                  0,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.x2),
-              Text(
-                'عندك سؤال عن منتج أو خدمة؟ فريقنا يرد على الجوال والواتساب في ساعات العمل، أو اكتب لنا هنا ونتواصل معك.',
-                style: AppTypography.body.copyWith(
-                  color: palette.textSecondary,
-                  height: 1.8,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.x4),
-              AppCard(
-                padding: EdgeInsets.zero,
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    _ContactRow(
-                      icon: Icons.phone_outlined,
-                      title: 'الهاتف',
-                      value: '0555555555',
-                      onTap: () => Links.phone('0555555555'),
+                    Text(
+                      'تواصل معنا',
+                      style: AppTypography.headline.copyWith(
+                        fontWeight: FontWeight.w300,
+                        color: palette.primary,
+                      ),
                     ),
-                    _ContactRow(
-                      icon: Icons.chat_bubble_outline,
-                      title: 'واتساب',
-                      value: 'تواصل فوري',
-                      onTap: () => Links.whatsapp(whatsapp),
-                    ),
-                    _ContactRow(
-                      icon: Icons.mail_outline,
-                      title: 'البريد',
-                      value: 'info@rahtk.sa',
-                      onTap: () => Links.mail('info@rahtk.sa'),
-                    ),
-                    const _ContactRow(
-                      icon: Icons.place_outlined,
-                      title: 'الموقع',
-                      value: 'الرياض، السعودية',
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.x3),
-              AppBand(
-                child: Row(
-                  children: <Widget>[
-                    Icon(Icons.schedule, size: 18, color: palette.primary),
-                    const SizedBox(width: AppSpacing.x2),
-                    Expanded(
-                      child: Text(
-                        'ساعات العمل: من 9 صباحاً إلى 6 مساءً، السبت إلى الخميس.',
-                        style: AppTypography.caption.copyWith(
-                          color: palette.textSecondary,
-                        ),
+                    const SizedBox(height: AppSpacing.x2),
+                    Text(
+                      'عندك سؤال عن منتج أو خدمة؟ فريقنا يرد على الجوال والواتساب في ساعات العمل، أو اكتب لنا هنا ونتواصل معك.',
+                      style: AppTypography.body.copyWith(
+                        color: palette.textSecondary,
+                        height: 1.8,
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: AppSpacing.x4),
-              const FormCard(
-                title: 'أرسل رسالة',
-                subtitle: 'نرد على الرسائل خلال ساعات العمل.',
-                child: LeadForm(
-                  source: 'contact',
-                  messageLabel: 'رسالتك',
-                  messageHint: 'اكتب سؤالك أو طلبك هنا',
-                  submitLabel: 'إرسال',
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: <Widget>[
+                      _ContactRow(
+                        icon: Icons.phone_outlined,
+                        title: 'الهاتف',
+                        value: '0555555555',
+                        onTap: () => Links.phone('0555555555'),
+                      ),
+                      Divider(
+                        height: 1,
+                        indent: AppSpacing.x4,
+                        endIndent: AppSpacing.x4,
+                        color: palette.border,
+                      ),
+                      _ContactRow(
+                        icon: Icons.chat_bubble_outline,
+                        title: 'واتساب',
+                        value: 'تواصل فوري',
+                        onTap: () => Links.whatsapp(whatsapp),
+                      ),
+                      Divider(
+                        height: 1,
+                        indent: AppSpacing.x4,
+                        endIndent: AppSpacing.x4,
+                        color: palette.border,
+                      ),
+                      _ContactRow(
+                        icon: Icons.mail_outline,
+                        title: 'البريد',
+                        value: 'info@rahtk.sa',
+                        onTap: () => Links.mail('info@rahtk.sa'),
+                      ),
+                      Divider(
+                        height: 1,
+                        indent: AppSpacing.x4,
+                        endIndent: AppSpacing.x4,
+                        color: palette.border,
+                      ),
+                      const _ContactRow(
+                        icon: Icons.place_outlined,
+                        title: 'الموقع',
+                        value: 'الرياض، السعودية',
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(height: AppSpacing.x3),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: AppBand(
+                  child: Row(
+                    children: <Widget>[
+                      Icon(Icons.schedule, size: 18, color: palette.primary),
+                      const SizedBox(width: AppSpacing.x2),
+                      Expanded(
+                        child: Text(
+                          'ساعات العمل: من 9 صباحاً إلى 6 مساءً، السبت إلى الخميس.',
+                          style: AppTypography.caption.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SectionHeader(
+                title: 'أرسل رسالة',
+                subtitle: 'نرد على الرسائل خلال ساعات العمل.',
+              ),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: AppCard(
+                  child: LeadForm(
+                    source: 'contact',
+                    messageLabel: 'رسالتك',
+                    messageHint: 'اكتب سؤالك أو طلبك هنا',
+                    submitLabel: 'إرسال',
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x4),
             ],
           );
         },

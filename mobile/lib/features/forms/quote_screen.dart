@@ -86,7 +86,8 @@ final class _QuoteScreenState extends State<QuoteScreen> {
               Text(
                 'طلب عرض سعر',
                 style: AppTypography.headline.copyWith(
-                  color: palette.textPrimary,
+                  fontWeight: FontWeight.w300,
+                  color: palette.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.x2),
@@ -122,6 +123,20 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    Text(
+                      'بيانات الطلب',
+                      style: AppTypography.title.copyWith(
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'كل حقل يساعدنا نجهز عرضك بدقة.',
+                      style: AppTypography.caption.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.x4),
                     AppTextField(
                       controller: _name,
                       label: 'الاسم / المنشأة',
@@ -168,8 +183,11 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                     const SizedBox(height: AppSpacing.x4),
                     AppButton(
                       label: 'إرسال طلب عرض السعر',
+                      icon: Icons.send_outlined,
+                      size: AppButtonSize.large,
                       expand: true,
                       busy: _busy,
+                      busyLabel: 'جاري الإرسال...',
                       onPressed: _busy ? null : _submit,
                     ),
                   ],
