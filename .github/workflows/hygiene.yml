@@ -15,4 +15,14 @@ jobs:
         run: php -v
 
       - name: Reject source comments
-        run: php tooling/comment-scan.php
+        run: |
+          : > /tmp/source-comments.txt
+          for dir in back/app back/config back/database back/routes back/tests back/lang mobile/lib mobile/test mobile/integration_test; do
+            [ -d "$dir" ] || continue
+            grep -rInE --include='*.php' --include='*.dart' --include='*.sql' --include='*.js' --include='*.ts' --include='*.sh' --include='*.yml' --include='*.yaml' -e '^[[:space:]]*(//|/\*|#|--)' "$dir" >> /tmp/source-comments.txt || true
+          done
+          if [ -s /tmp/source-comments.txt ]; then
+            echo 'Comments are not allowed in source files'
+            cat /tmp/source-comments.txt
+            exit 1
+          fi
