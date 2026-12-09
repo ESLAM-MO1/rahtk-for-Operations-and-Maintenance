@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { PLACE_TYPES } from "@/lib/options";
+import { phonePattern } from "@/lib/phone";
 import { signPublicToken } from "@/lib/public-auth";
 
 export const dynamic = "force-dynamic";
@@ -45,12 +47,47 @@ export async function POST(request: Request) {
         );
       }
       const phone = String(body.phone ?? "").trim();
+      if (phone && !phonePattern.test(phone)) {
+        return NextResponse.json(
+          { ok: false, message: "أدخل رقم جوال صحيح مع كود البلاد" },
+          { status: 400, headers },
+        );
+      }
+
+      const companyName = String(body.companyName ?? "").trim();
+      const companyType = String(body.companyType ?? "").trim();
+      const taxNumber = String(body.taxNumber ?? "").trim();
+      if (companyName && !(PLACE_TYPES as readonly string[]).includes(companyType)) {
+        return NextResponse.json(
+          { ok: false, message: "نوع المنشأة غير صحيح" },
+          { status: 400, headers },
+        );
+      }
+      if (taxNumber && !/^\d{15}$/.test(taxNumber)) {
+        return NextResponse.json(
+          { ok: false, message: "الرقم الضريبي 15 رقماً" },
+          { status: 400, headers },
+        );
+      }
+
       const user = await db.user.create({
         data: {
           name,
           email,
           phone: phone || null,
           passwordHash: await bcrypt.hash(password, 10),
+          ...(companyName
+            ? {
+                company: {
+                  create: {
+                    name: companyName,
+                    type: companyType || "office",
+                    taxNumber: taxNumber || null,
+                    status: "pending",
+                  },
+                },
+              }
+            : {}),
         },
       });
       return NextResponse.json(
