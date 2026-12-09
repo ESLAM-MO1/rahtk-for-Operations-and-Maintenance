@@ -18,7 +18,14 @@ export async function listPackages() {
   return db.package.findMany({
     where: { isActive: true },
     orderBy: { position: "asc" },
-    include: { items: { include: { product: { select: { nameAr: true } } } } },
+    include: {
+      items: {
+        include: {
+          product: { select: { nameAr: true } },
+          variant: true,
+        },
+      },
+    },
   });
 }
 
