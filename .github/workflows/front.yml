@@ -43,6 +43,13 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefix front
 
+      - name: Generate route types
+        run: npx next typegen
+        working-directory: front
+        env:
+          DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/rahtk"
+          AUTH_SECRET: "ci-build-only-secret-at-least-32-chars"
+
       - name: Generate Prisma client
         run: npx prisma generate
         working-directory: front
