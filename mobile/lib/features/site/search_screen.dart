@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_field.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -104,12 +105,14 @@ final class _SearchScreenState extends State<SearchScreen> {
                     body: 'جرب كلمة بحث أخرى.',
                   )
                 : GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.x4,
-                      AppSpacing.x2,
-                      AppSpacing.x4,
-                      AppSpacing.x4,
-                    ),
+                    padding:
+                        const EdgeInsets.fromLTRB(
+                          AppSpacing.x4,
+                          AppSpacing.x2,
+                          AppSpacing.x4,
+                          AppSpacing.x4,
+                        ) +
+                        bottomInset(context),
                     itemCount: _results!.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/utils/links.dart';
 
@@ -17,7 +18,7 @@ final class ProfileScreen extends StatelessWidget {
       backgroundColor: palette.surface,
       appBar: AppBar(title: const Text('الملف التعريفي')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.x4),
+        padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
         children: <Widget>[
           AppPrimaryPanel(
             child: Column(
@@ -43,7 +44,16 @@ final class ProfileScreen extends StatelessWidget {
                   label: 'فتح ملف PDF',
                   icon: Icons.open_in_new,
                   variant: AppButtonVariant.gold,
-                  onPressed: () => Links.open(pdfUrl),
+                  onPressed: () async {
+                    final bool opened = await Links.open(pdfUrl);
+                    if (!opened && context.mounted) {
+                      showAppMessage(
+                        context,
+                        'تعذر فتح الملف — تأكد من تثبيت عارض PDF',
+                        error: true,
+                      );
+                    }
+                  },
                 ),
               ],
             ),

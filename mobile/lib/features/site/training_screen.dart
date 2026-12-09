@@ -4,6 +4,7 @@ import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_badge.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -34,7 +35,7 @@ final class _TrainingScreenState extends State<TrainingScreen> {
               bootstrap?.courses ?? const <SiteCourse>[];
           final bool loading = snapshot.connectionState != ConnectionState.done;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.x4),
+            padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
             children: <Widget>[
               Text(
                 'التدريب والتأهيل',

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/routing/app_routes.dart';
 
@@ -16,7 +17,7 @@ final class QualityScreen extends StatelessWidget {
       backgroundColor: palette.surface,
       appBar: AppBar(title: const Text('الجودة والشهادات')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.x4),
+        padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
         children: <Widget>[
           Text(
             'الجودة ليست شعاراً، بل إجراءات',

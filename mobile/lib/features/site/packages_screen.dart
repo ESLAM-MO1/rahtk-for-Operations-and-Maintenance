@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -49,7 +50,9 @@ final class _PackagesScreenState extends State<PackagesScreen> {
           }
           final List<SitePackage> packages = snapshot.data!.packages;
           return ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+            padding:
+                const EdgeInsets.only(bottom: AppSpacing.x6) +
+                bottomInset(context),
             children: <Widget>[
               Container(
                 margin: const EdgeInsets.all(AppSpacing.x4),

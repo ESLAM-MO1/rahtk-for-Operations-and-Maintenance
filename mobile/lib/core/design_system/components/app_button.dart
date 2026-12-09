@@ -15,6 +15,7 @@ final class AppButton extends StatelessWidget {
     this.icon,
     this.expand = false,
     this.busy = false,
+    this.busyLabel,
     super.key,
   });
 
@@ -25,6 +26,7 @@ final class AppButton extends StatelessWidget {
   final IconData? icon;
   final bool expand;
   final bool busy;
+  final String? busyLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -80,10 +82,19 @@ final class AppButton extends StatelessWidget {
     };
 
     final Widget content = busy
-        ? SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: fg),
+              ),
+              if (busyLabel != null) ...<Widget>[
+                const SizedBox(width: AppSpacing.x2),
+                Text(busyLabel!, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+            ],
           )
         : Row(
             mainAxisSize: MainAxisSize.min,

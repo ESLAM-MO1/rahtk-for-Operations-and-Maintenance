@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
@@ -23,6 +24,11 @@ final class AuthScreen extends StatefulWidget {
 }
 
 final class _AuthScreenState extends State<AuthScreen> {
+  static final List<TextInputFormatter> _taxFormatters = <TextInputFormatter>[
+    FilteringTextInputFormatter.digitsOnly,
+    LengthLimitingTextInputFormatter(15),
+  ];
+
   final TextEditingController _name = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
@@ -34,6 +40,12 @@ final class _AuthScreenState extends State<AuthScreen> {
   bool _busy = false;
   bool _googleBusy = false;
   String? _error;
+  String? _nameError;
+  String? _emailError;
+  String? _passwordError;
+  String? _phoneError;
+  String? _taxError;
+  String? _companyError;
 
   @override
   void dispose() {
@@ -45,6 +57,15 @@ final class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
+  void _clearFieldErrors() {
+    _nameError = null;
+    _emailError = null;
+    _passwordError = null;
+    _phoneError = null;
+    _taxError = null;
+    _companyError = null;
+  }
+
   void _selectTab(_AuthTab tab) {
     if (tab == _tab) {
       return;
@@ -52,10 +73,50 @@ final class _AuthScreenState extends State<AuthScreen> {
     setState(() {
       _tab = tab;
       _error = null;
+      _clearFieldErrors();
     });
   }
 
+  bool _validate() {
+    _clearFieldErrors();
+    bool valid = true;
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_email.text.trim())) {
+      _emailError = 'أدخل بريداً إلكترونياً صحيحاً';
+      valid = false;
+    }
+    if (_password.text.length < 6) {
+      _passwordError = 'كلمة المرور 6 أحرف على الأقل';
+      valid = false;
+    }
+    if (_tab == _AuthTab.register) {
+      if (_name.text.trim().length < 3) {
+        _nameError = 'الاسم 3 أحرف على الأقل';
+        valid = false;
+      }
+      final String phone = _phone?.value ?? '';
+      if (phone.isNotEmpty &&
+          !RegExp(r'^(05\d{8}|\+\d{7,15})$').hasMatch(phone)) {
+        _phoneError = 'أدخل رقم جوال صحيحاً';
+        valid = false;
+      }
+      final String tax = _taxNumber.text.trim();
+      if (tax.isNotEmpty && !RegExp(r'^\d{15}$').hasMatch(tax)) {
+        _taxError = 'الرقم الضريبي 15 رقماً';
+        valid = false;
+      }
+      if (_companyName.text.trim().isNotEmpty && _companyType == null) {
+        _companyError = 'اختر نوع المنشأة';
+        valid = false;
+      }
+    }
+    return valid;
+  }
+
   Future<void> _submit() async {
+    if (!_validate()) {
+      setState(() {});
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -120,48 +181,87 @@ final class _AuthScreenState extends State<AuthScreen> {
   Future<void> _forgotPassword() =>
       Links.open('${AppConfig.siteBaseUrl}/forgot-password');
 
-  Widget _tabs() {
-    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    final List<(_AuthTab, String)> tabs = <(_AuthTab, String)>[
-      (_AuthTab.login, 'تسجيل الدخول'),
-      (_AuthTab.register, 'حساب جديد'),
-    ];
-    return Row(
-      children: [
-        for (final (value, label) in tabs)
-          Expanded(
-            child: InkWell(
-              onTap: () => _selectTab(value),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    label,
-                    style: AppTypography.label.copyWith(
-                      color: value == _tab
-                          ? palette.textPrimary
-                          : palette.textSecondary,
-                      fontWeight: value == _tab
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.x3),
-                  Container(
-                    height: 2,
-                    color: value == _tab
-                        ? palette.textPrimary
-                        : Colors.transparent,
-                  ),
-                ],
-              ),
-            ),
+  Widget _header(RahtkPalette palette) {
+    return Column(
+      children: <Widget>[
+        Container(
+          padding: const EdgeInsets.all(AppSpacing.x3),
+          decoration: BoxDecoration(
+            color: palette.primaryContainer,
+            borderRadius: BorderRadius.circular(AppRadius.container),
           ),
+          child: Image.asset(
+            'assets/brand/logo.png',
+            width: 52,
+            height: 52,
+            fit: BoxFit.contain,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.x4),
+        Text(
+          'مرحباً بك في راحتك',
+          textAlign: TextAlign.center,
+          style: AppTypography.headline.copyWith(color: palette.textPrimary),
+        ),
+        const SizedBox(height: AppSpacing.x2),
+        Text(
+          'سجّل دخولك أو أنشئ حساباً لتتابع طلباتك وعروض الأسعار بسهولة.',
+          textAlign: TextAlign.center,
+          style: AppTypography.body.copyWith(color: palette.textSecondary),
+        ),
       ],
     );
   }
 
-  Widget _errorBox() {
-    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+  Widget _tabs(RahtkPalette palette) {
+    final List<(_AuthTab, String)> tabs = <(_AuthTab, String)>[
+      (_AuthTab.login, 'تسجيل الدخول'),
+      (_AuthTab.register, 'حساب جديد'),
+    ];
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: palette.border)),
+      ),
+      child: Row(
+        children: [
+          for (final (value, label) in tabs)
+            Expanded(
+              child: InkWell(
+                onTap: () => _selectTab(value),
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.x3),
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        label,
+                        style: AppTypography.body.copyWith(
+                          color: value == _tab
+                              ? palette.primary
+                              : palette.textSecondary,
+                          fontWeight: value == _tab
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.x2),
+                      Container(
+                        height: 2,
+                        color: value == _tab
+                            ? palette.primary
+                            : Colors.transparent,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorBox(RahtkPalette palette) {
     final String? message = _error;
     if (message == null || message.isEmpty) {
       return const SizedBox.shrink();
@@ -171,23 +271,25 @@ final class _AuthScreenState extends State<AuthScreen> {
       padding: const EdgeInsets.all(AppSpacing.x3),
       decoration: BoxDecoration(
         color: palette.errorContainer,
-        border: BorderDirectional(
-          start: BorderSide(color: palette.error, width: 2),
-          top: BorderSide(color: palette.border),
-          end: BorderSide(color: palette.border),
-          bottom: BorderSide(color: palette.border),
-        ),
         borderRadius: BorderRadius.circular(AppRadius.control),
+        border: Border.all(color: palette.error.withValues(alpha: 0.35)),
       ),
-      child: Text(
-        message,
-        style: AppTypography.body.copyWith(color: palette.error),
+      child: Row(
+        children: <Widget>[
+          Icon(Icons.error_outline, size: 18, color: palette.error),
+          const SizedBox(width: AppSpacing.x2),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.body.copyWith(color: palette.error),
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _orDivider() {
-    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+  Widget _orDivider(RahtkPalette palette) {
     return Row(
       children: <Widget>[
         Expanded(child: Container(height: 1, color: palette.border)),
@@ -203,8 +305,7 @@ final class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _loginForm() {
-    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+  Widget _loginForm(RahtkPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -212,19 +313,20 @@ final class _AuthScreenState extends State<AuthScreen> {
           controller: _email,
           label: 'البريد الإلكتروني',
           hint: 'name@example.com',
+          error: _emailError,
           keyboardType: TextInputType.emailAddress,
           textDirection: TextDirection.ltr,
           autofillHints: const <String>['email'],
         ),
-        const SizedBox(height: AppSpacing.x4),
+        const SizedBox(height: AppSpacing.x5),
         AppTextField(
           controller: _password,
           label: 'كلمة المرور',
+          error: _passwordError,
           obscureText: true,
           textDirection: TextDirection.ltr,
           autofillHints: const <String>['current-password'],
         ),
-        const SizedBox(height: AppSpacing.x2),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton(
@@ -235,27 +337,27 @@ final class _AuthScreenState extends State<AuthScreen> {
             ),
             child: Text(
               'نسيت كلمة المرور؟',
-              style: AppTypography.caption.copyWith(
-                decoration: TextDecoration.underline,
-                fontSize: 13,
-              ),
+              style: AppTypography.caption.copyWith(fontSize: 13),
             ),
           ),
         ),
-        _errorBox(),
+        _errorBox(palette),
         AppButton(
           label: 'دخول',
+          busyLabel: 'جاري الدخول...',
           expand: true,
           size: AppButtonSize.large,
           busy: _busy,
           onPressed: _busy || _googleBusy ? null : _submit,
         ),
-        const SizedBox(height: AppSpacing.x4),
-        _orDivider(),
-        const SizedBox(height: AppSpacing.x4),
+        const SizedBox(height: AppSpacing.x5),
+        _orDivider(palette),
+        const SizedBox(height: AppSpacing.x5),
         AppButton(
           label: 'المتابعة بـ Google',
+          busyLabel: 'جاري الدخول...',
           variant: AppButtonVariant.outline,
+          icon: Icons.g_mobiledata,
           expand: true,
           size: AppButtonSize.large,
           busy: _googleBusy,
@@ -265,44 +367,110 @@ final class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  Widget _registerForm() {
-    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+  Widget _companyFields(RahtkPalette palette) {
+    final Widget name = AppTextField(
+      controller: _companyName,
+      label: 'اسم المنشأة',
+      hint: 'مدرسة، فندق، شركة...',
+    );
+    final Widget type = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        AppSelect<String>(
+          label: 'نوع المنشأة',
+          value: _companyType,
+          hint: 'اختر',
+          onChanged: (String? value) => setState(() => _companyType = value),
+          items: placeLabels.entries
+              .where((MapEntry<String, String> entry) => entry.key != 'home')
+              .map(
+                (MapEntry<String, String> entry) => DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(entry.value),
+                ),
+              )
+              .toList(growable: false),
+        ),
+        if (_companyError != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.x2),
+          Text(
+            _companyError!,
+            style: AppTypography.micro.copyWith(color: palette.error),
+          ),
+        ],
+      ],
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxWidth < 420) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              name,
+              const SizedBox(height: AppSpacing.x4),
+              type,
+            ],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(child: name),
+            const SizedBox(width: AppSpacing.x3),
+            Expanded(child: type),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _registerForm(RahtkPalette palette) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         AppTextField(
           controller: _name,
           label: 'الاسم',
+          error: _nameError,
           autofillHints: const <String>['name'],
         ),
-        const SizedBox(height: AppSpacing.x4),
+        const SizedBox(height: AppSpacing.x5),
         AppTextField(
           controller: _email,
           label: 'البريد الإلكتروني',
           hint: 'name@example.com',
+          error: _emailError,
           keyboardType: TextInputType.emailAddress,
           textDirection: TextDirection.ltr,
           autofillHints: const <String>['email'],
         ),
-        const SizedBox(height: AppSpacing.x4),
+        const SizedBox(height: AppSpacing.x5),
         PhoneField(
           label: 'رقم الجوال (اختياري)',
           onChanged: (PhoneInput input) => setState(() => _phone = input),
         ),
-        const SizedBox(height: AppSpacing.x4),
+        if (_phoneError != null) ...<Widget>[
+          const SizedBox(height: AppSpacing.x2),
+          Text(
+            _phoneError!,
+            style: AppTypography.micro.copyWith(color: palette.error),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.x5),
         AppTextField(
           controller: _password,
           label: 'كلمة المرور',
           help: '6 أحرف على الأقل',
+          error: _passwordError,
           obscureText: true,
           textDirection: TextDirection.ltr,
           autofillHints: const <String>['new-password'],
         ),
         const SizedBox(height: AppSpacing.x5),
         Container(
-          padding: const EdgeInsets.only(top: AppSpacing.x4),
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: RahtkColors.border)),
+          padding: const EdgeInsets.only(top: AppSpacing.x5),
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: palette.border)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -322,51 +490,25 @@ final class _AuthScreenState extends State<AuthScreen> {
                 ),
                 style: AppTypography.body.copyWith(color: palette.textPrimary),
               ),
-              const SizedBox(height: AppSpacing.x4),
-              AppTextField(
-                controller: _companyName,
-                label: 'اسم المنشأة',
-                hint: 'مدرسة، فندق، شركة...',
-              ),
-              const SizedBox(height: AppSpacing.x4),
-              AppSelect<String>(
-                label: 'نوع المنشأة',
-                value: _companyType,
-                hint: 'اختر',
-                onChanged: (String? value) =>
-                    setState(() => _companyType = value),
-                items: placeLabels.entries
-                    .where(
-                      (MapEntry<String, String> entry) => entry.key != 'home',
-                    )
-                    .map(
-                      (MapEntry<String, String> entry) =>
-                          DropdownMenuItem<String>(
-                            value: entry.key,
-                            child: Text(entry.value),
-                          ),
-                    )
-                    .toList(growable: false),
-              ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpacing.x5),
+              _companyFields(palette),
+              const SizedBox(height: AppSpacing.x5),
               AppTextField(
                 controller: _taxNumber,
                 label: 'الرقم الضريبي',
                 help: '15 رقماً — يظهر في الفاتورة',
+                error: _taxError,
                 keyboardType: TextInputType.number,
-                onChanged: (String value) => setState(
-                  () => _taxNumber.text = value
-                      .replaceAll(RegExp(r'\D'), '')
-                      .substring(0, 15),
-                ),
+                inputFormatters: _taxFormatters,
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.x4),
-        _errorBox(),
+        const SizedBox(height: AppSpacing.x5),
+        _errorBox(palette),
         AppButton(
           label: 'إنشاء الحساب',
+          busyLabel: 'جاري التسجيل...',
           expand: true,
           size: AppButtonSize.large,
           busy: _busy,
@@ -378,14 +520,48 @@ final class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
       appBar: AppBar(title: const Text('حسابي')),
+      backgroundColor: palette.surfaceSunken,
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
+        padding:
+            const EdgeInsets.symmetric(
+              horizontal: AppSpacing.x4,
+              vertical: AppSpacing.x6,
+            ) +
+            bottomInset(context),
         children: <Widget>[
-          _tabs(),
-          const SizedBox(height: AppSpacing.x5),
-          if (_tab == _AuthTab.login) _loginForm() else _registerForm(),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Card(
+                elevation: 2,
+                color: palette.surfaceRaised,
+                surfaceTintColor: Colors.transparent,
+                shadowColor: palette.overlay,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.sheet),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.x6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _header(palette),
+                      const SizedBox(height: AppSpacing.x6),
+                      _tabs(palette),
+                      const SizedBox(height: AppSpacing.x6),
+                      if (_tab == _AuthTab.login)
+                        _loginForm(palette)
+                      else
+                        _registerForm(palette),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/brand_image.dart';
 import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/stars.dart';
@@ -119,15 +120,16 @@ final class _HomeScreenState extends State<HomeScreen> {
                   .take(8)
                   .toList(growable: false);
               final List<Map<String, dynamic>> whyUs =
-                  bootstrap.sections['why-us']?['items']
-                      as List<Map<String, dynamic>>? ??
-                  const <Map<String, dynamic>>[];
+                  ((bootstrap.sections['why-us']?['items'] as List<Object?>?) ??
+                          const <Object?>[])
+                      .whereType<Map<String, dynamic>>()
+                      .toList(growable: false);
 
               return RefreshIndicator(
                 color: palette.primary,
                 onRefresh: _refresh,
                 child: ListView(
-                  padding: EdgeInsets.zero,
+                  padding: bottomInset(context),
                   children: <Widget>[
                     _Hero(
                       title: bootstrap.heroTitle.isEmpty
@@ -448,7 +450,9 @@ final class _Hero extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.x5),
-                Row(
+                Wrap(
+                  spacing: AppSpacing.x2,
+                  runSpacing: AppSpacing.x2,
                   children: <Widget>[
                     AppButton(
                       label: 'تسوق الآن',
@@ -456,7 +460,6 @@ final class _Hero extends StatelessWidget {
                       icon: Icons.arrow_back,
                       onPressed: () => context.go(AppRoutes.shop),
                     ),
-                    const SizedBox(width: AppSpacing.x2),
                     AppButton(
                       label: 'اطلب عرض سعر',
                       variant: AppButtonVariant.outline,

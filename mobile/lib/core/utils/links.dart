@@ -6,7 +6,17 @@ abstract final class Links {
     if (uri == null) {
       return false;
     }
-    return launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+        return true;
+      }
+      if (uri.scheme == 'http' || uri.scheme == 'https') {
+        return launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+      }
+    } on Exception {
+      return false;
+    }
+    return false;
   }
 
   static Future<bool> whatsapp(String number, {String? text}) {

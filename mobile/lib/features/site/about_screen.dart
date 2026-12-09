@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/design_system/components/app_button.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/brand_image.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/routing/app_routes.dart';
@@ -16,7 +17,8 @@ final class AboutScreen extends StatelessWidget {
       backgroundColor: palette.surface,
       appBar: AppBar(title: const Text('من نحن')),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+        padding:
+            const EdgeInsets.only(bottom: AppSpacing.x6) + bottomInset(context),
         children: <Widget>[
           Padding(
             padding: const EdgeInsets.all(AppSpacing.x4),

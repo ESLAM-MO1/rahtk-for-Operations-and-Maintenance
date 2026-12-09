@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_field.dart';
+import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -76,7 +77,9 @@ final class _ShopScreenState extends State<ShopScreen> {
               }
 
               return ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.x6),
+                padding:
+                    const EdgeInsets.only(bottom: AppSpacing.x6) +
+                    bottomInset(context),
                 children: <Widget>[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
