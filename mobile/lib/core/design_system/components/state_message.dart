@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens.dart';
 import 'app_button.dart';
+import 'app_card.dart';
 
 final class LoadingView extends StatelessWidget {
   const LoadingView({this.label, super.key});
@@ -56,40 +57,44 @@ final class StateMessage extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.x6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: palette.surfaceSunken,
-                shape: BoxShape.circle,
-                border: Border.all(color: palette.border),
+        child: AppCard(
+          padding: const EdgeInsets.all(AppSpacing.x6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: palette.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                ),
+                child: Icon(icon, size: 28, color: palette.primary),
               ),
-              child: Icon(icon, size: 28, color: palette.textDisabled),
-            ),
-            const SizedBox(height: AppSpacing.x4),
-            Text(
-              title,
-              style: AppTypography.title.copyWith(color: palette.textPrimary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.x2),
-            Text(
-              body,
-              style: AppTypography.body.copyWith(color: palette.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            if (actionLabel != null && onAction != null) ...<Widget>[
-              const SizedBox(height: AppSpacing.x5),
-              AppButton(
-                label: actionLabel!,
-                onPressed: onAction,
-                variant: AppButtonVariant.outline,
+              const SizedBox(height: AppSpacing.x4),
+              Text(
+                title,
+                style: AppTypography.title.copyWith(color: palette.textPrimary),
+                textAlign: TextAlign.center,
               ),
+              const SizedBox(height: AppSpacing.x2),
+              Text(
+                body,
+                style: AppTypography.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (actionLabel != null && onAction != null) ...<Widget>[
+                const SizedBox(height: AppSpacing.x5),
+                AppButton(
+                  label: actionLabel!,
+                  onPressed: onAction,
+                  variant: AppButtonVariant.outline,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -117,7 +122,6 @@ final class SkeletonBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.surfaceSunken,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: palette.border),
       ),
     );
   }

@@ -48,6 +48,10 @@ final class AppTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    final OutlineInputBorder fieldBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      borderSide: BorderSide.none,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -76,6 +80,18 @@ final class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             errorText: error,
+            filled: true,
+            fillColor: palette.surfaceSunken,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.x4,
+              vertical: AppSpacing.x3,
+            ),
+            border: fieldBorder,
+            enabledBorder: fieldBorder,
+            focusedBorder: fieldBorder,
+            disabledBorder: fieldBorder,
+            errorBorder: fieldBorder,
+            focusedErrorBorder: fieldBorder,
             prefixIcon: prefixIcon == null
                 ? null
                 : Icon(
@@ -128,9 +144,8 @@ final class AppSelect<T> extends StatelessWidget {
         const SizedBox(height: AppSpacing.x2),
         Container(
           decoration: BoxDecoration(
-            color: palette.surfaceRaised,
-            borderRadius: BorderRadius.circular(AppRadius.control),
-            border: Border.all(color: palette.border),
+            color: palette.surfaceSunken,
+            borderRadius: BorderRadius.circular(AppRadius.card),
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x3),
           child: DropdownButtonHideUnderline(
@@ -153,7 +168,7 @@ final class AppSelect<T> extends StatelessWidget {
                 color: palette.textSecondary,
               ),
               dropdownColor: palette.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadius.control),
+              borderRadius: BorderRadius.circular(AppRadius.card),
             ),
           ),
         ),

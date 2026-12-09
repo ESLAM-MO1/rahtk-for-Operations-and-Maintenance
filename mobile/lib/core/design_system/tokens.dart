@@ -318,10 +318,30 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
+  static const double card = 15;
   static const double control = 8;
   static const double container = 12;
   static const double sheet = 16;
   static const double pill = 999;
+}
+
+abstract final class AppShadows {
+  static const Color color = Color(0x140B1410);
+
+  static const BoxShadow card = BoxShadow(
+    color: color,
+    blurRadius: 18,
+    offset: Offset(0, 6),
+  );
+
+  static const BoxShadow top = BoxShadow(
+    color: color,
+    blurRadius: 18,
+    offset: Offset(0, -6),
+  );
+
+  static const List<BoxShadow> soft = <BoxShadow>[card];
+  static const List<BoxShadow> softTop = <BoxShadow>[top];
 }
 
 abstract final class AppSize {
@@ -385,9 +405,9 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
+        centerTitle: true,
         iconTheme: IconThemeData(
-          color: palette.textPrimary,
+          color: palette.primary,
           size: AppSize.iconLarge,
         ),
         titleTextStyle: AppTypography.title.copyWith(
@@ -396,11 +416,12 @@ abstract final class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: palette.surfaceRaised,
-        elevation: 0,
+        elevation: 3,
         margin: EdgeInsets.zero,
+        shadowColor: AppShadows.color,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.container),
-          side: BorderSide(color: palette.border),
+          borderRadius: BorderRadius.circular(AppRadius.card),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -438,18 +459,19 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: palette.surfaceRaised,
+        fillColor: palette.surfaceSunken,
         hintStyle: AppTypography.body.copyWith(color: palette.textDisabled),
         labelStyle: AppTypography.body.copyWith(color: palette.textSecondary),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.x4,
           vertical: AppSpacing.x3,
         ),
-        border: _fieldBorder(palette.border),
-        enabledBorder: _fieldBorder(palette.border),
-        focusedBorder: _fieldBorder(palette.primary, width: 1.6),
-        errorBorder: _fieldBorder(palette.error),
-        focusedErrorBorder: _fieldBorder(palette.error, width: 1.6),
+        border: _softFieldBorder(),
+        enabledBorder: _softFieldBorder(),
+        focusedBorder: _softFieldBorder(),
+        disabledBorder: _softFieldBorder(),
+        errorBorder: _softFieldBorder(),
+        focusedErrorBorder: _softFieldBorder(),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: palette.primaryDeep,
@@ -481,10 +503,10 @@ abstract final class AppTheme {
     ).copyWith(extensions: <ThemeExtension<dynamic>>[palette]);
   }
 
-  static OutlineInputBorder _fieldBorder(Color color, {double width = 1}) {
+  static OutlineInputBorder _softFieldBorder() {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.control),
-      borderSide: BorderSide(color: color, width: width),
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      borderSide: BorderSide.none,
     );
   }
 }

@@ -18,7 +18,6 @@ import '../../core/utils/links.dart';
 import '../shop/widgets/category_tile.dart';
 import '../shop/widgets/package_card.dart';
 import '../shop/widgets/product_card.dart';
-import 'app_actions.dart';
 
 final class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -54,39 +53,23 @@ final class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: palette.surface,
       appBar: AppBar(
-        titleSpacing: AppSpacing.x4,
-        title: Row(
-          children: <Widget>[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              child: Image.asset(
-                'assets/brand/logo.png',
-                width: 34,
-                height: 34,
-                fit: BoxFit.contain,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.x2),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'راحتك',
-                  style: AppTypography.title.copyWith(
-                    color: palette.textPrimary,
-                  ),
-                ),
-                Text(
-                  'للتشغيل والصيانة',
-                  style: AppTypography.micro.copyWith(
-                    color: palette.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ],
+        centerTitle: true,
+        leading: IconButton(
+          onPressed: () => context.go(AppRoutes.more),
+          icon: const Icon(Icons.menu),
+          tooltip: 'المزيد',
         ),
-        actions: const <Widget>[AppActions()],
+        title: Text(
+          'الرئيسية',
+          style: AppTypography.title.copyWith(color: palette.textPrimary),
+        ),
+        actions: <Widget>[
+          IconButton(
+            onPressed: () => context.push(AppRoutes.account),
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'حسابي',
+          ),
+        ],
       ),
       body: FutureBuilder<(Bootstrap, List<SiteProduct>)>(
         future: _future,
@@ -124,6 +107,66 @@ final class _HomeScreenState extends State<HomeScreen> {
                           const <Object?>[])
                       .whereType<Map<String, dynamic>>()
                       .toList(growable: false);
+              final int coverage = _coveragePercent(bootstrap);
+              final List<(String, String, Color, Color, String)> news =
+                  <(String, String, Color, Color, String)>[
+                    (
+                      bootstrap.heroTitle.isEmpty
+                          ? 'نظافة تريحك'
+                          : bootstrap.heroTitle,
+                      'كل جديد من راحتك',
+                      palette.primary,
+                      palette.brandBlue,
+                      AppRoutes.shop,
+                    ),
+                    (
+                      'باقات التوفير',
+                      'كرتون كامل بسعر الجملة',
+                      palette.primaryDeep,
+                      palette.gold,
+                      AppRoutes.packages,
+                    ),
+                    (
+                      'خدمات المنشآت',
+                      'تشغيل وصيانة بعقد واحد',
+                      palette.primary,
+                      palette.primaryDeep,
+                      AppRoutes.services,
+                    ),
+                    (
+                      'اطلب عرض سعر',
+                      'رد خلال يوم عمل',
+                      palette.brandBlue,
+                      palette.primary,
+                      AppRoutes.quote,
+                    ),
+                  ];
+              final List<(IconData, String, String, Color, String)> quickCards =
+                  <(IconData, String, String, Color, String)>[
+                    (
+                      Icons.inventory_2_outlined,
+                      'منتجاتنا',
+                      '${products.length}',
+                      palette.primaryContainer,
+                      AppRoutes.shop,
+                    ),
+                    (
+                      Icons.local_shipping_outlined,
+                      'الباقات',
+                      '${bootstrap.packages.length}',
+                      palette.successContainer,
+                      AppRoutes.packages,
+                    ),
+                    (
+                      Icons.build_outlined,
+                      'خدماتنا',
+                      bootstrap.stats.isEmpty
+                          ? '${bootstrap.categories.length}'
+                          : bootstrap.stats.first.value,
+                      palette.surfaceSunken,
+                      AppRoutes.services,
+                    ),
+                  ];
 
               return RefreshIndicator(
                 color: palette.primary,
@@ -131,12 +174,95 @@ final class _HomeScreenState extends State<HomeScreen> {
                 child: ListView(
                   padding: bottomInset(context),
                   children: <Widget>[
-                    _Hero(
-                      title: bootstrap.heroTitle.isEmpty
-                          ? 'نظافة تريحك.. وصيانة تريح بالك'
-                          : bootstrap.heroTitle,
+                    const _LightTitle(title: 'أخبار راحتك'),
+                    SizedBox(
+                      height: 112,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.x4,
+                        ),
+                        itemCount: news.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpacing.x3),
+                        itemBuilder: (BuildContext context, int index) {
+                          final (
+                            String title,
+                            String subtitle,
+                            Color start,
+                            Color end,
+                            String route,
+                          ) = news[index];
+                          return _NewsCard(
+                            title: title,
+                            subtitle: subtitle,
+                            start: start,
+                            end: end,
+                            onTap: () => context.push(route),
+                          );
+                        },
+                      ),
                     ),
-                    _Stats(stats: bootstrap.stats),
+                    const _LightTitle(title: 'خدماتنا'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.x4,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          for (final (
+                                IconData icon,
+                                String label,
+                                String value,
+                                Color tint,
+                                String route,
+                              )
+                              in quickCards)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.x1,
+                                ),
+                                child: _QuickCard(
+                                  icon: icon,
+                                  label: label,
+                                  value: value,
+                                  tint: tint,
+                                  onTap: () => context.push(route),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    _Coverage(percent: coverage),
+                    const _LightTitle(title: 'اطلب خدمتك'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.x4,
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          _FeatureCard(
+                            icon: Icons.request_quote_outlined,
+                            title: 'اطلب عرض سعر',
+                            description:
+                                'أخبرنا بحجم منشأتك واحتياجك، ونرسل لك عرضاً واضحاً خلال يوم عمل.',
+                            tint: palette.primaryContainer,
+                            onTap: () => context.push(AppRoutes.quote),
+                          ),
+                          const SizedBox(height: AppSpacing.x3),
+                          _FeatureCard(
+                            icon: Icons.support_agent_outlined,
+                            title: 'تواصل معنا',
+                            description:
+                                'فريق راحتك يجيب عن استفساراتك ويساعدك في اختيار المنتج أو الخدمة المناسبة.',
+                            tint: palette.surfaceSunken,
+                            onTap: () => context.push(AppRoutes.contact),
+                          ),
+                        ],
+                      ),
+                    ),
                     SectionHeader(
                       title: 'الأكثر مبيعاً',
                       eyebrow: 'اختيارات العملاء',
@@ -353,168 +479,243 @@ final class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-final class _Hero extends StatelessWidget {
-  const _Hero({required this.title});
+int _coveragePercent(Bootstrap bootstrap) {
+  final Object? raw = bootstrap.sections['coverage']?['percent'];
+  final int? fromSection = int.tryParse(raw?.toString() ?? '');
+  if (fromSection != null) {
+    return fromSection.clamp(0, 100).toInt();
+  }
+  for (final SiteStat stat in bootstrap.stats) {
+    final int? value = int.tryParse(
+      stat.value.replaceAll('%', '').replaceAll('٪', '').trim(),
+    );
+    if (value != null && stat.label.contains('تغطية')) {
+      return value.clamp(0, 100).toInt();
+    }
+  }
+  return 60;
+}
+
+final class _LightTitle extends StatelessWidget {
+  const _LightTitle({required this.title});
 
   final String title;
 
   @override
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    const List<(IconData, String, String)> highlights =
-        <(IconData, String, String)>[
-          (
-            Icons.factory_outlined,
-            'من مصنعنا بالرياض',
-            'جودة ثابتة على كل كرتون',
-          ),
-          (Icons.local_shipping_outlined, 'توصيل سريع', 'داخل الرياض وخارجها'),
-          (Icons.verified_outlined, 'سعر جملة', 'للمدارس والمنشآت'),
-          (Icons.support_agent_outlined, 'فريق جاهز', 'تشغيل وصيانة بعقد واحد'),
-        ];
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: <Color>[palette.primary, palette.primaryDeep],
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.x4,
+        AppSpacing.x5,
+        AppSpacing.x4,
+        AppSpacing.x3,
+      ),
+      child: Text(
+        title,
+        style: AppTypography.headline.copyWith(
+          fontSize: 24,
+          fontWeight: FontWeight.w300,
+          color: palette.textPrimary,
         ),
       ),
-      child: Stack(
-        children: <Widget>[
-          Positioned(
-            left: -60,
-            top: -70,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.06),
+    );
+  }
+}
+
+final class _NewsCard extends StatelessWidget {
+  const _NewsCard({
+    required this.title,
+    required this.subtitle,
+    required this.start,
+    required this.end,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final Color start;
+  final Color end;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return SizedBox(
+      width: 168,
+      height: 84,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(15),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(15),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.x3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                colors: <Color>[start, end],
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.x5,
-              AppSpacing.x6,
-              AppSpacing.x5,
-              AppSpacing.x6,
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: palette.primaryDeep.withValues(alpha: 0.18),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.x3,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.2),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(Icons.verified, size: 13, color: palette.gold),
-                      const SizedBox(width: AppSpacing.x1),
-                      Text(
-                        'مصنع سعودي معتمد',
-                        style: AppTypography.micro.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.x4),
                 Text(
                   title,
-                  style: AppTypography.display.copyWith(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
                     color: Colors.white,
-                    fontSize: 30,
-                    height: 1.25,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.x3),
+                const SizedBox(height: 2),
                 Text(
-                  'من منظفات مصنعة بجودة ثابتة إلى فريق تشغيل وصيانة يوصلك في وقتك. سعر المفرد للبيت وسعر الكرتون للمدارس والمنشآت، بفاتورة واحدة ومشرف مسؤول.',
-                  style: AppTypography.body.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
-                    height: 1.8,
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.micro.copyWith(
+                    color: Colors.white.withValues(alpha: 0.8),
+                    fontSize: 10,
                   ),
-                ),
-                const SizedBox(height: AppSpacing.x5),
-                Wrap(
-                  spacing: AppSpacing.x2,
-                  runSpacing: AppSpacing.x2,
-                  children: <Widget>[
-                    AppButton(
-                      label: 'تسوق الآن',
-                      variant: AppButtonVariant.gold,
-                      icon: Icons.arrow_back,
-                      onPressed: () => context.go(AppRoutes.shop),
-                    ),
-                    AppButton(
-                      label: 'اطلب عرض سعر',
-                      variant: AppButtonVariant.outline,
-                      onPressed: () => context.push(AppRoutes.quote),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.x6),
-                Container(
-                  height: 1,
-                  color: Colors.white.withValues(alpha: 0.15),
-                ),
-                const SizedBox(height: AppSpacing.x4),
-                Wrap(
-                  spacing: AppSpacing.x4,
-                  runSpacing: AppSpacing.x3,
-                  children: <Widget>[
-                    for (final (IconData icon, String label, String caption)
-                        in highlights)
-                      SizedBox(
-                        width: 150,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Icon(icon, size: 18, color: palette.gold),
-                            const SizedBox(width: AppSpacing.x2),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  Text(
-                                    label,
-                                    style: AppTypography.micro.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  Text(
-                                    caption,
-                                    style: AppTypography.micro.copyWith(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.6,
-                                      ),
-                                      fontSize: 10,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _QuickCard extends StatelessWidget {
+  const _QuickCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.tint,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color tint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Material(
+      color: tint,
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Container(
+          height: 92,
+          padding: const EdgeInsets.all(AppSpacing.x2 + 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: palette.border.withValues(alpha: 0.6)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(icon, size: 18, color: palette.primary),
+              const Spacer(),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.micro.copyWith(
+                  fontSize: 10,
+                  color: palette.textSecondary,
+                ),
+              ),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.headline.copyWith(
+                  fontSize: 24,
+                  color: palette.primary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _Coverage extends StatelessWidget {
+  const _Coverage({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    final int value = percent.clamp(0, 100).toInt();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.x4,
+        AppSpacing.x2,
+        AppSpacing.x4,
+        AppSpacing.x4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(
+                'تغطية الخدمة',
+                style: AppTypography.label.copyWith(color: palette.textPrimary),
+              ),
+              const Spacer(),
+              Text(
+                '$value%',
+                style: AppTypography.label.copyWith(
+                  color: palette.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.x2),
+          SizedBox(
+            height: 8,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Container(
+                color: palette.primaryContainer,
+                alignment: AlignmentDirectional.centerStart,
+                child: FractionallySizedBox(
+                  widthFactor: value / 100,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: palette.primary,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -523,51 +724,73 @@ final class _Hero extends StatelessWidget {
   }
 }
 
-final class _Stats extends StatelessWidget {
-  const _Stats({required this.stats});
+final class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.tint,
+    required this.onTap,
+  });
 
-  final List<SiteStat> stats;
+  final IconData icon;
+  final String title;
+  final String description;
+  final Color tint;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    return Container(
-      color: palette.surfaceSunken,
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.x5,
-        horizontal: AppSpacing.x4,
-      ),
-      child: Wrap(
-        children: <Widget>[
-          for (final SiteStat stat in stats)
-            SizedBox(
-              width:
-                  MediaQuery.sizeOf(context).width / 2 -
-                  AppSpacing.x4 -
-                  AppSpacing.x2,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.x2),
+    return Material(
+      color: tint,
+      borderRadius: BorderRadius.circular(15),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 105),
+          padding: const EdgeInsets.all(AppSpacing.x3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: palette.border.withValues(alpha: 0.6)),
+          ),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: 24, color: palette.primary),
+              const SizedBox(width: AppSpacing.x3),
+              Expanded(
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      stat.value,
-                      style: AppTypography.headline.copyWith(
-                        color: palette.primary,
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: palette.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
-                      stat.label,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.micro.copyWith(
+                      description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
                         color: palette.textSecondary,
+                        height: 1.4,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-        ],
+              const SizedBox(width: AppSpacing.x2),
+              Icon(Icons.chevron_left, size: 18, color: palette.textSecondary),
+            ],
+          ),
+        ),
       ),
     );
   }

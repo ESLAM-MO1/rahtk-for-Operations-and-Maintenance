@@ -47,14 +47,27 @@ final class _AccountScreenState extends State<AccountScreen> {
         return Scaffold(
           backgroundColor: palette.surfaceSunken,
           appBar: AppBar(
-            title: const Text('حسابي'),
+            centerTitle: true,
+            leading: IconButton(
+              onPressed: () => context.go(AppRoutes.more),
+              icon: const Icon(Icons.menu),
+              tooltip: 'المزيد',
+            ),
+            title: Text(
+              'الملف الشخصي',
+              style: AppTypography.title.copyWith(color: palette.textPrimary),
+            ),
             actions: <Widget>[
-              if (loggedIn)
-                IconButton(
-                  onPressed: () => context.push(AppRoutes.chat),
-                  icon: const Icon(Icons.forum_outlined),
-                  tooltip: 'الدردشة',
-                ),
+              IconButton(
+                onPressed: () => context.push(AppRoutes.chat),
+                icon: const Icon(Icons.forum_outlined),
+                tooltip: 'الدردشة',
+              ),
+              IconButton(
+                onPressed: () => context.go(AppRoutes.more),
+                icon: const Icon(Icons.settings_outlined),
+                tooltip: 'الإعدادات',
+              ),
             ],
           ),
           body: !loggedIn
@@ -87,6 +100,36 @@ final class _AccountScreenState extends State<AccountScreen> {
           );
         }
         final AccountData data = snapshot.data!;
+        final List<_SummaryCardData> summaries = <_SummaryCardData>[
+          _SummaryCardData(
+            icon: Icons.shopping_bag_outlined,
+            title: 'طلباتي',
+            description: '${data.orders.length} طلب • تابع حالتها مع الدعم',
+            tint: palette.primaryContainer,
+            route: AppRoutes.chat,
+          ),
+          _SummaryCardData(
+            icon: Icons.request_quote_outlined,
+            title: 'عروض الأسعار',
+            description: '${data.quotes.length} عرض • اطلب عرضاً جديداً',
+            tint: palette.successContainer,
+            route: AppRoutes.quote,
+          ),
+          _SummaryCardData(
+            icon: Icons.calendar_month_outlined,
+            title: 'الاشتراكات',
+            description: '${data.subscriptions.length} اشتراك • باقات راحتك',
+            tint: palette.surfaceSunken,
+            route: AppRoutes.packages,
+          ),
+          _SummaryCardData(
+            icon: Icons.stars_outlined,
+            title: 'النقاط',
+            description: '${data.points} نقطة • برنامج المكافآت',
+            tint: palette.gold.withValues(alpha: 0.14),
+            route: AppRoutes.referral,
+          ),
+        ];
         return RefreshIndicator(
           color: palette.primary,
           onRefresh: () async {
@@ -96,51 +139,42 @@ final class _AccountScreenState extends State<AccountScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
             children: <Widget>[
-              AppCard(
-                child: Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 26,
-                      backgroundColor: palette.primaryContainer,
-                      child: Text(
-                        data.user.name.isEmpty
-                            ? 'ر'
-                            : data.user.name.substring(0, 1),
-                        style: AppTypography.title.copyWith(
-                          color: palette.onPrimaryContainer,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.x3),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            data.user.name,
-                            style: AppTypography.title.copyWith(
-                              color: palette.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            data.user.email,
-                            style: AppTypography.caption.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                          if (data.user.phone != null &&
-                              data.user.phone!.isNotEmpty)
-                            Text(
-                              data.user.phone!,
-                              style: AppTypography.caption.copyWith(
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                    AppBadge('${data.points} نقطة', icon: Icons.stars_outlined),
-                  ],
+              _ProfileHeader(
+                name: data.user.name.isEmpty ? 'عميل راحتك' : data.user.name,
+                email: data.user.email,
+                phone: data.user.phone,
+                onEdit: () => context.push(AppRoutes.profile),
+              ),
+              const SizedBox(height: AppSpacing.x2),
+              _ChipGroup(
+                title: 'نقاط القوة',
+                labels: const <String>['النظافة', 'الصيانة', 'أسعار الجملة'],
+                background: palette.successContainer,
+                foreground: palette.success,
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              _ChipGroup(
+                title: 'مجالات التحسين',
+                labels: const <String>['المتابعة', 'الجدولة'],
+                background: palette.errorContainer,
+                foreground: palette.error,
+              ),
+              const SizedBox(height: AppSpacing.x2),
+              const _LightTitle(title: 'ملخص حسابي'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: summaries.length,
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: AppSpacing.x3,
+                    crossAxisSpacing: AppSpacing.x3,
+                    childAspectRatio: 1.2,
+                  ),
+                  itemBuilder: (BuildContext context, int index) =>
+                      _SummaryCard(data: summaries[index]),
                 ),
               ),
               const SizedBox(height: AppSpacing.x4),
@@ -281,6 +315,354 @@ final class _AccountScreenState extends State<AccountScreen> {
     return Text(
       text,
       style: AppTypography.caption.copyWith(color: palette.textSecondary),
+    );
+  }
+}
+
+final class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.name,
+    required this.email,
+    required this.phone,
+    required this.onEdit,
+  });
+
+  final String name;
+  final String email;
+  final String? phone;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return ClipRect(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned(
+            right: -80,
+            top: -96,
+            child: Transform.rotate(
+              angle: -0.6,
+              child: Container(
+                width: 260,
+                height: 260,
+                decoration: BoxDecoration(
+                  color: palette.primaryContainer.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(48),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: -56,
+            top: 24,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                color: palette.gold.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.x4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Stack(
+                  alignment: Alignment.bottomLeft,
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: palette.border),
+                      ),
+                      child: CircleAvatar(
+                        radius: 48,
+                        backgroundColor: palette.primary,
+                        child: Text(
+                          name.substring(0, 1),
+                          style: AppTypography.display.copyWith(
+                            fontSize: 36,
+                            color: palette.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      left: 0,
+                      child: Material(
+                        color: palette.gold,
+                        borderRadius: BorderRadius.circular(20),
+                        child: InkWell(
+                          onTap: onEdit,
+                          borderRadius: BorderRadius.circular(20),
+                          child: SizedBox(
+                            width: 40,
+                            height: 40,
+                            child: Icon(
+                              Icons.edit_outlined,
+                              size: 18,
+                              color: palette.onAccent,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: AppSpacing.x4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodyLarge.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: palette.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'عميل راحتك',
+                        style: AppTypography.body.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                      if (email.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      if (phone != null && phone!.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            phone!,
+                            style: AppTypography.caption.copyWith(
+                              color: palette.textSecondary,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: AppSpacing.x2),
+                      TextButton(
+                        onPressed: onEdit,
+                        style: TextButton.styleFrom(
+                          foregroundColor: palette.primary,
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          'تعديل الملف',
+                          style: AppTypography.caption.copyWith(
+                            color: palette.primary,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _ChipGroup extends StatelessWidget {
+  const _ChipGroup({
+    required this.title,
+    required this.labels,
+    required this.background,
+    required this.foreground,
+  });
+
+  final String title;
+  final List<String> labels;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            title,
+            style: AppTypography.label.copyWith(
+              fontWeight: FontWeight.w600,
+              color: palette.textPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.x2),
+          Wrap(
+            spacing: AppSpacing.x2,
+            runSpacing: AppSpacing.x2,
+            children: <Widget>[
+              for (final String label in labels)
+                Container(
+                  height: 30,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.x3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: background,
+                    borderRadius: BorderRadius.circular(AppRadius.control),
+                  ),
+                  child: Center(
+                    child: Text(
+                      label,
+                      style: AppTypography.caption.copyWith(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+final class _LightTitle extends StatelessWidget {
+  const _LightTitle({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.x4,
+        AppSpacing.x2,
+        AppSpacing.x4,
+        AppSpacing.x3,
+      ),
+      child: Text(
+        title,
+        style: AppTypography.headline.copyWith(
+          fontSize: 24,
+          fontWeight: FontWeight.w300,
+          color: palette.textPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+final class _SummaryCardData {
+  const _SummaryCardData({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.tint,
+    required this.route,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final Color tint;
+  final String route;
+}
+
+final class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({required this.data});
+
+  final _SummaryCardData data;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return SizedBox.expand(
+      child: Material(
+        color: data.tint,
+        borderRadius: BorderRadius.circular(15),
+        child: InkWell(
+          onTap: () => context.push(data.route),
+          borderRadius: BorderRadius.circular(15),
+          child: Container(
+            padding: const EdgeInsets.all(AppSpacing.x3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: palette.border.withValues(alpha: 0.6)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: palette.surface.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                      ),
+                      child: Icon(data.icon, size: 16, color: palette.primary),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.bookmark_border,
+                      size: 16,
+                      color: palette.textSecondary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.x2),
+                Text(
+                  data.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  data.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.micro.copyWith(
+                    fontSize: 10,
+                    color: palette.textSecondary,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

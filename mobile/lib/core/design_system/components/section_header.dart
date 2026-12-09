@@ -38,8 +38,9 @@ final class SectionHeader extends StatelessWidget {
         title,
         textAlign: centered ? TextAlign.center : TextAlign.start,
         style: AppTypography.headline.copyWith(
-          fontSize: 22,
-          color: palette.textPrimary,
+          fontSize: 24,
+          fontWeight: FontWeight.w300,
+          color: palette.primary,
         ),
       ),
       if (subtitle != null) ...<Widget>[

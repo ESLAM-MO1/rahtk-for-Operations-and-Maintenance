@@ -27,19 +27,26 @@ final class AppCard extends StatelessWidget {
       padding: margin,
       child: Material(
         color: color ?? palette.surfaceRaised,
-        borderRadius: BorderRadius.circular(AppRadius.container),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.container),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           child: Container(
             padding: padding,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.container),
-              border: Border.all(
-                color: highlight
-                    ? palette.primary.withValues(alpha: 0.4)
-                    : palette.border,
-              ),
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              border: highlight
+                  ? Border.all(color: palette.primary.withValues(alpha: 0.35))
+                  : null,
+              boxShadow: highlight
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: palette.primary.withValues(alpha: 0.16),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : AppShadows.soft,
             ),
             child: child,
           ),
@@ -69,8 +76,7 @@ final class AppBand extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: color ?? palette.surfaceSunken,
-        borderRadius: BorderRadius.circular(AppRadius.sheet),
-        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: child,
     );

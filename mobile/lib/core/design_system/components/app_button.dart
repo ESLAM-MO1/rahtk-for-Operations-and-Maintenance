@@ -51,6 +51,9 @@ final class AppButton extends StatelessWidget {
       AppButtonSize.large => AppSpacing.x6,
       AppButtonSize.medium => AppSpacing.x5,
     };
+    final double radius = size == AppButtonSize.large
+        ? AppRadius.card
+        : AppRadius.control;
 
     final bool enabled = onPressed != null && !busy;
     final (Color bg, Color fg, BorderSide side) = switch (variant) {
@@ -121,15 +124,15 @@ final class AppButton extends StatelessWidget {
       button: true,
       child: Material(
         color: enabled ? bg : palette.surfaceSunken,
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        borderRadius: BorderRadius.circular(radius),
         child: InkWell(
           onTap: enabled ? onPressed : null,
-          borderRadius: BorderRadius.circular(AppRadius.control),
+          borderRadius: BorderRadius.circular(radius),
           child: Container(
             height: height,
             padding: EdgeInsets.symmetric(horizontal: horizontal),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.control),
+              borderRadius: BorderRadius.circular(radius),
               border: side == BorderSide.none
                   ? null
                   : Border.fromBorderSide(side),

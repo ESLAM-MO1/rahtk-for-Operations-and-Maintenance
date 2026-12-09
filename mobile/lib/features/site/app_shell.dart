@@ -17,7 +17,7 @@ final class AppShell extends StatelessWidget {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: palette.surfaceRaised,
-          border: Border(top: BorderSide(color: palette.border)),
+          boxShadow: AppShadows.softTop,
         ),
         child: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
@@ -72,7 +72,7 @@ final class AppShell extends StatelessWidget {
     String label,
   ) {
     return NavigationDestination(
-      icon: Icon(icon, color: palette.textSecondary),
+      icon: Icon(icon, color: palette.textSecondary.withValues(alpha: 0.75)),
       selectedIcon: Icon(activeIcon, color: palette.primary),
       label: label,
     );
