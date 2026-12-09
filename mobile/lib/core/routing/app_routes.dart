@@ -1,5 +1,7 @@
 abstract final class AppRoutes {
   static const String home = '/';
+  static const String onboarding = '/onboarding';
+  static const String delivery = '/delivery';
   static const String shop = '/shop';
   static const String search = '/search';
   static const String packages = '/packages';

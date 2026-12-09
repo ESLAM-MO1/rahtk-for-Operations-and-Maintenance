@@ -10,6 +10,7 @@ import '../../features/services/services_screen.dart';
 import '../../features/shop/cart_screen.dart';
 import '../../features/shop/category_screen.dart';
 import '../../features/shop/checkout_screen.dart';
+import '../../features/shop/delivery_screen.dart';
 import '../../features/shop/package_screen.dart';
 import '../../features/shop/product_screen.dart';
 import '../../features/shop/shop_screen.dart';
@@ -20,6 +21,7 @@ import '../../features/site/contact_screen.dart';
 import '../../features/site/faq_screen.dart';
 import '../../features/site/home_screen.dart';
 import '../../features/site/more_screen.dart';
+import '../../features/site/onboarding_screen.dart';
 import '../../features/site/packages_screen.dart';
 import '../../features/site/profile_screen.dart';
 import '../../features/site/quality_screen.dart';
@@ -144,6 +146,14 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(path: AppRoutes.faq, builder: (_, _) => const FaqScreen()),
     GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfileScreen()),
+    GoRoute(
+      path: AppRoutes.onboarding,
+      builder: (_, _) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.delivery,
+      builder: (_, _) => const DeliveryScreen(),
+    ),
   ],
 );
 

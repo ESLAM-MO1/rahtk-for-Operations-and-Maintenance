@@ -398,39 +398,59 @@ final class _AccountScreenState extends State<AccountScreen> {
                 ),
               ],
               const SizedBox(height: AppSpacing.x4),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: <Widget>[
-                    _MenuRow(
-                      icon: Icons.forum_outlined,
-                      label: 'دردشة الدعم',
-                      onTap: () => context.push(AppRoutes.chat),
-                    ),
-                    _MenuRow(
-                      icon: Icons.description_outlined,
-                      label: 'الملف التعريفي',
-                      onTap: () => context.push(AppRoutes.profile),
-                    ),
-                    _MenuRow(
-                      icon: Icons.help_outline,
-                      label: 'الأسئلة الشائعة',
-                      onTap: () => context.push(AppRoutes.faq),
-                    ),
-                    _MenuRow(
-                      icon: Icons.support_agent_outlined,
-                      label: 'تواصل معنا',
-                      onTap: () => context.push(AppRoutes.contact),
-                    ),
-                  ],
-                ),
+              _MenuList(
+                children: <Widget>[
+                  _MenuRow(
+                    icon: Icons.forum_outlined,
+                    label: 'دردشة الدعم',
+                    onTap: () => context.push(AppRoutes.chat),
+                  ),
+                  _MenuRow(
+                    icon: Icons.description_outlined,
+                    label: 'الملف التعريفي',
+                    onTap: () => context.push(AppRoutes.profile),
+                  ),
+                  _MenuRow(
+                    icon: Icons.help_outline,
+                    label: 'الأسئلة الشائعة',
+                    onTap: () => context.push(AppRoutes.faq),
+                  ),
+                  _MenuRow(
+                    icon: Icons.support_agent_outlined,
+                    label: 'تواصل معنا',
+                    onTap: () => context.push(AppRoutes.contact),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.x4),
-              AppButton(
-                label: 'تسجيل الخروج',
-                variant: AppButtonVariant.outline,
-                expand: true,
-                onPressed: _logout,
+              Material(
+                color: palette.primaryContainer,
+                borderRadius: BorderRadius.circular(AppRadius.control),
+                child: InkWell(
+                  onTap: _logout,
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  child: SizedBox(
+                    height: AppSize.buttonHeight,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          Icons.logout,
+                          size: AppSize.iconMedium,
+                          color: palette.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.x2),
+                        Text(
+                          'تسجيل الخروج',
+                          style: AppTypography.label.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: palette.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),
@@ -487,159 +507,88 @@ final class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    return ClipRect(
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          Positioned(
-            right: -80,
-            top: -96,
-            child: Transform.rotate(
-              angle: -0.6,
-              child: Container(
-                width: 260,
-                height: 260,
-                decoration: BoxDecoration(
-                  color: palette.primaryContainer.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(48),
-                ),
-              ),
-            ),
+    final ImageProvider<Object>? avatar = _avatarProvider(avatarUrl);
+    return Column(
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.x4,
+            vertical: AppSpacing.x3,
           ),
-          Positioned(
-            left: -56,
-            top: 24,
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                color: palette.gold.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
+          child: Row(
+            children: <Widget>[
+              CircleAvatar(
+                radius: 32,
+                backgroundColor: palette.primary,
+                backgroundImage: avatar,
+                child: avatar == null
+                    ? Text(
+                        name.isEmpty ? 'ر' : name.substring(0, 1),
+                        style: AppTypography.titleLarge.copyWith(
+                          color: palette.onPrimary,
+                        ),
+                      )
+                    : null,
               ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.x4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Stack(
-                  alignment: Alignment.bottomLeft,
-                  clipBehavior: Clip.none,
+              const SizedBox(width: AppSpacing.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: palette.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: palette.border),
-                      ),
-                      child: CircleAvatar(
-                        radius: 48,
-                        backgroundColor: palette.primary,
-                        backgroundImage: _avatarProvider(avatarUrl),
-                        child: _avatarProvider(avatarUrl) == null
-                            ? Text(
-                                name.isEmpty ? 'ر' : name.substring(0, 1),
-                                style: AppTypography.display.copyWith(
-                                  fontSize: 36,
-                                  color: palette.onPrimary,
-                                ),
-                              )
-                            : null,
-                      ),
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      left: 0,
-                      child: Material(
-                        color: palette.gold,
-                        borderRadius: BorderRadius.circular(20),
-                        child: InkWell(
-                          onTap: onEdit,
-                          borderRadius: BorderRadius.circular(20),
-                          child: SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: palette.onAccent,
+                    Row(
+                      children: <Widget>[
+                        Flexible(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.title.copyWith(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: palette.textPrimary,
                             ),
                           ),
                         ),
-                      ),
+                        IconButton(
+                          onPressed: onEdit,
+                          tooltip: 'تعديل الملف',
+                          icon: const Icon(Icons.edit_outlined),
+                          iconSize: 16,
+                          color: palette.textSecondary,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 40,
+                            minHeight: 40,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                const SizedBox(width: AppSpacing.x4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
+                    if (email.isNotEmpty)
                       Text(
-                        name,
+                        email,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodyLarge.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: palette.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'عميل راحتك',
                         style: AppTypography.body.copyWith(
+                          fontSize: 15,
                           color: palette.textSecondary,
                         ),
                       ),
-                      if (email.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            email,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ),
-                      if (phone != null && phone!.isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            phone!,
-                            style: AppTypography.caption.copyWith(
-                              color: palette.textSecondary,
-                            ),
-                          ),
-                        ),
-                      const SizedBox(height: AppSpacing.x2),
-                      TextButton(
-                        onPressed: onEdit,
-                        style: TextButton.styleFrom(
-                          foregroundColor: palette.primary,
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          'تعديل الملف',
-                          style: AppTypography.caption.copyWith(
-                            color: palette.primary,
-                            decoration: TextDecoration.underline,
-                          ),
+                    if (phone != null && phone!.isNotEmpty)
+                      Text(
+                        phone!,
+                        style: AppTypography.caption.copyWith(
+                          color: palette.textSecondary,
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        Divider(color: palette.border, height: 1),
+      ],
     );
   }
 }
@@ -867,27 +816,24 @@ final class _Guest extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.x4),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              _MenuRow(
-                icon: Icons.description_outlined,
-                label: 'الملف التعريفي للشركة',
-                onTap: () => context.push(AppRoutes.profile),
-              ),
-              _MenuRow(
-                icon: Icons.help_outline,
-                label: 'الأسئلة الشائعة',
-                onTap: () => context.push(AppRoutes.faq),
-              ),
-              _MenuRow(
-                icon: Icons.support_agent_outlined,
-                label: 'تواصل معنا',
-                onTap: () => context.push(AppRoutes.contact),
-              ),
-            ],
-          ),
+        _MenuList(
+          children: <Widget>[
+            _MenuRow(
+              icon: Icons.description_outlined,
+              label: 'الملف التعريفي للشركة',
+              onTap: () => context.push(AppRoutes.profile),
+            ),
+            _MenuRow(
+              icon: Icons.help_outline,
+              label: 'الأسئلة الشائعة',
+              onTap: () => context.push(AppRoutes.faq),
+            ),
+            _MenuRow(
+              icon: Icons.support_agent_outlined,
+              label: 'تواصل معنا',
+              onTap: () => context.push(AppRoutes.contact),
+            ),
+          ],
         ),
       ],
     );
@@ -983,25 +929,51 @@ final class _MenuRow extends StatelessWidget {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return InkWell(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.x4,
-          vertical: AppSpacing.x3 + 2,
-        ),
-        child: Row(
-          children: <Widget>[
-            Icon(icon, size: 20, color: palette.primary),
-            const SizedBox(width: AppSpacing.x3),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTypography.body.copyWith(color: palette.textPrimary),
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
+          child: Row(
+            children: <Widget>[
+              Icon(icon, size: AppSize.iconMedium, color: palette.textPrimary),
+              const SizedBox(width: AppSpacing.x3),
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppTypography.body.copyWith(
+                    fontSize: 15,
+                    color: palette.textPrimary,
+                  ),
+                ),
               ),
-            ),
-            Icon(Icons.chevron_left, size: 18, color: palette.textDisabled),
-          ],
+              Icon(
+                Icons.chevron_left,
+                size: AppSize.iconMedium,
+                color: palette.textSecondary,
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+final class _MenuList extends StatelessWidget {
+  const _MenuList({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Column(
+      children: <Widget>[
+        for (int index = 0; index < children.length; index++) ...<Widget>[
+          if (index > 0) Divider(color: palette.border, height: 1),
+          children[index],
+        ],
+      ],
     );
   }
 }

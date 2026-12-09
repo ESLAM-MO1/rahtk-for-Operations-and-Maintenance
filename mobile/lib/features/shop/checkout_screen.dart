@@ -236,10 +236,19 @@ final class _CheckoutScreenState extends State<CheckoutScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.x4),
+                    Text(
+                      'بإرسال الطلب أنت توافق على سياسة الاستبدال والاسترجاع الخاصة براحتك.',
+                      style: AppTypography.micro.copyWith(
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.x3),
                     AppButton(
                       label: 'تأكيد الطلب',
                       expand: true,
+                      size: AppButtonSize.large,
                       busy: _busy,
+                      busyLabel: 'جاري الإرسال...',
                       onPressed: _busy ? null : _placeOrder,
                     ),
                   ],
