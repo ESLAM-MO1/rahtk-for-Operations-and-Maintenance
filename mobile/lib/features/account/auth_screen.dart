@@ -182,27 +182,47 @@ final class _AuthScreenState extends State<AuthScreen> {
       Links.open('${AppConfig.siteBaseUrl}/forgot-password');
 
   Widget _header(RahtkPalette palette) {
-    return Column(
-      children: <Widget>[
-        Image.asset(
-          'assets/brand/logo.png',
-          width: 72,
-          height: 72,
-          fit: BoxFit.contain,
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.x5),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: <Color>[palette.primary, palette.primaryDeep],
         ),
-        const SizedBox(height: AppSpacing.x4),
-        Text(
-          'مرحباً بك في راحتك',
-          textAlign: TextAlign.center,
-          style: AppTypography.headline.copyWith(color: palette.textPrimary),
-        ),
-        const SizedBox(height: AppSpacing.x2),
-        Text(
-          'سجّل دخولك أو أنشئ حساباً لتتابع طلباتك وعروض الأسعار بسهولة.',
-          textAlign: TextAlign.center,
-          style: AppTypography.body.copyWith(color: palette.textSecondary),
-        ),
-      ],
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'مرحباً بك في راحتك',
+                  style: AppTypography.headline.copyWith(
+                    color: palette.onPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x2),
+                Text(
+                  'سجّل دخولك أو أنشئ حساباً لتتابع طلباتك وعروض الأسعار بسهولة.',
+                  style: AppTypography.body.copyWith(
+                    color: palette.onPrimary.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.x3),
+          Image.asset(
+            'assets/brand/logo.png',
+            width: 64,
+            height: 64,
+            fit: BoxFit.contain,
+          ),
+        ],
+      ),
     );
   }
 

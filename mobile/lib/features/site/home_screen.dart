@@ -173,6 +173,73 @@ final class _HomeScreenState extends State<HomeScreen> {
                 child: ListView(
                   padding: bottomInset(context),
                   children: <Widget>[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.x4,
+                        AppSpacing.x3,
+                        AppSpacing.x4,
+                        AppSpacing.x1,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 16,
+                            color: palette.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'الرياض، المملكة العربية السعودية',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.x4,
+                        vertical: AppSpacing.x2,
+                      ),
+                      child: InkWell(
+                        onTap: () => context.push(AppRoutes.search),
+                        borderRadius: BorderRadius.circular(AppRadius.control),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.x3,
+                            vertical: AppSpacing.x3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.surfaceSunken,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.control,
+                            ),
+                          ),
+                          child: Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.search,
+                                color: palette.textSecondary,
+                                size: 20,
+                              ),
+                              const SizedBox(width: AppSpacing.x2),
+                              Text(
+                                'ابحث عن منتج أو خدمة',
+                                style: AppTypography.body.copyWith(
+                                  color: palette.textDisabled,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                     const _LightTitle(title: 'أخبار راحتك'),
                     SizedBox(
                       height: 112,
@@ -200,6 +267,36 @@ final class _HomeScreenState extends State<HomeScreen> {
                             onTap: () => context.push(route),
                           );
                         },
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.x3),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Container(
+                            width: 18,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: palette.primary,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                          for (int i = 0; i < 3; i++)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 4,
+                              ),
+                              child: Container(
+                                width: 5,
+                                height: 5,
+                                decoration: BoxDecoration(
+                                  color: palette.border,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     const _LightTitle(title: 'خدماتنا'),

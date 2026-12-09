@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_badge.dart';
 import '../../core/design_system/components/app_button.dart';
@@ -51,7 +52,21 @@ final class _ProductScreenState extends State<ProductScreen> {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
       backgroundColor: palette.surface,
-      appBar: AppBar(title: const Text('تفاصيل المنتج')),
+      appBar: AppBar(
+        centerTitle: true,
+        leading: IconButton(
+          onPressed: () => context.pop(),
+          icon: const Icon(Icons.arrow_forward),
+        ),
+        title: const Text('تفاصيل المنتج'),
+        actions: <Widget>[
+          IconButton(
+            onPressed: () =>
+                Links.open('${AppConfig.siteBaseUrl}/shop/p/${widget.slug}'),
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
+      ),
       body: FutureBuilder<(SiteProduct?, List<SiteProduct>, Bootstrap)>(
         future: _future,
         builder:
@@ -99,18 +114,69 @@ final class _ProductScreenState extends State<ProductScreen> {
                     bottomInset(context),
                 children: <Widget>[
                   Padding(
-                    padding: const EdgeInsets.all(AppSpacing.x4),
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.sheet),
-                        child: product.image == null
-                            ? ProductArt(
-                                palette: palette,
-                                icon: categoryIcon(product.categorySlug),
-                              )
-                            : BrandImage(product.image),
-                      ),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.x4,
+                      AppSpacing.x2,
+                      AppSpacing.x4,
+                      0,
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        AspectRatio(
+                          aspectRatio: 1.15,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.sheet,
+                            ),
+                            child: ColoredBox(
+                              color: palette.surfaceSunken,
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.x4),
+                                child: product.image == null
+                                    ? ProductArt(
+                                        palette: palette,
+                                        icon: categoryIcon(
+                                          product.categorySlug,
+                                        ),
+                                      )
+                                    : BrandImage(product.image),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.x3),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Container(
+                              width: 16,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: palette.primary,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              width: 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: palette.border,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Container(
+                              width: 4,
+                              height: 4,
+                              decoration: BoxDecoration(
+                                color: palette.border,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                   Padding(
@@ -120,27 +186,66 @@ final class _ProductScreenState extends State<ProductScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          product.category,
-                          style: AppTypography.micro.copyWith(
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.x1),
-                        Text(
-                          product.nameAr,
-                          style: AppTypography.headline.copyWith(
-                            color: palette.textPrimary,
-                            height: 1.35,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    product.nameAr,
+                                    style: AppTypography.headline.copyWith(
+                                      color: palette.textPrimary,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                  const SizedBox(height: AppSpacing.x1),
+                                  Text(
+                                    product.category,
+                                    style: AppTypography.body.copyWith(
+                                      color: palette.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Icon(
+                              Icons.favorite_border,
+                              color: palette.textSecondary,
+                            ),
+                          ],
                         ),
                         if (product.description.isNotEmpty) ...<Widget>[
                           const SizedBox(height: AppSpacing.x3),
-                          Text(
-                            product.description,
-                            style: AppTypography.body.copyWith(
-                              color: palette.textSecondary,
-                              height: 1.8,
+                          Container(height: 1, color: palette.border),
+                          Theme(
+                            data: Theme.of(
+                              context,
+                            ).copyWith(dividerColor: Colors.transparent),
+                            child: ExpansionTile(
+                              tilePadding: EdgeInsets.zero,
+                              childrenPadding: EdgeInsets.zero,
+                              iconColor: palette.primary,
+                              collapsedIconColor: palette.textSecondary,
+                              title: Text(
+                                'تفاصيل المنتج',
+                                style: AppTypography.title.copyWith(
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              children: <Widget>[
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: Text(
+                                    product.description,
+                                    style: AppTypography.body.copyWith(
+                                      color: palette.textSecondary,
+                                      height: 1.8,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -353,18 +458,24 @@ final class _BuyBoxState extends State<_BuyBox> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
           children: <Widget>[
-            PriceView(halalas: variant.retailPrice, size: PriceSize.large),
-            const SizedBox(width: AppSpacing.x2),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Text(
-                'شامل الضريبة',
-                style: AppTypography.micro.copyWith(
-                  color: palette.textSecondary,
+            QtyStepper(
+              value: _qty,
+              max: maxQty,
+              onChanged: (int value) => setState(() => _qty = value),
+            ),
+            const Spacer(),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                PriceView(halalas: variant.retailPrice, size: PriceSize.large),
+                Text(
+                  'شامل الضريبة',
+                  style: AppTypography.micro.copyWith(
+                    color: palette.textSecondary,
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),
@@ -408,35 +519,19 @@ final class _BuyBoxState extends State<_BuyBox> {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.x4),
-        Text(
-          'الكمية',
-          style: AppTypography.label.copyWith(color: palette.textPrimary),
-        ),
         const SizedBox(height: AppSpacing.x2),
-        Row(
-          children: <Widget>[
-            QtyStepper(
-              value: _qty,
-              max: maxQty,
-              onChanged: (int value) => setState(() => _qty = value),
-            ),
-            const SizedBox(width: AppSpacing.x3),
-            Expanded(
-              child: Text(
-                inStock ? 'متوفر (${variant.stock} قطعة)' : 'غير متوفر حالياً',
-                style: AppTypography.micro.copyWith(
-                  color: inStock ? palette.textSecondary : palette.error,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          inStock ? 'متوفر (${variant.stock} قطعة)' : 'غير متوفر حالياً',
+          style: AppTypography.micro.copyWith(
+            color: inStock ? palette.textSecondary : palette.error,
+          ),
         ),
         const SizedBox(height: AppSpacing.x5),
         AppButton(
           label: 'أضف للسلة',
           icon: Icons.shopping_bag_outlined,
           expand: true,
+          size: AppButtonSize.large,
           onPressed: inStock ? _add : null,
         ),
         const SizedBox(height: AppSpacing.x2),

@@ -27,6 +27,18 @@ final class CartScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(lines.isEmpty ? 'السلة' : 'السلة (${CartStore.count})'),
           ),
+          bottomNavigationBar: lines.isEmpty
+              ? null
+              : SafeArea(
+                  minimum: const EdgeInsets.all(AppSpacing.x4),
+                  child: AppButton(
+                    label: 'إتمام الطلب  •  ${Money.sar(CartStore.subtotal)}',
+                    icon: Icons.arrow_back,
+                    expand: true,
+                    size: AppButtonSize.large,
+                    onPressed: () => context.push(AppRoutes.checkout),
+                  ),
+                ),
           body: lines.isEmpty
               ? StateMessage(
                   icon: Icons.shopping_bag_outlined,
@@ -159,18 +171,12 @@ final class CartScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.x4),
                     AppButton(
-                      label: 'إتمام الطلب',
-                      icon: Icons.arrow_back,
-                      expand: true,
-                      onPressed: () => context.push(AppRoutes.checkout),
-                    ),
-                    const SizedBox(height: AppSpacing.x2),
-                    AppButton(
                       label: 'متابعة التسوق',
                       variant: AppButtonVariant.outline,
                       expand: true,
                       onPressed: () => context.go(AppRoutes.shop),
                     ),
+                    const SizedBox(height: AppSpacing.x6),
                   ],
                 ),
         );
