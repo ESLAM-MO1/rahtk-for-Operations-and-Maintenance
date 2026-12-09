@@ -1,27 +1,27 @@
-# راحتك — منصة التشغيل والصيانة
+# Rahtk — Operations & Maintenance Platform
 
-## البنية
+## Layout
 
-| المجلد | المحتوى |
+| Path | Contents |
 | --- | --- |
-| `front/` | موقع راحتك (Next.js + TypeScript + Tailwind) |
-| `back/` | واجهة API (Laravel + PHP) للموبايل |
-| `mobile/` | تطبيق راحتك (Flutter) |
-| `design/tokens.json` | ألوان وخطوط الهوية مشتركة بين الموقع والتطبيق |
-| `tooling/` | مولّد التوكنز وفاحص الكود |
-| `ops/` | سكربتات التشغيل |
-| `.github/workflows/` | فحص آلي لكل جزء |
+| `front/` | Public website (Next.js, TypeScript, Tailwind) |
+| `mobile/` | Rahtk Android app (Flutter) |
+| `back/` | Laravel API used by the mobile app |
+| `design/tokens.json` | Shared brand colors and typography |
+| `tooling/` | Design-token generator and CI comment scanner |
+| `ops/` | Server provisioning and deployment scripts |
+| `.github/workflows/` | CI checks and APK release automation |
 
-## التشغيل
+## Website
 
 ```bash
 npm install --prefix front
 npm run dev
 ```
 
-أوامر الجذر `npm run build` و`npm start` تشغّل الموقع من `front/`.
+Root scripts `npm run build` and `npm start` run the site from `front/`.
 
-## التطبيق
+## Mobile app
 
 ```bash
 cd mobile
@@ -29,9 +29,9 @@ flutter pub get
 flutter run
 ```
 
-بنية التطبيق: `core/` للإعدادات والتوكنز والتوجيه، و`features/` لكل شاشة على حدة. الواجهة تستخدم Forui و google_nav_bar و flutter_chat_ui، بألوان الموقع من `design/tokens.json`.
+`core/` holds configuration, tokens, networking, and routing; `features/` holds one folder per screen. Every push under `mobile/**` builds a release APK and publishes it as `apk-<sha7>` in GitHub Releases.
 
-## الواجهة الخلفية
+## Backend
 
 ```bash
 cd back
@@ -41,14 +41,14 @@ php artisan key:generate
 php artisan test
 ```
 
-## التوكنز
+## Design tokens
 
-بعد تعديل `design/tokens.json`:
+After editing `design/tokens.json`, regenerate the Dart and CSS outputs:
 
 ```bash
 node tooling/build-tokens.mjs
 ```
 
-## النشر
+## Deployment
 
-يتم النشر بعد التأكد محلياً وبعد موافقة صريحة. لا يتم رفع ملفات `.env` أو مفاتيح التوقيع إلى GitHub.
+Deploy only after local checks pass and with explicit approval. Never commit `.env` files or signing keys.
