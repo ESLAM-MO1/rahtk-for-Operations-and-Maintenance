@@ -107,7 +107,6 @@ final class _HomeScreenState extends State<HomeScreen> {
                           const <Object?>[])
                       .whereType<Map<String, dynamic>>()
                       .toList(growable: false);
-              final int coverage = _coveragePercent(bootstrap);
               final List<(String, String, Color, Color, String)> news =
                   <(String, String, Color, Color, String)>[
                     (
@@ -235,7 +234,6 @@ final class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-                    _Coverage(percent: coverage),
                     const _LightTitle(title: 'اطلب خدمتك'),
                     Padding(
                       padding: const EdgeInsets.symmetric(
@@ -479,23 +477,6 @@ final class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-int _coveragePercent(Bootstrap bootstrap) {
-  final Object? raw = bootstrap.sections['coverage']?['percent'];
-  final int? fromSection = int.tryParse(raw?.toString() ?? '');
-  if (fromSection != null) {
-    return fromSection.clamp(0, 100).toInt();
-  }
-  for (final SiteStat stat in bootstrap.stats) {
-    final int? value = int.tryParse(
-      stat.value.replaceAll('%', '').replaceAll('٪', '').trim(),
-    );
-    if (value != null && stat.label.contains('تغطية')) {
-      return value.clamp(0, 100).toInt();
-    }
-  }
-  return 60;
-}
-
 final class _LightTitle extends StatelessWidget {
   const _LightTitle({required this.title});
 
@@ -656,69 +637,6 @@ final class _QuickCard extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-final class _Coverage extends StatelessWidget {
-  const _Coverage({required this.percent});
-
-  final int percent;
-
-  @override
-  Widget build(BuildContext context) {
-    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    final int value = percent.clamp(0, 100).toInt();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.x4,
-        AppSpacing.x2,
-        AppSpacing.x4,
-        AppSpacing.x4,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Text(
-                'تغطية الخدمة',
-                style: AppTypography.label.copyWith(color: palette.textPrimary),
-              ),
-              const Spacer(),
-              Text(
-                '$value%',
-                style: AppTypography.label.copyWith(
-                  color: palette.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.x2),
-          SizedBox(
-            height: 8,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Container(
-                color: palette.primaryContainer,
-                alignment: AlignmentDirectional.centerStart,
-                child: FractionallySizedBox(
-                  widthFactor: value / 100,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Container(
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: palette.primary,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

@@ -184,18 +184,11 @@ final class _AuthScreenState extends State<AuthScreen> {
   Widget _header(RahtkPalette palette) {
     return Column(
       children: <Widget>[
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.x3),
-          decoration: BoxDecoration(
-            color: palette.primaryContainer,
-            borderRadius: BorderRadius.circular(AppRadius.container),
-          ),
-          child: Image.asset(
-            'assets/brand/logo.png',
-            width: 52,
-            height: 52,
-            fit: BoxFit.contain,
-          ),
+        Image.asset(
+          'assets/brand/logo.png',
+          width: 72,
+          height: 72,
+          fit: BoxFit.contain,
         ),
         const SizedBox(height: AppSpacing.x4),
         Text(
