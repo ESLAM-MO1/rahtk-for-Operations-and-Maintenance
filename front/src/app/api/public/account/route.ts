@@ -31,6 +31,7 @@ export async function GET(request: Request) {
       email: true,
       phone: true,
       role: true,
+      avatarUrl: true,
       company: { select: { name: true, status: true, type: true } },
     },
   });
@@ -96,4 +97,34 @@ export async function GET(request: Request) {
     },
     { headers },
   );
+}
+
+export async function PATCH(request: Request) {
+  const userId = verifyPublicToken(bearerToken(request));
+  if (!userId) {
+    return NextResponse.json(
+      { ok: false, message: "جلسة غير صالحة" },
+      { status: 401, headers },
+    );
+  }
+
+  const body = (await request.json().catch(() => null)) as {
+    avatarUrl?: unknown;
+  } | null;
+  const avatarUrl = typeof body?.avatarUrl === "string" ? body.avatarUrl : "";
+  if (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(avatarUrl)) {
+    return NextResponse.json(
+      { ok: false, message: "صورة غير صالحة" },
+      { status: 400, headers },
+    );
+  }
+  if (avatarUrl.length > 2_000_000) {
+    return NextResponse.json(
+      { ok: false, message: "الصورة كبيرة جداً" },
+      { status: 413, headers },
+    );
+  }
+
+  await db.user.update({ where: { id: userId }, data: { avatarUrl } });
+  return NextResponse.json({ ok: true, avatarUrl }, { headers });
 }

@@ -1,7 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/design_system/components/app_badge.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
@@ -13,7 +15,6 @@ import '../../core/money/money.dart';
 import '../../core/network/site_api.dart';
 import '../../core/routing/app_routes.dart';
 import '../../core/session/auth_state.dart';
-import '../../core/utils/links.dart';
 
 final class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -30,6 +31,51 @@ final class _AccountScreenState extends State<AccountScreen> {
     super.initState();
     if (AuthState.loggedIn.value) {
       _future = SiteApi().fetchAccount();
+    }
+  }
+
+  Future<void> _pickAvatar() async {
+    final XFile? file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 70,
+      maxWidth: 900,
+    );
+    if (file == null) {
+      return;
+    }
+    final List<int> bytes = await file.readAsBytes();
+    if (bytes.length > 1500000) {
+      if (mounted) {
+        showAppMessage(
+          context,
+          'الصورة كبيرة جداً — اختر صورة أصغر',
+          error: true,
+        );
+      }
+      return;
+    }
+    final String ext = file.path.toLowerCase().endsWith('.png')
+        ? 'png'
+        : 'jpeg';
+    final String dataUrl = 'data:image/$ext;base64,${base64Encode(bytes)}';
+    try {
+      await SiteApi().updateAvatar(dataUrl);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _future = SiteApi().fetchAccount());
+      await _future;
+      if (mounted) {
+        showAppMessage(context, 'تم تحديث صورة الملف الشخصي');
+      }
+    } catch (error) {
+      if (mounted) {
+        showAppMessage(
+          context,
+          error.toString().split(':').last.trim(),
+          error: true,
+        );
+      }
     }
   }
 
@@ -76,9 +122,9 @@ final class _AccountScreenState extends State<AccountScreen> {
                       color: palette.textSecondary,
                     ),
                   ),
-                  onTap: () async {
+                  onTap: () {
                     Navigator.of(sheetContext).pop();
-                    await Links.open('${AppConfig.siteBaseUrl}/account');
+                    _pickAvatar();
                   },
                 ),
                 Divider(color: palette.border, height: 1),
@@ -225,6 +271,7 @@ final class _AccountScreenState extends State<AccountScreen> {
                 name: data.user.name.isEmpty ? 'عميل راحتك' : data.user.name,
                 email: data.user.email,
                 phone: data.user.phone,
+                avatarUrl: data.user.avatarUrl,
                 onEdit: () => _editProfile(context),
               ),
               const SizedBox(height: AppSpacing.x2),
@@ -401,17 +448,40 @@ final class _AccountScreenState extends State<AccountScreen> {
   }
 }
 
+ImageProvider<Object>? _avatarProvider(String? url) {
+  if (url == null || url.isEmpty) {
+    return null;
+  }
+  if (url.startsWith('data:image')) {
+    final int comma = url.indexOf(',');
+    if (comma < 0) {
+      return null;
+    }
+    try {
+      return MemoryImage(base64Decode(url.substring(comma + 1)));
+    } on Exception {
+      return null;
+    }
+  }
+  if (url.startsWith('http')) {
+    return NetworkImage(url);
+  }
+  return null;
+}
+
 final class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
     required this.name,
     required this.email,
     required this.phone,
+    this.avatarUrl,
     required this.onEdit,
   });
 
   final String name;
   final String email;
   final String? phone;
+  final String? avatarUrl;
   final VoidCallback onEdit;
 
   @override
@@ -467,13 +537,16 @@ final class _ProfileHeader extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 48,
                         backgroundColor: palette.primary,
-                        child: Text(
-                          name.substring(0, 1),
-                          style: AppTypography.display.copyWith(
-                            fontSize: 36,
-                            color: palette.onPrimary,
-                          ),
-                        ),
+                        backgroundImage: _avatarProvider(avatarUrl),
+                        child: _avatarProvider(avatarUrl) == null
+                            ? Text(
+                                name.isEmpty ? 'ر' : name.substring(0, 1),
+                                style: AppTypography.display.copyWith(
+                                  fontSize: 36,
+                                  color: palette.onPrimary,
+                                ),
+                              )
+                            : null,
                       ),
                     ),
                     Positioned(

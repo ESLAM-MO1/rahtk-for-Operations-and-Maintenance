@@ -104,6 +104,16 @@ final class SiteApi {
     });
   }
 
+  Future<void> updateAvatar(String dataUrl) async {
+    await _guard(() async {
+      await _dio.patch<dynamic>(
+        '/account',
+        data: <String, dynamic>{'avatarUrl': dataUrl},
+        options: _authOptions,
+      );
+    });
+  }
+
   Future<String> createOrder({
     required List<Map<String, dynamic>> lines,
     required String address,
@@ -225,16 +235,19 @@ final class AccountUser {
     required this.name,
     required this.email,
     required this.phone,
+    this.avatarUrl,
   });
   factory AccountUser.fromJson(Map<String, dynamic> json) => AccountUser(
     name: (json['name'] ?? '').toString(),
     email: (json['email'] ?? '').toString(),
     phone: json['phone']?.toString(),
+    avatarUrl: json['avatarUrl']?.toString(),
   );
 
   final String name;
   final String email;
   final String? phone;
+  final String? avatarUrl;
 }
 
 final class OrderSummary {
