@@ -46,10 +46,16 @@ jobs:
         working-directory: mobile
 
       - name: Build release APK
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
         run: |
           set -e
+          DEFINES=""
+          if [ -n "$GOOGLE_CLIENT_ID" ]; then
+            DEFINES="--dart-define=GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID"
+          fi
           for attempt in 1 2 3 4 5; do
-            if flutter build apk --release; then
+            if flutter build apk --release $DEFINES; then
               exit 0
             fi
             echo "APK build attempt $attempt failed; retrying in 15s"
