@@ -1,3 +1,8 @@
+String _httpImage(Object? raw) {
+  final String value = (raw ?? '').toString();
+  return value.startsWith('http') ? value : '';
+}
+
 final class SiteCategory {
   const SiteCategory({
     required this.slug,
@@ -11,7 +16,7 @@ final class SiteCategory {
     slug: (json['slug'] ?? json['nameAr'] ?? '').toString(),
     nameAr: (json['nameAr'] ?? '').toString(),
     tagline: (json['tagline'] ?? '').toString(),
-    imageUrl: (json['imageUrl'] ?? '').toString(),
+    imageUrl: _httpImage(json['imageUrl']),
     count: (json['count'] as num?)?.toInt() ?? 0,
   );
 
@@ -66,7 +71,7 @@ final class SiteProduct {
     description: (json['description'] ?? '').toString(),
     category: (json['category'] ?? '').toString(),
     categorySlug: (json['categorySlug'] ?? '').toString(),
-    imageUrl: _realImageUrl(json['imageUrl']),
+    imageUrl: _httpImage(json['imageUrl']),
     variants: ((json['variants'] as List<Object?>?) ?? const <Object?>[])
         .whereType<Map<String, dynamic>>()
         .map(SiteVariant.fromJson)
@@ -101,11 +106,6 @@ final class SiteProduct {
   }
 
   String? get image => imageUrl.isEmpty ? null : imageUrl;
-
-  static String _realImageUrl(Object? raw) {
-    final String value = (raw ?? '').toString();
-    return value.startsWith('http') ? value : '';
-  }
 }
 
 const Map<String, String> categoryIcons = <String, String>{
