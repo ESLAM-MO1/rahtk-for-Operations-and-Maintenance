@@ -46,7 +46,17 @@ jobs:
         working-directory: mobile
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          set -e
+          for attempt in 1 2 3 4 5; do
+            if flutter build apk --release; then
+              exit 0
+            fi
+            echo "APK build attempt $attempt failed; retrying in 15s"
+            sleep 15
+          done
+          echo "APK build failed after 5 attempts"
+          exit 1
         working-directory: mobile
 
       - name: Upload APK
