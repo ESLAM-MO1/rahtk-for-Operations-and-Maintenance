@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/design_system/components/app_button.dart';
@@ -6,10 +8,43 @@ import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/utils/links.dart';
 
-final class ProfileScreen extends StatelessWidget {
+final class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   static const String pdfUrl = 'https://rahatk.sa/rahtk-profile.pdf';
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+final class _ProfileScreenState extends State<ProfileScreen> {
+  bool _opening = false;
+
+  Future<void> _openPdf() async {
+    if (_opening) {
+      return;
+    }
+    setState(() => _opening = true);
+    bool opened = false;
+    try {
+      opened = await Links.open(
+        ProfileScreen.pdfUrl,
+      ).timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      opened = false;
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() => _opening = false);
+    if (!opened) {
+      showAppMessage(
+        context,
+        'تعذر فتح الملف — تأكد من تثبيت عارض PDF أو المتصفح',
+        error: true,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,18 +77,11 @@ final class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.x4),
                 AppButton(
                   label: 'فتح ملف PDF',
+                  busyLabel: 'جاري الفتح...',
                   icon: Icons.open_in_new,
                   variant: AppButtonVariant.gold,
-                  onPressed: () async {
-                    final bool opened = await Links.open(pdfUrl);
-                    if (!opened && context.mounted) {
-                      showAppMessage(
-                        context,
-                        'تعذر فتح الملف — تأكد من تثبيت عارض PDF',
-                        error: true,
-                      );
-                    }
-                  },
+                  busy: _opening,
+                  onPressed: _openPdf,
                 ),
               ],
             ),
@@ -82,7 +110,7 @@ final class ProfileScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.x2),
           Text(
-            'إذا لم يفتح الملف على جوالك، تأكد من وجود عارض PDF مثبت على الجهاز.',
+            'حجم الملف حوالي 4MB، وقد يتأخر فتحه قليلاً على الاتصال البطيء. إذا لم يفتح، تأكد من وجود عارض PDF مثبت على الجهاز.',
             style: AppTypography.micro.copyWith(color: palette.textSecondary),
           ),
         ],

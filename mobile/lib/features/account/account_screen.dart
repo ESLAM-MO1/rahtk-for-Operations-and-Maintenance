@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/design_system/components/app_badge.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
@@ -12,6 +13,7 @@ import '../../core/money/money.dart';
 import '../../core/network/site_api.dart';
 import '../../core/routing/app_routes.dart';
 import '../../core/session/auth_state.dart';
+import '../../core/utils/links.dart';
 
 final class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -29,6 +31,86 @@ final class _AccountScreenState extends State<AccountScreen> {
     if (AuthState.loggedIn.value) {
       _future = SiteApi().fetchAccount();
     }
+  }
+
+  Future<void> _editProfile(BuildContext context) async {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: palette.surfaceRaised,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
+      ),
+      builder: (BuildContext sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'الملف الشخصي',
+                  style: AppTypography.title.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x3),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.photo_camera_outlined,
+                    color: palette.primary,
+                  ),
+                  title: Text(
+                    'تعديل الصورة والبيانات',
+                    style: AppTypography.body.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'الصورة الشخصية تُعدَّل من حسابك على الموقع',
+                    style: AppTypography.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await Links.open('${AppConfig.siteBaseUrl}/account');
+                  },
+                ),
+                Divider(color: palette.border, height: 1),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.description_outlined,
+                    color: palette.primary,
+                  ),
+                  title: Text(
+                    'الملف التعريفي (PDF)',
+                    style: AppTypography.body.copyWith(
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'نبذة عن راحتك وخدماتها وشهاداتها',
+                    style: AppTypography.caption.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push(AppRoutes.profile);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _logout() async {
@@ -143,7 +225,7 @@ final class _AccountScreenState extends State<AccountScreen> {
                 name: data.user.name.isEmpty ? 'عميل راحتك' : data.user.name,
                 email: data.user.email,
                 phone: data.user.phone,
-                onEdit: () => context.push(AppRoutes.profile),
+                onEdit: () => _editProfile(context),
               ),
               const SizedBox(height: AppSpacing.x2),
               _ChipGroup(
