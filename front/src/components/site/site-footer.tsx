@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
+import { SocialIcons } from "@/components/site/social-icons";
 import { storeCategories } from "@/components/site/nav";
 import { NewsletterForm } from "@/components/site/newsletter-form";
 import { Phone, Mail, MapPin } from "lucide-react";
-import type { ContactInfo } from "@/modules/content/queries";
+import type { ContactInfo, SocialLink } from "@/modules/content/queries";
 
 const companyLinks = [
   { label: "من نحن", href: "/about" },
@@ -26,7 +27,7 @@ const serviceLinks = [
 
 const paymentRow = ["مدى", "Visa", "Mastercard", "الدفع عند الاستلام", "تحويل بنكي"];
 
-export function SiteFooter({ contact }: { contact: ContactInfo }) {
+export function SiteFooter({ contact, social }: { contact: ContactInfo; social: SocialLink[] }) {
   return (
     <footer className="mt-auto border-t border-border bg-secondary/40">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-4">
@@ -52,6 +53,9 @@ export function SiteFooter({ contact }: { contact: ContactInfo }) {
               <MapPin className="size-4 text-primary" />
               {contact.address}
             </span>
+          </div>
+          <div className="pt-1">
+            <SocialIcons links={social} />
           </div>
         </div>
 

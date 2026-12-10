@@ -57,6 +57,34 @@ export type ContactInfo = {
   address: string;
 };
 
+export type SocialLink = {
+  key: string;
+  label: string;
+  url: string;
+};
+
+const socialPlatforms = [
+  { key: "facebook", label: "فيسبوك" },
+  { key: "twitter", label: "تويتر (إكس)" },
+  { key: "linkedin", label: "لينكدإن" },
+  { key: "youtube", label: "يوتيوب" },
+  { key: "whatsapp", label: "واتساب" },
+  { key: "instagram", label: "إنستجرام" },
+  { key: "snapchat", label: "سنابشات" },
+  { key: "telegram", label: "تيليجرام" },
+  { key: "googlePlay", label: "جوجل بلاي" },
+] as const;
+
+export async function getSocialLinks(): Promise<SocialLink[]> {
+  const rows = await db.setting.findMany({
+    where: { key: { startsWith: "social." } },
+  });
+  const values = new Map(rows.map((row) => [row.key.slice("social.".length), String(row.value).trim()]));
+  return socialPlatforms
+    .map((platform) => ({ key: platform.key, label: platform.label, url: values.get(platform.key) ?? "" }))
+    .filter((link) => link.url.length > 0);
+}
+
 export async function getContactInfo(): Promise<ContactInfo> {
   const rows = await db.setting.findMany({
     where: {

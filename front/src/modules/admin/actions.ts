@@ -555,6 +555,32 @@ export async function saveSettingAction(formData: FormData) {
   redirect("/admin/settings?saved=1");
 }
 
+export async function saveSocialLinksAction(formData: FormData) {
+  await requireAdmin();
+  const keys = formData.getAll("socialKey").map(String);
+  const urls = formData.getAll("socialUrl").map(String);
+  if (keys.length !== urls.length) redirect("/admin/settings?error=social");
+
+  for (let index = 0; index < keys.length; index++) {
+    const key = `social.${keys[index]}`;
+    const url = urls[index].trim();
+    if (!url) {
+      await db.setting.deleteMany({ where: { key } });
+      continue;
+    }
+    if (!/^https?:\/\//i.test(url)) redirect("/admin/settings?error=social");
+    await db.setting.upsert({
+      where: { key },
+      update: { value: url, group: "contact" },
+      create: { key, value: url, group: "contact" },
+    });
+  }
+
+  back("/admin/settings");
+  back("/");
+  redirect("/admin/settings?saved=1");
+}
+
 const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
