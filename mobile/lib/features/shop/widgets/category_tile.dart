@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/design_system/components/brand_image.dart';
 import '../../../core/design_system/tokens.dart';
 import '../../../core/models/catalog.dart';
 
@@ -30,56 +31,58 @@ final class CategoryTile extends StatelessWidget {
             children: <Widget>[
               AspectRatio(
                 aspectRatio: 5 / 4,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topRight,
-                      end: Alignment.bottomLeft,
-                      colors: <Color>[
-                        palette.primaryContainer,
-                        palette.gold.withValues(alpha: 0.35),
-                      ],
-                    ),
-                  ),
-                  child: Stack(
-                    children: <Widget>[
-                      Center(
-                        child: Text(
-                          categoryIcon(category.slug),
-                          style: const TextStyle(fontSize: 40),
-                        ),
-                      ),
-                      Positioned(
-                        bottom: AppSpacing.x2,
-                        left: 0,
-                        right: 0,
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.x2,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: palette.surfaceRaised.withValues(
-                                alpha: 0.85,
-                              ),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.pill,
-                              ),
-                            ),
-                            child: Text(
-                              monogram,
-                              style: AppTypography.micro.copyWith(
-                                color: palette.textSecondary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                child: category.imageUrl.isNotEmpty
+                    ? BrandImage(category.imageUrl)
+                    : DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                            colors: <Color>[
+                              palette.primaryContainer,
+                              palette.gold.withValues(alpha: 0.35),
+                            ],
                           ),
                         ),
+                        child: Stack(
+                          children: <Widget>[
+                            Center(
+                              child: Text(
+                                categoryIcon(category.slug),
+                                style: const TextStyle(fontSize: 40),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: AppSpacing.x2,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.x2,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: palette.surfaceRaised.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    borderRadius: BorderRadius.circular(
+                                      AppRadius.pill,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    monogram,
+                                    style: AppTypography.micro.copyWith(
+                                      color: palette.textSecondary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.x3),

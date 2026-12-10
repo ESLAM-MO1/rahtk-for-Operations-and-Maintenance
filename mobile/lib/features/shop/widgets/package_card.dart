@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/design_system/components/app_badge.dart';
 import '../../../core/design_system/components/brand_image.dart';
 import '../../../core/design_system/components/price.dart';
 import '../../../core/design_system/tokens.dart';
@@ -16,13 +17,13 @@ final class PackageCard extends StatelessWidget {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Material(
       color: palette.surfaceRaised,
-      borderRadius: BorderRadius.circular(AppRadius.container),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.container),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.container),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: palette.border),
           ),
           clipBehavior: Clip.antiAlias,
@@ -31,7 +32,10 @@ final class PackageCard extends StatelessWidget {
             children: <Widget>[
               AspectRatio(
                 aspectRatio: 16 / 10,
-                child: BrandImage(item.imageUrl),
+                child: ColoredBox(
+                  color: palette.surfaceSunken,
+                  child: BrandImage(item.imageUrl),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.x4),
@@ -40,11 +44,10 @@ final class PackageCard extends StatelessWidget {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        Text(
+                        AppBadge(
                           item.audienceLabel,
-                          style: AppTypography.micro.copyWith(
-                            color: palette.primary,
-                          ),
+                          color: palette.accent,
+                          textColor: palette.onAccent,
                         ),
                         const Spacer(),
                         Text(
@@ -61,7 +64,6 @@ final class PackageCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.title.copyWith(
-                        fontSize: 17,
                         color: palette.textPrimary,
                       ),
                     ),

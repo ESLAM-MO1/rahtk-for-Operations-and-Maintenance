@@ -75,7 +75,44 @@ final class _QuoteScreenState extends State<QuoteScreen> {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
       backgroundColor: palette.surface,
-      appBar: AppBar(title: const Text('طلب عرض سعر')),
+      appBar: AppBar(
+        centerTitle: true,
+        leadingWidth: 56,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.x4),
+          child: Center(
+            child: Material(
+              color: palette.surfaceRaised,
+              clipBehavior: Clip.antiAlias,
+              shape: CircleBorder(side: BorderSide(color: palette.border)),
+              child: InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: AppSize.iconMedium,
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: const <Widget>[SizedBox(width: 56)],
+        title: Text(
+          'طلب عرض سعر',
+          style: AppTypography.titleLarge.copyWith(
+            fontSize: 18,
+            color: palette.textPrimary,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: palette.border),
+        ),
+      ),
       body: FutureBuilder<Bootstrap>(
         future: SiteRepository.bootstrap(),
         builder: (BuildContext context, AsyncSnapshot<Bootstrap> snapshot) {
@@ -84,21 +121,24 @@ final class _QuoteScreenState extends State<QuoteScreen> {
             padding: const EdgeInsets.all(AppSpacing.x4) + bottomInset(context),
             children: <Widget>[
               Text(
-                'طلب عرض سعر',
+                'للمنشآت والجملة',
+                style: AppTypography.label.copyWith(color: palette.primary),
+              ),
+              const SizedBox(height: AppSpacing.x1),
+              Text(
+                'طلب عرض سعر رسمي',
                 style: AppTypography.headline.copyWith(
-                  fontWeight: FontWeight.w300,
-                  color: palette.primary,
+                  color: palette.textPrimary,
                 ),
               ),
-              const SizedBox(height: AppSpacing.x2),
+              const SizedBox(height: AppSpacing.x1),
               Text(
-                'للطلبات المؤسسية والجملة: اكتب المنتجات والكميات التقريبية، وفريق المبيعات يجهز لك عرض سعر رسمي بفاتورة ضريبية.',
+                'اكتب المنتجات والكميات التقريبية، وفريق المبيعات يجهز لك عرض سعر رسمي بفاتورة ضريبية خلال يوم عمل.',
                 style: AppTypography.body.copyWith(
                   color: palette.textSecondary,
-                  height: 1.8,
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpacing.x6),
               if (_number != null) ...<Widget>[
                 AppBand(
                   color: palette.successContainer,
@@ -110,7 +150,7 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                         child: Text(
                           'تم إرسال طلبك برقم $_number. نراجعه ونتواصل معك خلال يوم عمل.',
                           style: AppTypography.caption.copyWith(
-                            color: palette.onPrimaryContainer,
+                            color: palette.success,
                           ),
                         ),
                       ),
@@ -125,7 +165,7 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                   children: <Widget>[
                     Text(
                       'بيانات الطلب',
-                      style: AppTypography.title.copyWith(
+                      style: AppTypography.titleLarge.copyWith(
                         color: palette.textPrimary,
                       ),
                     ),
@@ -193,18 +233,18 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
-              AppCard(
+              const SizedBox(height: AppSpacing.x6),
+              AppBand(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
                       'كيف يمشي الطلب؟',
-                      style: AppTypography.title.copyWith(
+                      style: AppTypography.titleLarge.copyWith(
                         color: palette.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.x3),
+                    const SizedBox(height: AppSpacing.x4),
                     const _Step(
                       icon: Icons.description_outlined,
                       text: 'ترسل المنتجات والكميات.',
@@ -220,14 +260,14 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x3),
+              const SizedBox(height: AppSpacing.x4),
               AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
                       'تفضل الاتصال المباشر؟',
-                      style: AppTypography.title.copyWith(
+                      style: AppTypography.titleLarge.copyWith(
                         color: palette.textPrimary,
                       ),
                     ),
@@ -242,6 +282,7 @@ final class _QuoteScreenState extends State<QuoteScreen> {
                     AppButton(
                       label: 'واتساب المبيعات',
                       icon: Icons.chat_bubble_outline,
+                      expand: true,
                       onPressed: whatsapp.isEmpty
                           ? null
                           : () => Links.whatsapp(whatsapp),
@@ -267,18 +308,23 @@ final class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.x2),
+      padding: const EdgeInsets.only(bottom: AppSpacing.x3),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 17, color: palette.primary),
-          const SizedBox(width: AppSpacing.x2),
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: palette.accent,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18, color: palette.onAccent),
+          ),
+          const SizedBox(width: AppSpacing.x3),
           Expanded(
             child: Text(
               text,
-              style: AppTypography.caption.copyWith(
-                color: palette.textSecondary,
-              ),
+              style: AppTypography.body.copyWith(color: palette.textPrimary),
             ),
           ),
         ],

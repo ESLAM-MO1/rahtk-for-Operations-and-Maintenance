@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/design_system/components/app_button.dart';
-import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
-import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/utils/links.dart';
 import '../forms/lead_form.dart';
@@ -25,49 +23,110 @@ final class ReferralScreen extends StatelessWidget {
     const String shareUrl = 'https://rahatk.sa/referral';
     return Scaffold(
       backgroundColor: palette.surface,
-      appBar: AppBar(title: const Text('رشّح عميلاً')),
-      body: ListView(
-        padding:
-            const EdgeInsets.only(top: AppSpacing.x2) + bottomInset(context),
-        children: <Widget>[
-          const SectionHeader(
-            title: 'رشّح عميلاً — واربح معاً',
-            subtitle:
-                'تعرف شخصاً يحتاج خدمات نظافة أو صيانة؟ رشّحه من هنا من جوالك، ونتواصل معه مباشرة لعرض خدماتنا. عميلك يحصل على عرض مميز، وأنت تستفيد من خصم على أول عقد لك.',
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: AppButton(
-                    label: 'شارك واتساب',
-                    icon: Icons.chat_bubble_outline,
-                    size: AppButtonSize.small,
-                    onPressed: () =>
-                        Links.whatsapp('', text: '$shareText $shareUrl'),
+      appBar: AppBar(
+        centerTitle: true,
+        leadingWidth: 56,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.x4),
+          child: Center(
+            child: Material(
+              color: palette.surfaceRaised,
+              clipBehavior: Clip.antiAlias,
+              shape: CircleBorder(side: BorderSide(color: palette.border)),
+              child: InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: AppSize.iconMedium,
+                    color: palette.textPrimary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.x2),
-                Expanded(
-                  child: AppButton(
-                    label: 'شارك بالبريد',
-                    icon: Icons.mail_outline,
-                    size: AppButtonSize.small,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () => Links.mail(
-                      'info@rahtk.sa?subject=${Uri.encodeComponent('ترشيح عميل — راحتك')}&body=${Uri.encodeComponent('$shareText $shareUrl')}',
-                    ),
+              ),
+            ),
+          ),
+        ),
+        actions: const <Widget>[SizedBox(width: 56)],
+        title: Text(
+          'رشّح عميلاً',
+          style: AppTypography.titleLarge.copyWith(
+            fontSize: 18,
+            color: palette.textPrimary,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: palette.border),
+        ),
+      ),
+      body: ListView(
+        padding:
+            const EdgeInsets.only(bottom: AppSpacing.x6) + bottomInset(context),
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.x4,
+              AppSpacing.x4,
+              AppSpacing.x4,
+              0,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  'رشّح عميلاً — واربح معاً',
+                  style: AppTypography.headline.copyWith(
+                    color: palette.primary,
                   ),
+                ),
+                const SizedBox(height: AppSpacing.x1),
+                Text(
+                  'تعرف شخصاً يحتاج خدمات نظافة أو صيانة؟ رشّحه من هنا من جوالك، ونتواصل معه مباشرة لعرض خدماتنا. عميلك يحصل على عرض مميز، وأنت تستفيد من خصم على أول عقد لك.',
+                  style: AppTypography.body.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x3),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: AppButton(
+                        label: 'شارك واتساب',
+                        icon: Icons.chat_bubble_outline,
+                        size: AppButtonSize.small,
+                        onPressed: () =>
+                            Links.whatsapp('', text: '$shareText $shareUrl'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.x2),
+                    Expanded(
+                      child: AppButton(
+                        label: 'شارك بالبريد',
+                        icon: Icons.mail_outline,
+                        size: AppButtonSize.small,
+                        variant: AppButtonVariant.outline,
+                        onPressed: () => Links.mail(
+                          'info@rahtk.sa?subject=${Uri.encodeComponent('ترشيح عميل — راحتك')}&body=${Uri.encodeComponent('$shareText $shareUrl')}',
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpacing.x6),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-            child: AppCard(
-              padding: EdgeInsets.zero,
+            child: Material(
+              color: palette.surfaceSunken,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sheet),
+                side: BorderSide(color: palette.border),
+              ),
               child: Column(
                 children: <Widget>[
                   for (
@@ -82,7 +141,7 @@ final class ReferralScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpacing.x6),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.x4),
             child: FormCard(
@@ -112,25 +171,21 @@ final class _StepRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x3,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 28,
-            height: 28,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
-              color: palette.primaryContainer,
+              color: palette.accent,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
             child: Text(
               '$step',
-              style: AppTypography.caption.copyWith(
-                color: palette.onPrimaryContainer,
+              style: AppTypography.label.copyWith(
+                color: palette.onAccent,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -139,10 +194,7 @@ final class _StepRow extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: AppTypography.body.copyWith(
-                color: palette.textSecondary,
-                height: 1.7,
-              ),
+              style: AppTypography.body.copyWith(color: palette.textPrimary),
             ),
           ),
         ],

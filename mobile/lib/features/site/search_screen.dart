@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/data/site_repository.dart';
-import '../../core/design_system/components/app_field.dart';
 import '../../core/design_system/components/app_scaffold.dart';
-import '../../core/design_system/components/section_header.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -64,7 +62,29 @@ final class _SearchScreenState extends State<SearchScreen> {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
       backgroundColor: palette.surface,
-      appBar: AppBar(title: const Text('البحث')),
+      appBar: AppBar(
+        centerTitle: true,
+        leadingWidth: 56,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.x4),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _CircleBack(palette: palette),
+          ),
+        ),
+        actions: const <Widget>[SizedBox(width: 56)],
+        title: Text(
+          'البحث',
+          style: AppTypography.titleLarge.copyWith(
+            fontSize: 18,
+            color: palette.textPrimary,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: palette.border),
+        ),
+      ),
       body: Column(
         children: <Widget>[
           Padding(
@@ -74,20 +94,42 @@ final class _SearchScreenState extends State<SearchScreen> {
               AppSpacing.x4,
               AppSpacing.x2,
             ),
-            child: AppTextField(
+            child: TextField(
               controller: _query,
-              hint: 'ابحث عن منتج...',
-              prefixIcon: Icons.search,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _search(),
-              suffix: IconButton(
-                onPressed: _search,
-                tooltip: 'بحث',
-                icon: Icon(
-                  Icons.arrow_back,
+              style: AppTypography.body.copyWith(color: palette.textPrimary),
+              decoration: InputDecoration(
+                hintText: 'ابحث عن منتج...',
+                hintStyle: AppTypography.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+                filled: true,
+                fillColor: palette.surfaceRaised,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.x4,
+                  vertical: AppSpacing.x3,
+                ),
+                prefixIcon: Icon(
+                  Icons.search,
                   size: AppSize.iconMedium,
                   color: palette.primary,
                 ),
+                suffixIcon: IconButton(
+                  onPressed: _search,
+                  tooltip: 'بحث',
+                  icon: Icon(
+                    Icons.arrow_back,
+                    size: AppSize.iconMedium,
+                    color: palette.textSecondary,
+                  ),
+                ),
+                border: _border(palette.border),
+                enabledBorder: _border(palette.border),
+                focusedBorder: _border(palette.primary),
+                disabledBorder: _border(palette.border),
+                errorBorder: _border(palette.error),
+                focusedErrorBorder: _border(palette.error),
               ),
             ),
           ),
@@ -103,11 +145,7 @@ final class _SearchScreenState extends State<SearchScreen> {
                     onAction: _search,
                   )
                 : _results == null
-                ? const StateMessage(
-                    icon: Icons.search,
-                    title: 'ابحث في المتجر',
-                    body: 'اكتب اسم المنتج أو نوعه: صابون، مطهر، معطر...',
-                  )
+                ? const _SearchIntro()
                 : _results!.isEmpty
                 ? const StateMessage(
                     icon: Icons.search_off,
@@ -116,9 +154,31 @@ final class _SearchScreenState extends State<SearchScreen> {
                   )
                 : Column(
                     children: <Widget>[
-                      SectionHeader(
-                        title: 'نتائج البحث',
-                        subtitle: arabicCountProducts(_results!.length),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.x4,
+                          AppSpacing.x2,
+                          AppSpacing.x4,
+                          AppSpacing.x3,
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Text(
+                              'نتائج البحث',
+                              style: AppTypography.titleLarge.copyWith(
+                                fontSize: 18,
+                                color: palette.primary,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              arabicCountProducts(_results!.length),
+                              style: AppTypography.caption.copyWith(
+                                color: palette.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       Expanded(
                         child: GridView.builder(
@@ -152,6 +212,92 @@ final class _SearchScreenState extends State<SearchScreen> {
                   ),
           ),
         ],
+      ),
+    );
+  }
+
+  OutlineInputBorder _border(Color color) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.pill),
+      borderSide: BorderSide(color: color),
+    );
+  }
+}
+
+final class _CircleBack extends StatelessWidget {
+  const _CircleBack({required this.palette});
+
+  final RahtkPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Material(
+        color: palette.surfaceRaised,
+        clipBehavior: Clip.antiAlias,
+        shape: CircleBorder(side: BorderSide(color: palette.border)),
+        child: InkWell(
+          onTap: () => Navigator.of(context).maybePop(),
+          child: Icon(
+            Icons.arrow_back,
+            size: AppSize.iconMedium,
+            color: palette.textPrimary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final class _SearchIntro extends StatelessWidget {
+  const _SearchIntro();
+
+  @override
+  Widget build(BuildContext context) {
+    final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.x4),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.x6),
+          decoration: BoxDecoration(
+            color: palette.surfaceRaised,
+            borderRadius: BorderRadius.circular(AppRadius.sheet),
+            border: Border.all(color: palette.border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: palette.accent,
+                  borderRadius: BorderRadius.circular(AppRadius.sheet),
+                ),
+                child: Icon(Icons.search, size: 32, color: palette.onAccent),
+              ),
+              const SizedBox(height: AppSpacing.x3),
+              Text(
+                'ابحث في المتجر',
+                style: AppTypography.titleLarge.copyWith(
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x1),
+              Text(
+                'اكتب اسم المنتج أو نوعه: صابون، مطهر، معطر...',
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

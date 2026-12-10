@@ -43,22 +43,18 @@ final class _CareersScreenState extends State<CareersScreen> {
             children: <Widget>[
               Text(
                 'الوظائف والتوظيف',
-                style: AppTypography.headline.copyWith(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w300,
-                  color: palette.primary,
-                ),
+                style: AppTypography.headline.copyWith(color: palette.primary),
               ),
               const SizedBox(height: AppSpacing.x2),
               Text(
                 'قدّم سيرتك الذاتية وتعرّف على المطلوب والراتب قبل التقديم. نبلّغك بالقرار دون انتظار طويل.',
                 style: AppTypography.body.copyWith(
                   color: palette.textSecondary,
-                  height: 1.8,
+                  height: 1.7,
                 ),
               ),
-              const SizedBox(height: AppSpacing.x5),
-              AppCard(
+              const SizedBox(height: AppSpacing.x6),
+              AppBand(
                 padding: EdgeInsets.zero,
                 child: Column(
                   children: <Widget>[
@@ -83,7 +79,7 @@ final class _CareersScreenState extends State<CareersScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.x4),
+              const SizedBox(height: AppSpacing.x6),
               if (loading)
                 const LoadingView(label: 'نحمل الوظائف المتاحة')
               else if (jobs.isEmpty)
@@ -93,7 +89,15 @@ final class _CareersScreenState extends State<CareersScreen> {
                   body:
                       'أرسل سيرتك الذاتية من الاستمارة وسنعاود التواصل معك عند توفر وظيفة.',
                 )
-              else
+              else ...<Widget>[
+                Text(
+                  'الوظائف المتاحة',
+                  style: AppTypography.titleLarge.copyWith(
+                    fontSize: 18,
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x2),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
@@ -107,7 +111,8 @@ final class _CareersScreenState extends State<CareersScreen> {
                     ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.x4),
+              ],
+              const SizedBox(height: AppSpacing.x6),
               FormCard(
                 title: 'استمارة التقديم',
                 subtitle: 'أرسل بياناتك وسيرة أعمالك، ونتواصل معك.',
@@ -153,21 +158,22 @@ final class _Step extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x3,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 40,
-            height: 40,
+            width: AppSpacing.x10,
+            height: AppSpacing.x10,
             decoration: BoxDecoration(
-              color: palette.primaryContainer,
+              color: palette.accent,
               borderRadius: BorderRadius.circular(AppRadius.control),
             ),
-            child: Icon(icon, size: 20, color: palette.primary),
+            child: Icon(
+              icon,
+              size: AppSize.iconMedium,
+              color: palette.onAccent,
+            ),
           ),
           const SizedBox(width: AppSpacing.x3),
           Expanded(
@@ -176,12 +182,11 @@ final class _Step extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: AppTypography.body.copyWith(
+                  style: AppTypography.title.copyWith(
                     color: palette.textPrimary,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x1),
                 Text(
                   text,
                   style: AppTypography.caption.copyWith(
@@ -217,7 +222,7 @@ final class _JobRowState extends State<_JobRow> {
     return InkWell(
       onTap: () => setState(() => _open = !_open),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.x4),
+        padding: const EdgeInsets.all(AppSpacing.x3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -225,15 +230,15 @@ final class _JobRowState extends State<_JobRow> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: AppSpacing.x10,
+                  height: AppSpacing.x10,
                   decoration: BoxDecoration(
-                    color: palette.primaryContainer,
+                    color: palette.surfaceSunken,
                     borderRadius: BorderRadius.circular(AppRadius.control),
                   ),
                   child: Icon(
                     Icons.work_outline,
-                    size: 20,
+                    size: AppSize.iconMedium,
                     color: palette.primary,
                   ),
                 ),
@@ -244,22 +249,22 @@ final class _JobRowState extends State<_JobRow> {
                     children: <Widget>[
                       Text(
                         job.title,
-                        style: AppTypography.label.copyWith(
+                        style: AppTypography.title.copyWith(
                           color: palette.textPrimary,
-                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.x1),
                       Text(
                         '${job.department} • ${job.city} • ${job.type}',
-                        style: AppTypography.micro.copyWith(
+                        style: AppTypography.caption.copyWith(
                           color: palette.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.x1),
                       Text(
                         'الراتب: ${job.salary}',
-                        style: AppTypography.micro.copyWith(
+                        style: AppTypography.label.copyWith(
+                          fontSize: 12,
                           color: palette.primary,
                         ),
                       ),
@@ -268,7 +273,7 @@ final class _JobRowState extends State<_JobRow> {
                 ),
                 Icon(
                   _open ? Icons.expand_less : Icons.expand_more,
-                  size: 20,
+                  size: AppSize.iconMedium,
                   color: palette.textSecondary,
                 ),
               ],
@@ -279,7 +284,7 @@ final class _JobRowState extends State<_JobRow> {
                 job.description,
                 style: AppTypography.caption.copyWith(
                   color: palette.textSecondary,
-                  height: 1.8,
+                  height: 1.7,
                 ),
               ),
               const SizedBox(height: AppSpacing.x2),
@@ -287,7 +292,7 @@ final class _JobRowState extends State<_JobRow> {
                 'المطلوب: ${job.requirements}',
                 style: AppTypography.caption.copyWith(
                   color: palette.textSecondary,
-                  height: 1.8,
+                  height: 1.7,
                 ),
               ),
             ],
@@ -322,7 +327,7 @@ final class _LinkRow extends StatelessWidget {
         ),
         child: Row(
           children: <Widget>[
-            Icon(icon, size: 20, color: palette.primary),
+            Icon(icon, size: AppSize.iconMedium, color: palette.primary),
             const SizedBox(width: AppSpacing.x3),
             Expanded(
               child: Text(

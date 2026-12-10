@@ -37,30 +37,36 @@ final class ProductCard extends StatelessWidget {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Material(
       color: palette.surfaceRaised,
-      borderRadius: BorderRadius.circular(AppRadius.container),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.container),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Container(
+          padding: const EdgeInsets.all(AppSpacing.x2),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.container),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: palette.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              AspectRatio(
-                aspectRatio: 1,
-                child: product.image == null
-                    ? ProductArt(
-                        palette: palette,
-                        icon: categoryIcon(product.categorySlug),
-                      )
-                    : BrandImage(product.image),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  child: SizedBox.expand(
+                    child: product.image == null
+                        ? ProductArt(
+                            palette: palette,
+                            icon: categoryIcon(product.categorySlug),
+                          )
+                        : BrandImage(product.image),
+                  ),
+                ),
               ),
+              const SizedBox(height: AppSpacing.x2),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.x3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x1),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -77,43 +83,42 @@ final class ProductCard extends StatelessWidget {
                       product.nameAr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.label.copyWith(
+                      style: AppTypography.title.copyWith(
                         color: palette.textPrimary,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.x2),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: PriceView(
-                            halalas: product.cheapestPrice,
-                            size: PriceSize.small,
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x1),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: PriceView(
+                        halalas: product.cheapestPrice,
+                        size: PriceSize.small,
+                      ),
+                    ),
+                    if (product.variants.isNotEmpty)
+                      Material(
+                        color: palette.primaryContainer,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          onTap: () => _addCheapest(context),
+                          customBorder: const CircleBorder(),
+                          child: SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: Icon(
+                              Icons.add,
+                              size: 18,
+                              color: palette.onPrimaryContainer,
+                            ),
                           ),
                         ),
-                        if (product.variants.isNotEmpty)
-                          Material(
-                            color: palette.primary,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.control,
-                            ),
-                            child: InkWell(
-                              onTap: () => _addCheapest(context),
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.control,
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppSpacing.x1),
-                                child: Icon(
-                                  Icons.add,
-                                  size: 18,
-                                  color: palette.onPrimary,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
+                      ),
                   ],
                 ),
               ),
@@ -153,26 +158,26 @@ final class ProductArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: <Color>[Color(0xFFF4F1E8), Color(0xFFE9EEF5)],
+          colors: <Color>[
+            palette.surfaceSunken,
+            palette.accent.withValues(alpha: 0.55),
+          ],
         ),
       ),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              icon,
-              style: const TextStyle(fontSize: 34, color: Color(0xFF171717)),
-            ),
+            Text(icon, style: TextStyle(fontSize: 34, color: palette.primary)),
             const SizedBox(height: AppSpacing.x1),
             Text(
               'راحتك',
               style: AppTypography.micro.copyWith(
-                color: const Color(0xFF71717A),
+                color: palette.textSecondary,
                 letterSpacing: 2,
               ),
             ),

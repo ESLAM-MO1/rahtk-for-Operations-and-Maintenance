@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
+import '../../core/design_system/components/brand_image.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/routing/app_routes.dart';
 
@@ -26,23 +27,46 @@ final class QualityScreen extends StatelessWidget {
             ) +
             bottomInset(context),
         children: <Widget>[
-          Text(
-            'الجودة ليست شعاراً، بل إجراءات',
-            style: AppTypography.headline.copyWith(
-              fontSize: 24,
-              fontWeight: FontWeight.w300,
-              color: palette.primary,
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(AppRadius.card),
+                  ),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: BrandImage('factory-illustration.webp'),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.x4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'الجودة ليست شعاراً، بل إجراءات',
+                        style: AppTypography.headline.copyWith(
+                          color: palette.primary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.x2),
+                      Text(
+                        'كل دفعة إنتاج تمر بفحص المواد الخام، ضبط التركيبة، واختبار العبوة قبل التوزيع. ونحتفظ بسجل لكل دفعة يربطها بتاريخ الإنتاج والمواد المستخدمة.',
+                        style: AppTypography.body.copyWith(
+                          color: palette.textSecondary,
+                          height: 1.7,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x2),
-          Text(
-            'كل دفعة إنتاج تمر بفحص المواد الخام، ضبط التركيبة، واختبار العبوة قبل التوزيع. ونحتفظ بسجل لكل دفعة يربطها بتاريخ الإنتاج والمواد المستخدمة.',
-            style: AppTypography.body.copyWith(
-              color: palette.textSecondary,
-              height: 1.9,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpacing.x6),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -73,18 +97,20 @@ final class QualityScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x4),
-          AppCard(
+          const SizedBox(height: AppSpacing.x6),
+          AppBand(
+            padding: const EdgeInsets.all(AppSpacing.x4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   'أسئلة عن الجودة',
-                  style: AppTypography.title.copyWith(
+                  style: AppTypography.titleLarge.copyWith(
+                    fontSize: 18,
                     color: palette.textPrimary,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.x1),
+                const SizedBox(height: AppSpacing.x3),
                 const _Qa(
                   question: 'هل المنتجات مسجلة؟',
                   answer:
@@ -105,14 +131,15 @@ final class QualityScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x4),
+          const SizedBox(height: AppSpacing.x6),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   'تحتاج ملف جودة لمنشأتك؟',
-                  style: AppTypography.title.copyWith(
+                  style: AppTypography.titleLarge.copyWith(
+                    fontSize: 18,
                     color: palette.textPrimary,
                   ),
                 ),
@@ -121,7 +148,7 @@ final class QualityScreen extends StatelessWidget {
                   'نرسل لك الشهادات وبيانات السلامة ومواصفات المنتجات بصيغة PDF لعرضها في المناقصات.',
                   style: AppTypography.caption.copyWith(
                     color: palette.textSecondary,
-                    height: 1.8,
+                    height: 1.7,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.x4),
@@ -158,21 +185,22 @@ final class _Pillar extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x3,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 40,
-            height: 40,
+            width: AppSize.touchTarget,
+            height: AppSize.touchTarget,
             decoration: BoxDecoration(
-              color: palette.primaryContainer,
+              color: palette.accent,
               borderRadius: BorderRadius.circular(AppRadius.control),
             ),
-            child: Icon(icon, size: 20, color: palette.primary),
+            child: Icon(
+              icon,
+              size: AppSize.iconMedium,
+              color: palette.onAccent,
+            ),
           ),
           const SizedBox(width: AppSpacing.x3),
           Expanded(
@@ -181,12 +209,11 @@ final class _Pillar extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: AppTypography.body.copyWith(
+                  style: AppTypography.title.copyWith(
                     color: palette.textPrimary,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x1),
                 Text(
                   text,
                   style: AppTypography.caption.copyWith(
@@ -219,17 +246,14 @@ final class _Qa extends StatelessWidget {
         children: <Widget>[
           Text(
             question,
-            style: AppTypography.body.copyWith(
-              color: palette.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.title.copyWith(color: palette.textPrimary),
           ),
           const SizedBox(height: AppSpacing.x1),
           Text(
             answer,
             style: AppTypography.caption.copyWith(
               color: palette.textSecondary,
-              height: 1.8,
+              height: 1.7,
             ),
           ),
         ],

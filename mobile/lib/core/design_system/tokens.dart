@@ -1,62 +1,62 @@
 import 'package:flutter/material.dart';
 
 abstract final class RahtkColors {
-  static const Color primary = Color(0xFF1B5E3E);
+  static const Color primary = Color(0xFF003B22);
   static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color primaryContainer = Color(0xFFD9EBE1);
-  static const Color onPrimaryContainer = Color(0xFF0B2A1C);
-  static const Color primaryDeep = Color(0xFF09372C);
-  static const Color brandBlue = Color(0xFF1E4D8C);
-  static const Color gold = Color(0xFFC4A96B);
-  static const Color cream = Color(0xFFF7F4ED);
-  static const Color accent = Color(0xFFC4A96B);
-  static const Color onAccent = Color(0xFF2E2312);
-  static const Color surface = Color(0xFFFFFFFF);
+  static const Color primaryContainer = Color(0xFF1A5336);
+  static const Color onPrimaryContainer = Color(0xFFFFFFFF);
+  static const Color primaryDeep = Color(0xFF002A17);
+  static const Color brandBlue = Color(0xFF42636B);
+  static const Color gold = Color(0xFFC5E9F2);
+  static const Color cream = Color(0xFFF8FAF5);
+  static const Color accent = Color(0xFFC5E9F2);
+  static const Color onAccent = Color(0xFF11353C);
+  static const Color surface = Color(0xFFF8FAF5);
   static const Color surfaceRaised = Color(0xFFFFFFFF);
-  static const Color surfaceSunken = Color(0xFFF7F4ED);
-  static const Color border = Color(0xFFE8E4DB);
-  static const Color borderStrong = Color(0xFFCFC8B8);
-  static const Color textPrimary = Color(0xFF1A1A1A);
-  static const Color textSecondary = Color(0xFF5F6259);
-  static const Color textDisabled = Color(0xFF98A29C);
-  static const Color success = Color(0xFF1B7A3D);
-  static const Color successContainer = Color(0xFFDCF2E3);
-  static const Color warning = Color(0xFF8A5A00);
+  static const Color surfaceSunken = Color(0xFFF2F4EF);
+  static const Color border = Color(0xFFDCE5DC);
+  static const Color borderStrong = Color(0xFFC0C9C0);
+  static const Color textPrimary = Color(0xFF191C1A);
+  static const Color textSecondary = Color(0xFF404942);
+  static const Color textDisabled = Color(0xFF8A938B);
+  static const Color success = Color(0xFF32694A);
+  static const Color successContainer = Color(0xFFD7EFE0);
+  static const Color warning = Color(0xFF7A5A00);
   static const Color warningContainer = Color(0xFFFBEED2);
-  static const Color error = Color(0xFFC6371B);
-  static const Color errorContainer = Color(0xFFFADAD7);
-  static const Color info = Color(0xFF1E4D8C);
-  static const Color infoContainer = Color(0xFFDCEAF6);
-  static const Color overlay = Color(0xFF0B1410);
+  static const Color error = Color(0xFFBA1A1A);
+  static const Color errorContainer = Color(0xFFFFDAD6);
+  static const Color info = Color(0xFF42636B);
+  static const Color infoContainer = Color(0xFFC5E9F2);
+  static const Color overlay = Color(0xFF191C1A);
 }
 
 abstract final class RahtkColorsDark {
-  static const Color primary = Color(0xFF4CAF7D);
-  static const Color onPrimary = Color(0xFF08100B);
-  static const Color primaryContainer = Color(0xFF1B2922);
-  static const Color onPrimaryContainer = Color(0xFFD9EBE1);
-  static const Color primaryDeep = Color(0xFF09372C);
-  static const Color brandBlue = Color(0xFF7FB3E0);
-  static const Color gold = Color(0xFFE0C588);
-  static const Color cream = Color(0xFF1B2922);
-  static const Color accent = Color(0xFFE0C588);
-  static const Color onAccent = Color(0xFF2E2312);
-  static const Color surface = Color(0xFF0F1512);
-  static const Color surfaceRaised = Color(0xFF141C18);
-  static const Color surfaceSunken = Color(0xFF0A0D0C);
-  static const Color border = Color(0xFF27332C);
-  static const Color borderStrong = Color(0xFF3D4741);
-  static const Color textPrimary = Color(0xFFF2F2F2);
-  static const Color textSecondary = Color(0xFFA5A5A5);
-  static const Color textDisabled = Color(0xFF6B756F);
+  static const Color primary = Color(0xFF99D4AE);
+  static const Color onPrimary = Color(0xFF003920);
+  static const Color primaryContainer = Color(0xFF1A5336);
+  static const Color onPrimaryContainer = Color(0xFFFFFFFF);
+  static const Color primaryDeep = Color(0xFF0C0F0D);
+  static const Color brandBlue = Color(0xFFA9CCD5);
+  static const Color gold = Color(0xFFA9CCD5);
+  static const Color cream = Color(0xFF191C1A);
+  static const Color accent = Color(0xFFA9CCD5);
+  static const Color onAccent = Color(0xFF11353C);
+  static const Color surface = Color(0xFF111412);
+  static const Color surfaceRaised = Color(0xFF1D201E);
+  static const Color surfaceSunken = Color(0xFF0C0F0D);
+  static const Color border = Color(0xFF404942);
+  static const Color borderStrong = Color(0xFF8A938B);
+  static const Color textPrimary = Color(0xFFE1E3DE);
+  static const Color textSecondary = Color(0xFFC0C9C0);
+  static const Color textDisabled = Color(0xFF8A938B);
   static const Color success = Color(0xFF68C48A);
   static const Color successContainer = Color(0xFF133A22);
   static const Color warning = Color(0xFFE0B45E);
   static const Color warningContainer = Color(0xFF3A2A08);
-  static const Color error = Color(0xFFFF6D6A);
-  static const Color errorContainer = Color(0xFF42120F);
-  static const Color info = Color(0xFF7FB3E0);
-  static const Color infoContainer = Color(0xFF12293D);
+  static const Color error = Color(0xFFFFB4AB);
+  static const Color errorContainer = Color(0xFF93000A);
+  static const Color info = Color(0xFFA9CCD5);
+  static const Color infoContainer = Color(0xFF2A4C53);
   static const Color overlay = Color(0xFF000000);
 }
 
@@ -238,69 +238,73 @@ final class RahtkPalette extends ThemeExtension<RahtkPalette> {
 
 abstract final class AppTypography {
   static const String arabicFamily = 'IBMPlexSansArabic';
+  static const String displayFamily = 'Alexandria';
   static const String numericFamily = 'Manrope';
 
   static const TextStyle display = TextStyle(
-    fontSize: 32,
-    height: 1.2500,
+    fontFamily: displayFamily,
+    fontSize: 28,
+    height: 36 / 28,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
 
   static const TextStyle headline = TextStyle(
-    fontSize: 24,
-    height: 1.3333,
+    fontFamily: displayFamily,
+    fontSize: 22,
+    height: 30 / 22,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
 
   static const TextStyle titleLarge = TextStyle(
-    fontSize: 22,
-    height: 1.2727,
+    fontFamily: displayFamily,
+    fontSize: 20,
+    height: 28 / 20,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
 
   static const TextStyle title = TextStyle(
-    fontSize: 18,
-    height: 1.3333,
+    fontSize: 16,
+    height: 24 / 16,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
 
   static const TextStyle bodyLarge = TextStyle(
     fontSize: 16,
-    height: 1.5000,
+    height: 24 / 16,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
 
   static const TextStyle body = TextStyle(
     fontSize: 14,
-    height: 1.5714,
+    height: 22 / 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
 
   static const TextStyle label = TextStyle(
     fontSize: 14,
-    height: 1.4286,
-    fontWeight: FontWeight.w500,
+    height: 20 / 14,
+    fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
 
   static const TextStyle caption = TextStyle(
     fontSize: 12,
-    height: 1.5000,
+    height: 18 / 12,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
 
   static const TextStyle micro = TextStyle(
     fontSize: 11,
-    height: 1.4545,
+    height: 14 / 11,
     fontWeight: FontWeight.w500,
-    letterSpacing: 0.2,
+    letterSpacing: 0,
   );
 }
 
@@ -318,20 +322,20 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
-  static const double card = 15;
-  static const double control = 8;
-  static const double container = 12;
-  static const double sheet = 16;
+  static const double card = 16;
+  static const double control = 12;
+  static const double container = 16;
+  static const double sheet = 20;
   static const double pill = 999;
 }
 
 abstract final class AppShadows {
-  static const Color color = Color(0x140B1410);
+  static const Color color = Color(0x14003B22);
 
   static const BoxShadow card = BoxShadow(
     color: color,
-    blurRadius: 18,
-    offset: Offset(0, 6),
+    blurRadius: 24,
+    offset: Offset(0, 8),
   );
 
   static const BoxShadow top = BoxShadow(

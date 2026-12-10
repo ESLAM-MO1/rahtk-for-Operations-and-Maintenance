@@ -29,22 +29,6 @@ final class AboutScreen extends StatelessWidget {
         children: <Widget>[
           const _Banner(),
           const SizedBox(height: AppSpacing.x6),
-          Text(
-            'من نحن',
-            style: AppTypography.headline.copyWith(
-              fontSize: 24,
-              fontWeight: FontWeight.w300,
-              color: palette.primary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.x3),
-          const _Paragraph(
-            'راحتك للتشغيل والصيانة: مصنع منظفات سعودي وشركة تشغيل وصيانة في الرياض. صناعة واحدة وتشغيل واحد تحت علامة واحدة، حتى يصلك المنتج بسعر المصنع والخدمة بعقد واضح.',
-          ),
-          const _Paragraph(
-            'نخدم البيوت والمدارس والمساجد والفنادق والشركات: منظفات بمواصفات معتمدة، وفرق تشغيل وصيانة بمشرف مسؤول، وفواتير ضريبية وتتبّع لكل دفعة إنتاج.',
-          ),
-          const SizedBox(height: AppSpacing.x4),
           AppCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -71,7 +55,7 @@ final class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.x5),
+          const SizedBox(height: AppSpacing.x6),
           AppButton(
             label: 'الجودة والشهادات',
             variant: AppButtonVariant.outline,
@@ -97,44 +81,49 @@ final class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        boxShadow: AppShadows.soft,
-      ),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            const BrandImage('factory-banner.webp'),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: AlignmentDirectional.centerStart,
-                  end: AlignmentDirectional.centerEnd,
-                  colors: <Color>[
-                    palette.surface.withValues(alpha: 0.95),
-                    palette.surface.withValues(alpha: 0.35),
-                  ],
-                ),
-              ),
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const ClipRRect(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppRadius.card),
             ),
-            PositionedDirectional(
-              start: AppSpacing.x5,
-              end: AppSpacing.x5,
-              bottom: AppSpacing.x5,
-              child: Text(
-                'راحتك للتشغيل والصيانة',
-                style: AppTypography.headline.copyWith(
-                  fontSize: 24,
-                  color: palette.textPrimary,
-                ),
-              ),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: BrandImage('factory-banner.webp'),
             ),
-          ],
-        ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'صناعة سعودية',
+                  style: AppTypography.label.copyWith(
+                    fontSize: 12,
+                    color: palette.primary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.x2),
+                Text(
+                  'راحتك للتشغيل والصيانة',
+                  style: AppTypography.headline.copyWith(
+                    color: palette.textPrimary,
+                  ),
+                ),
+                const _Paragraph(
+                  'راحتك للتشغيل والصيانة: مصنع منظفات سعودي وشركة تشغيل وصيانة في الرياض. صناعة واحدة وتشغيل واحد تحت علامة واحدة، حتى يصلك المنتج بسعر المصنع والخدمة بعقد واضح.',
+                ),
+                const _Paragraph(
+                  'نخدم البيوت والمدارس والمساجد والفنادق والشركات: منظفات بمواصفات معتمدة، وفرق تشغيل وصيانة بمشرف مسؤول، وفواتير ضريبية وتتبّع لكل دفعة إنتاج.',
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -149,12 +138,12 @@ final class _Paragraph extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.x3),
+      padding: const EdgeInsets.only(top: AppSpacing.x2),
       child: Text(
         text,
         style: AppTypography.body.copyWith(
           color: palette.textSecondary,
-          height: 1.9,
+          height: 1.7,
         ),
       ),
     );
@@ -172,21 +161,22 @@ final class _Value extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x3,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Container(
-            width: 40,
-            height: 40,
+            width: AppSize.touchTarget,
+            height: AppSize.touchTarget,
             decoration: BoxDecoration(
-              color: palette.primaryContainer,
+              color: palette.accent,
               borderRadius: BorderRadius.circular(AppRadius.control),
             ),
-            child: Icon(icon, size: 20, color: palette.primary),
+            child: Icon(
+              icon,
+              size: AppSize.iconMedium,
+              color: palette.onAccent,
+            ),
           ),
           const SizedBox(width: AppSpacing.x3),
           Expanded(
@@ -195,12 +185,11 @@ final class _Value extends StatelessWidget {
               children: <Widget>[
                 Text(
                   title,
-                  style: AppTypography.body.copyWith(
+                  style: AppTypography.title.copyWith(
                     color: palette.textPrimary,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.x1),
                 Text(
                   text,
                   style: AppTypography.caption.copyWith(

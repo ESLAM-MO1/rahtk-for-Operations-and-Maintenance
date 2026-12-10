@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
-import '../../core/design_system/components/app_card.dart';
-import '../../core/design_system/components/app_scaffold.dart';
-import '../../core/design_system/components/section_header.dart';
+import '../../core/design_system/components/brand_image.dart';
 import '../../core/design_system/components/state_message.dart';
 import '../../core/design_system/tokens.dart';
 import '../../core/models/catalog.dart';
@@ -33,7 +31,44 @@ final class _WholesaleScreenState extends State<WholesaleScreen> {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Scaffold(
       backgroundColor: palette.surface,
-      appBar: AppBar(title: const Text('عروض الجملة')),
+      appBar: AppBar(
+        centerTitle: true,
+        leadingWidth: 56,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(start: AppSpacing.x4),
+          child: Center(
+            child: Material(
+              color: palette.surfaceRaised,
+              clipBehavior: Clip.antiAlias,
+              shape: CircleBorder(side: BorderSide(color: palette.border)),
+              child: InkWell(
+                onTap: () => Navigator.of(context).maybePop(),
+                child: SizedBox(
+                  width: 40,
+                  height: 40,
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: AppSize.iconMedium,
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        actions: const <Widget>[SizedBox(width: 56)],
+        title: Text(
+          'عروض الجملة',
+          style: AppTypography.titleLarge.copyWith(
+            fontSize: 18,
+            color: palette.textPrimary,
+          ),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(height: 1, color: palette.border),
+        ),
+      ),
       body: FutureBuilder<List<SiteProduct>>(
         future: _future,
         builder: (BuildContext context, AsyncSnapshot<List<SiteProduct>> snapshot) {
@@ -51,15 +86,20 @@ final class _WholesaleScreenState extends State<WholesaleScreen> {
           }
           final List<SiteProduct> products = snapshot.data!;
           return ListView(
-            padding:
-                const EdgeInsets.only(top: AppSpacing.x2) +
-                bottomInset(context),
+            padding: const EdgeInsets.all(AppSpacing.x4),
             children: <Widget>[
-              const SectionHeader(
-                title: 'أسعار الجملة بالكرتون',
-                subtitle:
-                    'للمدارس والمساجد والفنادق والشركات: الحد الأدنى 10 كراتين، وتُعتمد أسعار الشركات بعد التسجيل.',
+              Text(
+                'أسعار الجملة بالكرتون',
+                style: AppTypography.headline.copyWith(color: palette.primary),
               ),
+              const SizedBox(height: AppSpacing.x1),
+              Text(
+                'للمدارس والمساجد والفنادق والشركات: الحد الأدنى 10 كراتين، وتُعتمد أسعار الشركات بعد التسجيل.',
+                style: AppTypography.body.copyWith(
+                  color: palette.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.x6),
               if (products.isEmpty)
                 const StateMessage(
                   icon: Icons.inventory_2_outlined,
@@ -67,43 +107,51 @@ final class _WholesaleScreenState extends State<WholesaleScreen> {
                   body: 'اطلب عرض سعر خاص لمنشأتك ونجهزه لك.',
                 )
               else
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.x4,
+                Material(
+                  color: palette.surfaceRaised,
+                  clipBehavior: Clip.antiAlias,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.sheet),
+                    side: BorderSide(color: palette.border),
                   ),
-                  child: AppCard(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      children: <Widget>[
-                        for (
-                          int index = 0;
-                          index < products.length;
-                          index++
-                        ) ...<Widget>[
-                          if (index > 0)
-                            Divider(color: palette.border, height: 1),
-                          _WholesaleRow(product: products[index]),
-                        ],
+                  child: Column(
+                    children: <Widget>[
+                      for (
+                        int index = 0;
+                        index < products.length;
+                        index++
+                      ) ...<Widget>[
+                        if (index > 0)
+                          Divider(color: palette.border, height: 1),
+                        _WholesaleRow(product: products[index]),
                       ],
-                    ),
+                    ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.x5),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.x4),
-                child: AppButton(
-                  label: 'اطلب عرض سعر جملة',
-                  size: AppButtonSize.large,
-                  expand: true,
-                  onPressed: () => Links.whatsapp(
-                    '966500000000',
-                    text: 'مرحباً، أرغب بعرض سعر جملة لمنشأتي.',
-                  ),
-                ),
-              ),
             ],
           );
         },
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: palette.surfaceRaised,
+          border: Border(top: BorderSide(color: palette.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.x4),
+            child: AppButton(
+              label: 'اطلب عرض سعر جملة',
+              size: AppButtonSize.large,
+              expand: true,
+              onPressed: () => Links.whatsapp(
+                '966500000000',
+                text: 'مرحباً، أرغب بعرض سعر جملة لمنشأتي.',
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -118,24 +166,24 @@ final class _WholesaleRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final RahtkPalette palette = Theme.of(context).extension<RahtkPalette>()!;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.x4,
-        vertical: AppSpacing.x3,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.x3),
       child: Row(
         children: <Widget>[
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: palette.primaryContainer,
-              borderRadius: BorderRadius.circular(AppRadius.control),
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.inventory_2_outlined,
-              size: AppSize.iconMedium,
-              color: palette.primary,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.control),
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: product.image == null
+                  ? ColoredBox(
+                      color: palette.surfaceSunken,
+                      child: Icon(
+                        Icons.inventory_2_outlined,
+                        size: AppSize.iconMedium,
+                        color: palette.primary,
+                      ),
+                    )
+                  : BrandImage(product.image),
             ),
           ),
           const SizedBox(width: AppSpacing.x3),
@@ -145,14 +193,18 @@ final class _WholesaleRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   product.nameAr,
-                  style: AppTypography.label.copyWith(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.title.copyWith(
+                    fontFamily: AppTypography.displayFamily,
                     color: palette.textPrimary,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   product.category,
-                  style: AppTypography.micro.copyWith(
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
                     color: palette.textSecondary,
                   ),
                 ),
@@ -165,14 +217,14 @@ final class _WholesaleRow extends StatelessWidget {
             children: <Widget>[
               Text(
                 'جملة: ${Money.sar(product.wholesalePrice ?? 0)}',
-                style: AppTypography.label.copyWith(
+                style: AppTypography.title.copyWith(
+                  fontFamily: AppTypography.displayFamily,
                   color: palette.primary,
-                  fontWeight: FontWeight.w700,
                 ),
               ),
               Text(
                 'مفرد: ${Money.sar(product.cheapestPrice)}',
-                style: AppTypography.micro.copyWith(
+                style: AppTypography.caption.copyWith(
                   color: palette.textSecondary,
                 ),
               ),
