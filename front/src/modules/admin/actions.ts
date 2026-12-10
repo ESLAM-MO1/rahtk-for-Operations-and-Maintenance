@@ -72,22 +72,35 @@ async function uniqueSku(base: string) {
   return sku;
 }
 
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+async function uniqueProductSlug(base: string) {
+  const root = base || "product";
+  let slug = root;
+  let index = 1;
+  while (await db.product.findUnique({ where: { slug }, select: { id: true } })) {
+    slug = `${root}-${index++}`;
+  }
+  return slug;
+}
+
 export async function createProductAction(formData: FormData) {
   await requireAdmin();
   const subcategoryId = text(formData, "subcategoryId");
   const nameAr = text(formData, "nameAr");
-  const slug = text(formData, "slug")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
   const size = text(formData, "size");
   const retailPrice = money(formData, "retailPrice");
   const scentValue = text(formData, "scent");
   const scent = scentValue && scentValue !== "none" ? scentValue : null;
-  if (!subcategoryId || !nameAr || !slug || !size || retailPrice === null) redirect("/admin/products/new?error=missing");
+  if (!subcategoryId || !nameAr || !size || retailPrice === null) redirect("/admin/products/new?error=missing");
 
-  const exists = await db.product.findUnique({ where: { slug }, select: { id: true } });
-  if (exists) redirect("/admin/products/new?error=slug");
+  const requested = slugify(text(formData, "slug"));
+  const slug = await uniqueProductSlug(requested);
 
   const sku = await uniqueSku(makeSku(slug, size, scent));
   const stock = Math.max(0, Math.trunc(Number(text(formData, "stock")) || 0));
@@ -169,6 +182,44 @@ export async function updateVariantAction(formData: FormData) {
 
   back("/admin/products");
   redirect(`/admin/products/${text(formData, "productId")}?saved=1`);
+}
+
+export async function archiveProductAction(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  const slug = text(formData, "slug");
+  if (!id) redirect("/admin/products?error=missing");
+
+  await db.product.update({ where: { id }, data: { isActive: false } });
+
+  back("/admin/products");
+  if (slug) back(`/shop/p/${slug}`);
+  redirect("/admin/products?archived=1");
+}
+
+export async function deleteProductAction(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  const slug = text(formData, "slug");
+  if (!id) redirect("/admin/products?error=missing");
+
+  const [orderItems, quoteItems, packageItems] = await Promise.all([
+    db.orderItem.count({ where: { variant: { productId: id } } }),
+    db.quoteItem.count({ where: { variant: { productId: id } } }),
+    db.packageItem.count({ where: { productId: id } }),
+  ]);
+  if (orderItems + quoteItems + packageItems > 0) redirect(`/admin/products/${id}?error=inUse`);
+
+  const images = await db.productImage.findMany({ where: { productId: id }, select: { url: true } });
+  await db.product.delete({ where: { id } });
+  for (const image of images) {
+    const used = await db.productImage.count({ where: { url: image.url } });
+    if (used === 0) await unlink(productImageDiskPath(image.url)).catch(() => {});
+  }
+
+  back("/admin/products");
+  if (slug) back(`/shop/p/${slug}`);
+  redirect("/admin/products?deleted=1");
 }
 
 export async function updateOrderStatusAction(formData: FormData) {

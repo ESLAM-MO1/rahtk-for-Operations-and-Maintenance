@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { absoluteImageUrl } from "@/lib/media";
 import { listBestSellers, listCategories } from "@/modules/catalog/queries";
 import {
-  getSetting,
+  getContactInfo,
   listFaqs,
   listPackages,
   listSections,
@@ -44,7 +44,7 @@ const typeLabels: Record<string, string> = {
 };
 
 export async function GET() {
-  const [categories, products, packages, faqs, sections, testimonials, reviews, jobs, courses, whatsapp] =
+  const [categories, products, packages, faqs, sections, testimonials, reviews, jobs, courses, contact] =
     await Promise.all([
       listCategories(),
       listBestSellers(8),
@@ -55,7 +55,7 @@ export async function GET() {
       listSiteReviews(),
       db.job.findMany({ where: { isActive: true }, orderBy: { position: "asc" } }),
       db.trainingCourse.findMany({ where: { isActive: true }, orderBy: { position: "asc" } }),
-      getSetting<string>("whatsappNumber", "966500000000"),
+      getContactInfo(),
     ]);
 
   const heroSection = sections.hero as Record<string, unknown> | undefined;
@@ -65,7 +65,8 @@ export async function GET() {
   const payload = {
     generatedAt: new Date().toISOString(),
     heroTitle,
-    whatsapp: `https://wa.me/${whatsapp}`,
+    whatsapp: `https://wa.me/${contact.whatsapp}`,
+    contact,
     sections,
     stats: [
       { value: "+١٢", label: "سنة في التصنيع والتشغيل" },

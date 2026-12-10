@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/forms/field";
+import { SlugField } from "@/components/admin/slug-field";
 import { adminSubcategories } from "@/modules/admin/queries";
 import { createProductAction } from "@/modules/admin/actions";
 import { SCENTS, SCENT_LABELS, SIZES, SIZE_LABELS } from "@/lib/options";
@@ -11,8 +12,7 @@ import { SCENTS, SCENT_LABELS, SIZES, SIZE_LABELS } from "@/lib/options";
 export const dynamic = "force-dynamic";
 
 const errors: Record<string, string> = {
-  missing: "أكمل الحقول المطلوبة: القسم، الاسم، الرابط، الحجم والسعر.",
-  slug: "الرابط (slug) مستخدم بالفعل لمنتج آخر.",
+  missing: "أكمل الحقول المطلوبة: القسم، الاسم، الحجم والسعر.",
 };
 
 export default async function AdminNewProductPage({
@@ -62,9 +62,7 @@ export default async function AdminNewProductPage({
           <Field label="اسم المنتج" htmlFor="nameAr">
             <Input id="nameAr" name="nameAr" required />
           </Field>
-          <Field label="الرابط (slug)" htmlFor="slug" hint="أحرف إنجليزية صغيرة وأرقام وشرطات">
-            <Input id="slug" name="slug" required dir="ltr" placeholder="soap-liquid-oud" />
-          </Field>
+          <SlugField />
         </div>
 
         <Field label="وصف قصير" htmlFor="shortDesc">

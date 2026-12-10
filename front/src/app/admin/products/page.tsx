@@ -9,14 +9,22 @@ export const dynamic = "force-dynamic";
 export default async function AdminProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; archived?: string; deleted?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, archived, deleted } = await searchParams;
   const query = typeof q === "string" ? q : "";
   const products = await adminProducts(query);
+  const notice = archived
+    ? "تم أرشفة المنتج وإخفاؤه من الموقع والتطبيق."
+    : deleted
+      ? "تم حذف المنتج نهائياً."
+      : "";
 
   return (
     <div className="space-y-5">
+      {notice ? (
+        <p className="rounded-lg border bg-secondary px-4 py-2 text-sm text-secondary-foreground">{notice}</p>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">المنتجات</h1>

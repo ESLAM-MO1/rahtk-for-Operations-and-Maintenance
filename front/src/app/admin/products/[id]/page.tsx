@@ -7,7 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/forms/field";
 import { adminProduct } from "@/modules/admin/queries";
 import {
+  archiveProductAction,
   createVariantAction,
+  deleteProductAction,
   deleteProductImageAction,
   moveProductImageAction,
   updateProductAction,
@@ -23,9 +25,9 @@ export default async function AdminProductEditPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
-  const [{ id }, { saved }] = await Promise.all([params, searchParams]);
+  const [{ id }, { saved, error }] = await Promise.all([params, searchParams]);
   const product = await adminProduct(id);
   if (!product) notFound();
 
@@ -83,6 +85,34 @@ export default async function AdminProductEditPage({
         </div>
         <Button type="submit">حفظ المنتج</Button>
       </form>
+
+      <section className="space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-5">
+        <h2 className="text-sm font-semibold text-destructive">أرشفة أو حذف</h2>
+        <p className="text-xs text-muted-foreground">
+          الأرشفة تخفي المنتج من الموقع والتطبيق مع الاحتفاظ بطلباته السابقة. الحذف نهائي ولا يعمل إذا كان المنتج مستخدماً في طلب أو عرض سعر أو باقة.
+        </p>
+        {error === "inUse" ? (
+          <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-2 text-sm text-destructive">
+            المنتج مرتبط بطلبات أو عروض سعر أو باقات، فاستخدم الأرشفة بدل الحذف.
+          </p>
+        ) : null}
+        <div className="flex flex-wrap gap-2">
+          <form action={archiveProductAction}>
+            <input type="hidden" name="id" value={product.id} />
+            <input type="hidden" name="slug" value={product.slug} />
+            <Button type="submit" variant="outline">
+              أرشفة المنتج
+            </Button>
+          </form>
+          <form action={deleteProductAction}>
+            <input type="hidden" name="id" value={product.id} />
+            <input type="hidden" name="slug" value={product.slug} />
+            <Button type="submit" variant="destructive">
+              حذف نهائي
+            </Button>
+          </form>
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">الأنواع والأسعار والمخزون</h2>
