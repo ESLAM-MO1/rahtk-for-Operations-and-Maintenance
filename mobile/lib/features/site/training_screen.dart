@@ -156,7 +156,7 @@ final class _TrainingScreenState extends State<TrainingScreen> {
                 icon: Icons.chat_bubble_outline,
                 label: 'استفسار واتساب',
                 onTap: () => Links.whatsapp(
-                  '966500000000',
+                  bootstrap?.whatsappNumber ?? '',
                   text: 'مرحباً، أرغب بالاستفسار عن دورات التدريب.',
                 ),
               ),

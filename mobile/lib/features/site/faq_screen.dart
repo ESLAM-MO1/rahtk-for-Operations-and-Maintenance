@@ -189,7 +189,8 @@ final class _FaqScreenState extends State<FaqScreen> {
                           child: AppButton(
                             label: 'واتساب',
                             icon: Icons.chat_bubble_outline,
-                            onPressed: () => Links.whatsapp('966500000000'),
+                            onPressed: () =>
+                                Links.whatsapp(snapshot.data!.whatsappNumber),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.x2),

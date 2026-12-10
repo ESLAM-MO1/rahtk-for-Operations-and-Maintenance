@@ -145,10 +145,15 @@ final class _WholesaleScreenState extends State<WholesaleScreen> {
               label: 'اطلب عرض سعر جملة',
               size: AppButtonSize.large,
               expand: true,
-              onPressed: () => Links.whatsapp(
-                '966500000000',
-                text: 'مرحباً، أرغب بعرض سعر جملة لمنشأتي.',
-              ),
+              onPressed: () async {
+                final Bootstrap bootstrap = await SiteRepository.bootstrap();
+                if (context.mounted) {
+                  await Links.whatsapp(
+                    bootstrap.whatsappNumber,
+                    text: 'مرحباً، أرغب بعرض سعر جملة لمنشأتي.',
+                  );
+                }
+              },
             ),
           ),
         ),
