@@ -25,7 +25,6 @@ export async function GET(request: Request) {
         : {}),
     },
     orderBy: [{ position: "asc" }, { nameAr: "asc" }],
-    take: 60,
     select: {
       id: true,
       slug: true,
