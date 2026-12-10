@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_card.dart';
 import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
+import '../../core/models/catalog.dart';
 import '../../core/utils/links.dart';
 
-final class DeliveryScreen extends StatelessWidget {
+final class DeliveryScreen extends StatefulWidget {
   const DeliveryScreen({super.key});
 
-  static const String _driverPhone = '+966500000000';
+  @override
+  State<DeliveryScreen> createState() => _DeliveryScreenState();
+}
+
+final class _DeliveryScreenState extends State<DeliveryScreen> {
+  late final Future<Bootstrap> _future = SiteRepository.bootstrap();
 
   @override
   Widget build(BuildContext context) {
@@ -100,124 +107,129 @@ final class DeliveryScreen extends StatelessWidget {
                 top: Radius.circular(AppRadius.sheet * 1.5),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'التوصيل إلى: الرياض — حي النخيل، شارع الأمير',
-                  style: AppTypography.caption.copyWith(
-                    color: palette.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.x3),
-                Row(
+            child: FutureBuilder<Bootstrap>(
+              future: _future,
+              builder: (BuildContext context, AsyncSnapshot<Bootstrap> snapshot) {
+                final SiteContact? contact = snapshot.data?.contact;
+                final String phone = contact?.phone ?? '';
+                final String address = contact?.address ?? '';
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    for (int i = 0; i < 4; i++)
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 4),
-                          child: Container(
-                            height: 4,
-                            decoration: BoxDecoration(
-                              color: i < 3 ? palette.primary : palette.border,
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          ),
+                    if (address.isNotEmpty) ...<Widget>[
+                      Text(
+                        'التوصيل إلى: $address',
+                        style: AppTypography.caption.copyWith(
+                          color: palette.textSecondary,
                         ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.x5),
-                AppBand(
-                  color: palette.primaryContainer,
-                  child: Row(
-                    children: <Widget>[
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: palette.primary,
-                          borderRadius: BorderRadius.circular(
-                            AppRadius.control,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.local_shipping_outlined,
-                          color: palette.onPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.x3),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              'تم تجهيز طلبك',
-                              style: AppTypography.title.copyWith(
-                                color: palette.textPrimary,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'المندوب في الطريق إليك، وسيصلك في أقرب وقت.',
-                              style: AppTypography.caption.copyWith(
-                                color: palette.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      const SizedBox(height: AppSpacing.x3),
                     ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.x4),
-                Row(
-                  children: <Widget>[
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundColor: palette.primary,
-                      child: Text(
-                        'ر',
-                        style: AppTypography.title.copyWith(
-                          color: palette.onPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.x3),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            'فريق راحتك',
-                            style: AppTypography.label.copyWith(
-                              color: palette.textPrimary,
-                              fontWeight: FontWeight.w600,
+                    Row(
+                      children: <Widget>[
+                        for (int i = 0; i < 4; i++)
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 4),
+                              child: Container(
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: i < 3
+                                      ? palette.primary
+                                      : palette.border,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
                             ),
                           ),
-                          Text(
-                            'مندوب التوصيل',
-                            style: AppTypography.caption.copyWith(
-                              color: palette.textSecondary,
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.x5),
+                    AppBand(
+                      color: palette.primaryContainer,
+                      child: Row(
+                        children: <Widget>[
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: palette.primary,
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.control,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.local_shipping_outlined,
+                              color: palette.onPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.x3),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Text(
+                                  'تم تجهيز طلبك',
+                                  style: AppTypography.title.copyWith(
+                                    color: palette.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'المندوب في الطريق إليك، وسيصلك في أقرب وقت.',
+                                  style: AppTypography.caption.copyWith(
+                                    color: palette.textSecondary,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Material(
-                      color: palette.primary,
-                      shape: const CircleBorder(),
-                      child: IconButton(
-                        onPressed: () => Links.phone(_driverPhone),
-                        icon: Icon(
-                          Icons.call_outlined,
-                          color: palette.onPrimary,
+                    const SizedBox(height: AppSpacing.x4),
+                    Row(
+                      children: <Widget>[
+                        CircleAvatar(
+                          radius: 24,
+                          backgroundColor: palette.primary,
+                          child: Text(
+                            'ر',
+                            style: AppTypography.title.copyWith(
+                              color: palette.onPrimary,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: AppSpacing.x3),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(
+                                'مندوب راحتك',
+                                style: AppTypography.label.copyWith(
+                                  color: palette.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                'التوصيل خلال ١٠ دقائق',
+                                style: AppTypography.caption.copyWith(
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (phone.isNotEmpty)
+                          IconButton(
+                            onPressed: () => Links.phone(phone),
+                            icon: const Icon(Icons.call_outlined),
+                          ),
+                      ],
                     ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],

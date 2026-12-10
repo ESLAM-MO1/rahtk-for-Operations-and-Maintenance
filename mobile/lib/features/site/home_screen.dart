@@ -102,6 +102,7 @@ final class _HomeScreenState extends State<HomeScreen> {
                       productsCount: products.length,
                       packagesCount: bootstrap.packages.length,
                       servicesCount: servicesCount,
+                      location: bootstrap.contact.address,
                     ),
                     const _NewsSection(),
                     _SectionTitle(
@@ -251,11 +252,13 @@ final class _HomeHeader extends StatelessWidget {
     required this.productsCount,
     required this.packagesCount,
     required this.servicesCount,
+    required this.location,
   });
 
   final int productsCount;
   final int packagesCount;
   final String servicesCount;
+  final String location;
 
   @override
   Widget build(BuildContext context) {
@@ -306,14 +309,19 @@ final class _HomeHeader extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.x1),
-                          Text(
-                            'الرياض، السعودية',
-                            style: AppTypography.micro.copyWith(
-                              color: palette.onPrimaryContainer.withValues(
-                                alpha: 0.8,
+                          if (location.isNotEmpty)
+                            Flexible(
+                              child: Text(
+                                location,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.micro.copyWith(
+                                  color: palette.onPrimaryContainer.withValues(
+                                    alpha: 0.8,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
                         ],
                       ),
                     ],

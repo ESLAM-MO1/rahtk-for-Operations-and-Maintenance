@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/data/site_repository.dart';
 import '../../core/design_system/components/app_button.dart';
 import '../../core/design_system/components/app_scaffold.dart';
 import '../../core/design_system/tokens.dart';
+import '../../core/models/catalog.dart';
 import '../../core/utils/links.dart';
 import '../forms/lead_form.dart';
 
@@ -96,8 +98,15 @@ final class ReferralScreen extends StatelessWidget {
                         label: 'شارك واتساب',
                         icon: Icons.chat_bubble_outline,
                         size: AppButtonSize.small,
-                        onPressed: () =>
-                            Links.whatsapp('', text: '$shareText $shareUrl'),
+                        onPressed: () async {
+                          final Bootstrap bootstrap =
+                              await SiteRepository.bootstrap();
+                          if (!context.mounted) return;
+                          await Links.whatsapp(
+                            bootstrap.whatsappNumber,
+                            text: '$shareText $shareUrl',
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(width: AppSpacing.x2),
@@ -107,9 +116,14 @@ final class ReferralScreen extends StatelessWidget {
                         icon: Icons.mail_outline,
                         size: AppButtonSize.small,
                         variant: AppButtonVariant.outline,
-                        onPressed: () => Links.mail(
-                          'info@rahtk.sa?subject=${Uri.encodeComponent('ترشيح عميل — راحتك')}&body=${Uri.encodeComponent('$shareText $shareUrl')}',
-                        ),
+                        onPressed: () async {
+                          final Bootstrap bootstrap =
+                              await SiteRepository.bootstrap();
+                          if (!context.mounted) return;
+                          await Links.mail(
+                            '${bootstrap.contact.email}?subject=${Uri.encodeComponent('ترشيح عميل — راحتك')}&body=${Uri.encodeComponent('$shareText $shareUrl')}',
+                          );
+                        },
                       ),
                     ),
                   ],

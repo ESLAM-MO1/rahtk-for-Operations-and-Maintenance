@@ -319,11 +319,33 @@ final class SiteSection {
   final List<Map<String, dynamic>> items;
 }
 
+final class SiteContact {
+  const SiteContact({
+    required this.whatsapp,
+    required this.phone,
+    required this.email,
+    required this.address,
+  });
+
+  factory SiteContact.fromJson(Map<String, dynamic>? json) => SiteContact(
+    whatsapp: (json?['whatsapp'] ?? '').toString(),
+    phone: (json?['phone'] ?? '').toString(),
+    email: (json?['email'] ?? '').toString(),
+    address: (json?['address'] ?? '').toString(),
+  );
+
+  final String whatsapp;
+  final String phone;
+  final String email;
+  final String address;
+}
+
 final class Bootstrap {
   const Bootstrap({
     required this.heroTitle,
     required this.whatsappUrl,
     required this.whatsappNumber,
+    required this.contact,
     required this.categories,
     required this.products,
     required this.packages,
@@ -343,6 +365,7 @@ final class Bootstrap {
       heroTitle: (json['heroTitle'] ?? '').toString(),
       whatsappUrl: whatsappUrl,
       whatsappNumber: whatsappUrl,
+      contact: SiteContact.fromJson(json['contact'] as Map<String, dynamic>?),
       categories: _list(json['categories'], SiteCategory.fromJson),
       products: _list(json['products'], SiteProduct.fromJson),
       packages: _list(json['packages'], SitePackage.fromJson),
@@ -368,6 +391,7 @@ final class Bootstrap {
   final String heroTitle;
   final String whatsappUrl;
   final String whatsappNumber;
+  final SiteContact contact;
   final List<SiteCategory> categories;
   final List<SiteProduct> products;
   final List<SitePackage> packages;

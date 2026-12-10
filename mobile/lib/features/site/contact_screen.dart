@@ -22,6 +22,14 @@ final class ContactScreen extends StatelessWidget {
         builder: (BuildContext context, AsyncSnapshot<Bootstrap> snapshot) {
           final String whatsapp =
               snapshot.data?.whatsappNumber ?? '966500000000';
+          final SiteContact contact =
+              snapshot.data?.contact ??
+              const SiteContact(
+                whatsapp: '',
+                phone: '',
+                email: '',
+                address: '',
+              );
           return ListView(
             padding:
                 const EdgeInsets.fromLTRB(
@@ -62,8 +70,8 @@ final class ContactScreen extends StatelessWidget {
                     _ContactRow(
                       icon: Icons.phone_outlined,
                       title: 'الهاتف',
-                      value: '0555555555',
-                      onTap: () => Links.phone('0555555555'),
+                      value: contact.phone,
+                      onTap: () => Links.phone(contact.phone),
                     ),
                     Divider(height: 1, color: palette.border),
                     _ContactRow(
@@ -76,14 +84,14 @@ final class ContactScreen extends StatelessWidget {
                     _ContactRow(
                       icon: Icons.mail_outline,
                       title: 'البريد',
-                      value: 'info@rahtk.sa',
-                      onTap: () => Links.mail('info@rahtk.sa'),
+                      value: contact.email,
+                      onTap: () => Links.mail(contact.email),
                     ),
                     Divider(height: 1, color: palette.border),
-                    const _ContactRow(
+                    _ContactRow(
                       icon: Icons.place_outlined,
                       title: 'الموقع',
-                      value: 'الرياض، السعودية',
+                      value: contact.address,
                     ),
                   ],
                 ),
