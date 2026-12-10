@@ -10,8 +10,7 @@ import { SubscribeButton } from "@/components/account/subscription-actions";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { SectionHeading } from "@/components/shop/section-heading";
 import { getPackage } from "@/modules/catalog/queries";
-import { listPackages } from "@/modules/content/queries";
-import { env } from "@/lib/env";
+import { listPackages, getContactInfo } from "@/modules/content/queries";
 import { arabicCount } from "@/lib/arabic";
 import { formatSar } from "@/lib/money";
 import { getSessionUser } from "@/lib/session";
@@ -30,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function PackagePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [item, packages, user] = await Promise.all([getPackage(slug), listPackages(), getSessionUser()]);
+  const [item, packages, user, contact] = await Promise.all([getPackage(slug), listPackages(), getSessionUser(), getContactInfo()]);
   if (!item || !item.isActive) notFound();
 
   const text = encodeURIComponent(`مرحباً، أرغب بطلب ${item.nameAr} بسعر ${formatSar(item.price)}.`);
@@ -84,7 +83,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
           ) : null}
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button size="lg" variant="outline" className="flex-1" render={<a href={`https://wa.me/${env.WHATSAPP_NUMBER}?text=${text}`} />}>
+            <Button size="lg" variant="outline" className="flex-1" render={<a href={`https://wa.me/${contact.whatsapp}?text=${text}`} />}>
               اطلب الباقة واتساب
             </Button>
             <Button size="lg" variant="outline" className="flex-1" render={<Link href="/quote" />}>

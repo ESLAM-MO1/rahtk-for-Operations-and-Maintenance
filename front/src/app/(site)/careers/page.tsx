@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MessageCircle, Phone } from "lucide-react";
 import { CareerApplicationForm } from "@/components/forms/career-application-form";
 import { publicJobs } from "@/modules/careers/queries";
+import { getContactInfo } from "@/modules/content/queries";
 import { JOB_EMPLOYMENT_LABELS } from "@/lib/careers-training";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default async function CareersPage({
 }) {
   const params = await searchParams;
   const requested = typeof params.job === "string" ? params.job : "";
+  const contact = await getContactInfo();
   const jobs = await publicJobs();
   const selected = jobs.some((job) => job.id === requested) ? requested : (jobs[0]?.id ?? "");
 
@@ -124,7 +126,7 @@ export default async function CareersPage({
             <h2 className="mt-1 text-lg font-bold">قدّم بياناتك بوضوح</h2>
           </div>
           <a
-            href="https://wa.me/966500000000"
+            href={`https://wa.me/${contact.whatsapp}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
@@ -145,7 +147,7 @@ export default async function CareersPage({
 
       <p className="flex items-center gap-2 border-t border-border pt-6 text-xs text-muted-foreground">
         <Phone className="size-3.5 text-primary" />
-        للاستفسار عن الوظائف: 0555555555
+        للاستفسار عن الوظائف: {contact.phone}
       </p>
     </div>
   );

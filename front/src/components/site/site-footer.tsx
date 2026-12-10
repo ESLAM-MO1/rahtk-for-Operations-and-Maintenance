@@ -3,6 +3,7 @@ import { Logo } from "@/components/site/logo";
 import { storeCategories } from "@/components/site/nav";
 import { NewsletterForm } from "@/components/site/newsletter-form";
 import { Phone, Mail, MapPin } from "lucide-react";
+import type { ContactInfo } from "@/modules/content/queries";
 
 const companyLinks = [
   { label: "من نحن", href: "/about" },
@@ -25,7 +26,7 @@ const serviceLinks = [
 
 const paymentRow = ["مدى", "Visa", "Mastercard", "الدفع عند الاستلام", "تحويل بنكي"];
 
-export function SiteFooter() {
+export function SiteFooter({ contact }: { contact: ContactInfo }) {
   return (
     <footer className="mt-auto border-t border-border bg-secondary/40">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 lg:grid-cols-4">
@@ -35,17 +36,21 @@ export function SiteFooter() {
             مصنع راحتك للمنظفات وشركة تشغيل وصيانة. نظافة تريحك.. وصيانة تريح بالك.
           </p>
           <div className="space-y-2 text-sm text-muted-foreground">
-            <a href="tel:0555555555" className="flex items-center gap-2 hover:text-foreground">
+            <a href={`tel:${contact.phone}`} className="flex items-center gap-2 hover:text-foreground">
               <Phone className="size-4 text-primary" />
-              0555555555
+              {contact.phone}
             </a>
-            <a href="mailto:info@rahtk.sa" className="flex items-center gap-2 hover:text-foreground">
+            <a href={`https://wa.me/${contact.whatsapp}`} className="flex items-center gap-2 hover:text-foreground">
+              <Phone className="size-4 text-primary" />
+              واتساب
+            </a>
+            <a href={`mailto:${contact.email}`} className="flex items-center gap-2 hover:text-foreground">
               <Mail className="size-4 text-primary" />
-              info@rahtk.sa
+              {contact.email}
             </a>
             <span className="flex items-center gap-2">
               <MapPin className="size-4 text-primary" />
-              الرياض، المملكة العربية السعودية
+              {contact.address}
             </span>
           </div>
         </div>

@@ -49,3 +49,27 @@ export async function getSetting<T>(key: string, fallback: T): Promise<T> {
   const row = await db.setting.findUnique({ where: { key } });
   return (row?.value as T | undefined) ?? fallback;
 }
+
+export type ContactInfo = {
+  whatsapp: string;
+  phone: string;
+  email: string;
+  address: string;
+};
+
+export async function getContactInfo(): Promise<ContactInfo> {
+  const rows = await db.setting.findMany({
+    where: {
+      key: {
+        in: ["whatsappNumber", "contact.whatsapp", "contact.phone", "contact.email", "contact.address"],
+      },
+    },
+  });
+  const values = new Map(rows.map((row) => [row.key, String(row.value)]));
+  return {
+    whatsapp: values.get("whatsappNumber") ?? values.get("contact.whatsapp") ?? "966500000000",
+    phone: values.get("contact.phone") ?? "0555555555",
+    email: values.get("contact.email") ?? "info@rahtk.sa",
+    address: values.get("contact.address") ?? "الرياض، المملكة العربية السعودية",
+  };
+}

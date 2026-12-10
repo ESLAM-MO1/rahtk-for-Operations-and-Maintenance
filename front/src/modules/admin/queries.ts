@@ -35,13 +35,31 @@ export async function adminOrders() {
   });
 }
 
-export async function adminProducts() {
+export async function adminProducts(q = "") {
+  const query = q.trim();
   return db.product.findMany({
+    where: query
+      ? {
+          OR: [
+            { nameAr: { contains: query, mode: "insensitive" as const } },
+            { slug: { contains: query, mode: "insensitive" as const } },
+            { subcategory: { nameAr: { contains: query, mode: "insensitive" as const } } },
+            { subcategory: { category: { nameAr: { contains: query, mode: "insensitive" as const } } } },
+          ],
+        }
+      : undefined,
     orderBy: { nameAr: "asc" },
     include: {
       subcategory: { include: { category: true } },
       variants: { orderBy: { retailPrice: "asc" } },
     },
+  });
+}
+
+export async function adminSubcategories() {
+  return db.subcategory.findMany({
+    orderBy: [{ position: "asc" }, { nameAr: "asc" }],
+    include: { category: { select: { nameAr: true } } },
   });
 }
 

@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { commerce, site } from "@/lib/env";
+import { commerce } from "@/lib/env";
+import { getContactInfo } from "@/modules/content/queries";
 import { reference } from "@/lib/reference";
 import { getSessionUser } from "@/lib/session";
 import { PLACE_TYPES, SERVICE_KINDS, PAYMENT_METHODS } from "@/lib/options";
@@ -320,8 +321,9 @@ export async function placeOrder(input: z.input<typeof orderSchema>): Promise<Or
 export async function submitPackageOrder(packageId: string) {
   const item = await db.package.findUnique({ where: { id: packageId } });
   if (!item) return { ok: false, message: "الباقة غير موجودة" };
+  const contact = await getContactInfo();
   return {
     ok: true,
-    whatsapp: `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`أرغب بطلب ${item.nameAr}`)}`,
+    whatsapp: `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(`أرغب بطلب ${item.nameAr}`)}`,
   };
 }

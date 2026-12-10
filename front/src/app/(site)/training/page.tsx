@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CalendarDays, MapPin } from "lucide-react";
 import { TrainingEnrollmentForm } from "@/components/forms/training-enrollment-form";
 import { publicCourses } from "@/modules/training/queries";
+import { getContactInfo } from "@/modules/content/queries";
 import { formatSar } from "@/lib/money";
 import {
   TRAINING_CATEGORY_LABELS,
@@ -43,6 +44,7 @@ export default async function TrainingPage({
 }) {
   const params = await searchParams;
   const requested = typeof params.course === "string" ? params.course : "";
+  const contact = await getContactInfo();
   const courses = await publicCourses();
   const available = courses.filter((course) => course.seatsLeft > 0);
   const selected = available.some((course) => course.id === requested)
@@ -161,7 +163,7 @@ export default async function TrainingPage({
       </section>
 
       <p className="border-t border-border pt-6 text-xs text-muted-foreground">
-        للاستفسار عن الدورات أو التدريب داخل المنشآت: 0555555555
+        للاستفسار عن الدورات أو التدريب داخل المنشآت: {contact.phone}
       </p>
     </div>
   );

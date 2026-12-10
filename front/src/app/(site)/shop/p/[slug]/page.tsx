@@ -7,7 +7,7 @@ import { ProductGrid } from "@/components/shop/product-grid";
 import { ReviewForm } from "@/components/shop/review-form";
 import { SectionHeading } from "@/components/shop/section-heading";
 import { getProduct, listRelatedProducts } from "@/modules/catalog/queries";
-import { env } from "@/lib/env";
+import { getContactInfo } from "@/modules/content/queries";
 import { getSessionUser } from "@/lib/session";
 import { SCENT_LABELS, SIZE_LABELS, type Scent, type Size } from "@/lib/options";
 
@@ -30,6 +30,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   const user = await getSessionUser();
   const related = await listRelatedProducts(product.id, product.subcategoryId, 4);
+  const contact = await getContactInfo();
   const rating = product.reviews.length
     ? product.reviews.reduce((sum, review) => sum + review.rating, 0) / product.reviews.length
     : 0;
@@ -87,7 +88,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             productSlug={product.slug}
             productName={product.nameAr}
             imageUrl={product.images[0]?.url ?? null}
-            whatsappNumber={env.WHATSAPP_NUMBER}
+            whatsappNumber={contact.whatsapp}
             variants={product.variants.map((variant) => ({
               id: variant.id,
               size: variant.size,

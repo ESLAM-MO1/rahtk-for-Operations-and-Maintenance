@@ -2,20 +2,23 @@ import type { Metadata } from "next";
 import { Clock, MessageCircle } from "lucide-react";
 import { ContactForm } from "@/components/forms/contact-form";
 import { Button } from "@/components/ui/button";
+import { getContactInfo } from "@/modules/content/queries";
 
 export const metadata: Metadata = {
   title: "تواصل معنا",
   description: "بيانات التواصل مع راحتك للتشغيل والصيانة ومصنع المنظفات في الرياض.",
 };
 
-const contactRows = [
-  { title: "الهاتف", value: "0555555555", href: "tel:0555555555" },
-  { title: "واتساب", value: "تواصل فوري", href: "https://wa.me/966500000000" },
-  { title: "البريد", value: "info@rahtk.sa", href: "mailto:info@rahtk.sa" },
-  { title: "الموقع", value: "الرياض، السعودية" },
-];
+export const dynamic = "force-dynamic";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContactInfo();
+  const contactRows = [
+    { title: "الهاتف", value: contact.phone, href: `tel:${contact.phone}` },
+    { title: "واتساب", value: "تواصل فوري", href: `https://wa.me/${contact.whatsapp}` },
+    { title: "البريد", value: contact.email, href: `mailto:${contact.email}` },
+    { title: "الموقع", value: contact.address },
+  ];
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-10">
       <header className="max-w-3xl space-y-3">
@@ -73,7 +76,7 @@ export default function ContactPage() {
             <Button className="mt-4" variant="outline" render={<a href="/quote" />}>عرض سعر</Button>
           </div>
           <a
-            href="https://wa.me/966500000000"
+            href={`https://wa.me/${contact.whatsapp}`}
             className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-secondary"
           >
             <MessageCircle className="size-4" />

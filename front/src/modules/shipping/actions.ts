@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { getContactInfo } from "@/modules/content/queries";
 import { requireAdmin } from "@/lib/session";
 import { notifyAdmins } from "@/modules/notifications/create";
 import { formatNationalAddress, normalizeAddressSnapshot } from "@/lib/national-address";
@@ -67,10 +68,11 @@ export async function sendOrderToShippingAction(formData: FormData) {
     .map((item) => `${item.nameAr} × ${item.qty}`)
     .join("، ");
 
+  const contact = await getContactInfo();
   const payload = {
     reference: order.number,
     sender_name: "مصنع راحتك",
-    sender_phone: `+${String(env.WHATSAPP_NUMBER ?? "966500000000").replace(/^\+/, "")}`,
+    sender_phone: `+${contact.whatsapp.replace(/^\+/, "")}`,
     sender_address: "الرياض، المملكة العربية السعودية",
     email: recipientEmail,
     recipient_name: recipientName,

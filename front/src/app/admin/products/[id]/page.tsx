@@ -7,13 +7,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/forms/field";
 import { adminProduct } from "@/modules/admin/queries";
 import {
+  createVariantAction,
   deleteProductImageAction,
   moveProductImageAction,
   updateProductAction,
   updateVariantAction,
   uploadProductImageAction,
 } from "@/modules/admin/actions";
-import { SCENT_LABELS, SIZE_LABELS, type Scent, type Size } from "@/lib/options";
+import { SCENTS, SCENT_LABELS, SIZES, SIZE_LABELS, type Scent, type Size } from "@/lib/options";
 
 export const dynamic = "force-dynamic";
 
@@ -128,6 +129,39 @@ export default async function AdminProductEditPage({
           </table>
         </div>
         <p className="text-xs text-muted-foreground">الأسعار تُدخل بالريال وتُحفظ بالهللة. اترك سعر الجملة فارغاً لإخفائه.</p>
+
+        <form action={createVariantAction} className="flex flex-wrap items-end gap-3 rounded-xl border border-dashed bg-card p-4">
+          <input type="hidden" name="productId" value={product.id} />
+          <Field label="الحجم" htmlFor="new-size">
+            <select id="new-size" name="size" className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+              {SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {SIZE_LABELS[size]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="الرائحة" htmlFor="new-scent">
+            <select id="new-scent" name="scent" className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+              <option value="none">بدون رائحة</option>
+              {SCENTS.filter((scent) => scent !== "unscented").map((scent) => (
+                <option key={scent} value={scent}>
+                  {SCENT_LABELS[scent]}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="سعر المفرد (ر.س)" htmlFor="new-retail">
+            <Input id="new-retail" name="retailPrice" inputMode="decimal" className="h-9 w-24" required />
+          </Field>
+          <Field label="سعر الجملة (ر.س)" htmlFor="new-wholesale">
+            <Input id="new-wholesale" name="wholesalePrice" inputMode="decimal" className="h-9 w-24" />
+          </Field>
+          <Field label="المخزون" htmlFor="new-stock">
+            <Input id="new-stock" name="stock" defaultValue="0" inputMode="numeric" className="h-9 w-20" />
+          </Field>
+          <Button type="submit" variant="outline">إضافة نوع</Button>
+        </form>
       </section>
 
       <section className="space-y-3">

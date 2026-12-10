@@ -59,6 +59,96 @@ export async function updateProductAction(formData: FormData) {
   redirect(`/admin/products/${id}?saved=1`);
 }
 
+function makeSku(slug: string, size: string, scent: string | null) {
+  return `${slug}-${size}${scent ? `-${scent}` : ""}`;
+}
+
+async function uniqueSku(base: string) {
+  let sku = base;
+  let index = 1;
+  while (await db.variant.findUnique({ where: { sku }, select: { id: true } })) {
+    sku = `${base}-${index++}`;
+  }
+  return sku;
+}
+
+export async function createProductAction(formData: FormData) {
+  await requireAdmin();
+  const subcategoryId = text(formData, "subcategoryId");
+  const nameAr = text(formData, "nameAr");
+  const slug = text(formData, "slug")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const size = text(formData, "size");
+  const retailPrice = money(formData, "retailPrice");
+  const scentValue = text(formData, "scent");
+  const scent = scentValue && scentValue !== "none" ? scentValue : null;
+  if (!subcategoryId || !nameAr || !slug || !size || retailPrice === null) redirect("/admin/products/new?error=missing");
+
+  const exists = await db.product.findUnique({ where: { slug }, select: { id: true } });
+  if (exists) redirect("/admin/products/new?error=slug");
+
+  const sku = await uniqueSku(makeSku(slug, size, scent));
+  const stock = Math.max(0, Math.trunc(Number(text(formData, "stock")) || 0));
+  const product = await db.product.create({
+    data: {
+      slug,
+      nameAr,
+      subcategoryId,
+      shortDesc: optionalText(formData, "shortDesc"),
+      description: optionalText(formData, "description"),
+      isActive: flag(formData, "isActive"),
+      wholesaleOnly: flag(formData, "wholesaleOnly"),
+      variants: {
+        create: {
+          size,
+          scent,
+          sku,
+          retailPrice,
+          wholesalePrice: money(formData, "wholesalePrice"),
+          stock,
+        },
+      },
+    },
+  });
+
+  back("/admin/products");
+  back(`/shop/p/${slug}`);
+  redirect(`/admin/products/${product.id}?saved=1`);
+}
+
+export async function createVariantAction(formData: FormData) {
+  await requireAdmin();
+  const productId = text(formData, "productId");
+  const size = text(formData, "size");
+  const retailPrice = money(formData, "retailPrice");
+  const scentValue = text(formData, "scent");
+  const scent = scentValue && scentValue !== "none" ? scentValue : null;
+  if (!productId || !size || retailPrice === null) redirect(`/admin/products/${productId}?error=variant`);
+
+  const product = await db.product.findUnique({ where: { id: productId }, select: { slug: true } });
+  if (!product) redirect("/admin/products?error=variant");
+
+  const sku = await uniqueSku(makeSku(product.slug, size, scent));
+  const stock = Math.max(0, Math.trunc(Number(text(formData, "stock")) || 0));
+  await db.variant.create({
+    data: {
+      productId,
+      size,
+      scent,
+      sku,
+      retailPrice,
+      wholesalePrice: money(formData, "wholesalePrice"),
+      stock,
+    },
+  });
+
+  back("/admin/products");
+  back(`/shop/p/${product.slug}`);
+  redirect(`/admin/products/${productId}?saved=1`);
+}
+
 export async function updateVariantAction(formData: FormData) {
   await requireAdmin();
   const id = text(formData, "id");

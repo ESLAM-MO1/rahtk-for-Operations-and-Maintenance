@@ -12,7 +12,7 @@ import { SiteReviewForm } from "@/components/site/site-review-form";
 import { ReviewsCarousel } from "@/components/site/reviews-carousel";
 import { EcosystemStrip } from "@/components/site/ecosystem-strip";
 import { getSessionUser } from "@/lib/session";
-import { env } from "@/lib/env";
+import { getContactInfo } from "@/modules/content/queries";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ const trustItems = [
 ];
 
 export default async function HomePage() {
-  const [categories, bestSellers, packages, testimonials, siteReviews, sections, viewer] = await Promise.all([
+  const [categories, bestSellers, packages, testimonials, siteReviews, sections, viewer, contact] = await Promise.all([
     listCategories(),
     listBestSellers(8),
     listPackages(),
@@ -39,6 +39,7 @@ export default async function HomePage() {
     listSiteReviews(),
     listSections("home"),
     getSessionUser(),
+    getContactInfo(),
   ]);
 
   const reviews = [
@@ -307,7 +308,7 @@ export default async function HomePage() {
           </p>
           <Button
             className="mt-7 bg-gold px-6 text-base font-semibold text-gold-foreground hover:bg-gold/90"
-            render={<a href={`https://wa.me/${env.WHATSAPP_NUMBER}`} />}
+            render={<a href={`https://wa.me/${contact.whatsapp}`} />}
           >
             <MessageCircle className="size-4" />
             تواصل واتساب

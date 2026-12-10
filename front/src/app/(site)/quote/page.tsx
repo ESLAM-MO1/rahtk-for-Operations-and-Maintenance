@@ -5,7 +5,7 @@ import { buildContractSections } from "@/lib/contract-sections";
 import { emptyContractData } from "@/lib/contract-template";
 import { QuoteForm } from "@/components/forms/quote-form";
 import { listFaqs } from "@/modules/content/queries";
-import { env } from "@/lib/env";
+import { getContactInfo } from "@/modules/content/queries";
 
 export const metadata: Metadata = {
   title: "طلب عرض سعر",
@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function QuotePage() {
   const faqs = await listFaqs("general");
+  const contact = await getContactInfo();
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-10">
@@ -61,7 +62,7 @@ export default async function QuotePage() {
             <h2 className="font-bold">تفضل الاتصال المباشر؟</h2>
             <p className="mt-2 text-sm text-muted-foreground">فريق المبيعات من 9 صباحاً إلى 6 مساءً.</p>
             <a
-              href={`https://wa.me/${env.WHATSAPP_NUMBER}`}
+              href={`https://wa.me/${contact.whatsapp}`}
               className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
               <MessageCircle className="size-4" />
