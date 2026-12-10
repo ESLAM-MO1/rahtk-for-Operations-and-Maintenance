@@ -124,7 +124,7 @@ export default async function HomePage() {
                 category={{
                   slug: category.slug,
                   nameAr: category.nameAr,
-                  image: null,
+                  image: category.icon,
                   count: category._count.subcategories,
                 }}
               />

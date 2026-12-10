@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { absoluteImageUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +50,7 @@ export async function GET(request: Request) {
         description: item.shortDesc ?? item.description ?? "",
         category: item.subcategory.category.nameAr,
         categorySlug: item.subcategory.category.slug,
-        imageUrl: item.images[0]?.url ?? "/brand/pkg-home.webp",
+        imageUrl: item.images[0] ? absoluteImageUrl(item.images[0].url) : "/brand/pkg-home.webp",
         variants: item.variants.map((variant) => ({
           id: variant.id,
           size: variant.size,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { absoluteImageUrl } from "@/lib/media";
 import { listBestSellers, listCategories } from "@/modules/catalog/queries";
 import {
   getSetting,
@@ -80,7 +81,9 @@ export async function GET() {
       price: item.price,
       comparePrice: item.comparePrice,
       subscriptionPrice: item.subscriptionPrice,
-      imageUrl: item.imageUrl ?? art[item.audience] ?? art.home,
+      imageUrl: item.imageUrl
+        ? absoluteImageUrl(item.imageUrl)
+        : (art[item.audience] ?? art.home),
       itemsCount: item.items.length,
       items: item.items.map((row) => ({
         productName: row.product.nameAr,
@@ -93,13 +96,15 @@ export async function GET() {
       nameAr: item.nameAr,
       category: item.subcategory.category.nameAr,
       price: item.variants[0]?.retailPrice ?? 0,
-      imageUrl: item.images[0]?.url ?? art[item.subcategory.category.slug] ?? art.home,
+      imageUrl: item.images[0]
+        ? absoluteImageUrl(item.images[0].url)
+        : (art[item.subcategory.category.slug] ?? art.home),
     })),
     categories: categories.map((item) => ({
       slug: item.slug,
       nameAr: item.nameAr,
       tagline: item.tagline ?? "",
-      imageUrl: art[item.slug] ?? art.home,
+      imageUrl: item.icon ? absoluteImageUrl(item.icon) : "",
       count: item._count.subcategories,
     })),
     faqs: faqs.map((item) => ({ question: item.question, answer: item.answer })),

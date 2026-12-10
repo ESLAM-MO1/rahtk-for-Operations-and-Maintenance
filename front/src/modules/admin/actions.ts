@@ -308,6 +308,27 @@ export async function updateCategoryAction(formData: FormData) {
   redirect("/admin/categories?saved=1");
 }
 
+export async function uploadCategoryImageAction(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  if (!id) redirect("/admin/categories?error=category");
+
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) redirect("/admin/categories?error=image");
+  if (file.size > 5 * 1024 * 1024) redirect("/admin/categories?error=image-size");
+  const ext = IMAGE_EXTENSIONS[file.type];
+  if (!ext) redirect("/admin/categories?error=image-type");
+
+  await mkdir(path.join(process.cwd(), "public", "uploads", "categories"), { recursive: true });
+  const name = `${randomUUID()}.${ext}`;
+  await writeFile(path.join(process.cwd(), "public", "uploads", "categories", name), Buffer.from(await file.arrayBuffer()));
+  await db.category.update({ where: { id }, data: { icon: `/uploads/categories/${name}` } });
+
+  back("/admin/categories");
+  back("/shop");
+  redirect("/admin/categories?saved=1");
+}
+
 export async function saveSectionAction(formData: FormData) {
   await requireAdmin();
   const pageSlug = text(formData, "pageSlug");
