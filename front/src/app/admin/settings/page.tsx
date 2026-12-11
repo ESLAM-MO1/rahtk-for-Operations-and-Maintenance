@@ -7,15 +7,14 @@ import { getSocialLinks } from "@/modules/content/queries";
 export const dynamic = "force-dynamic";
 
 const socialPlatforms = [
-  { key: "facebook", label: "فيسبوك" },
-  { key: "twitter", label: "تويتر (إكس)" },
+  { key: "x", label: "تويتر (إكس)" },
   { key: "linkedin", label: "لينكدإن" },
-  { key: "youtube", label: "يوتيوب" },
+  { key: "telegram", label: "تيليجرام" },
+  { key: "tiktok", label: "تيك توك" },
+  { key: "snapchat", label: "سنابشات" },
   { key: "whatsapp", label: "واتساب" },
   { key: "instagram", label: "إنستجرام" },
-  { key: "snapchat", label: "سنابشات" },
-  { key: "telegram", label: "تيليجرام" },
-  { key: "googlePlay", label: "جوجل بلاي" },
+  { key: "facebook", label: "فيسبوك" },
 ] as const;
 
 export default async function AdminSettingsPage() {

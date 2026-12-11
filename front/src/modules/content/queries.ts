@@ -64,15 +64,14 @@ export type SocialLink = {
 };
 
 const socialPlatforms = [
-  { key: "facebook", label: "فيسبوك" },
-  { key: "twitter", label: "تويتر (إكس)" },
+  { key: "x", label: "تويتر (إكس)" },
   { key: "linkedin", label: "لينكدإن" },
-  { key: "youtube", label: "يوتيوب" },
+  { key: "telegram", label: "تيليجرام" },
+  { key: "tiktok", label: "تيك توك" },
+  { key: "snapchat", label: "سنابشات" },
   { key: "whatsapp", label: "واتساب" },
   { key: "instagram", label: "إنستجرام" },
-  { key: "snapchat", label: "سنابشات" },
-  { key: "telegram", label: "تيليجرام" },
-  { key: "googlePlay", label: "جوجل بلاي" },
+  { key: "facebook", label: "فيسبوك" },
 ] as const;
 
 export async function getSocialLinks(): Promise<SocialLink[]> {
