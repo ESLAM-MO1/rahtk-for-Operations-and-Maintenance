@@ -38,7 +38,7 @@ export function SocialIcons({ links }: { links: SocialLink[] }) {
             rel="noopener noreferrer"
             aria-label={link.label}
             title={link.label}
-            className="flex size-9 items-center justify-center rounded-full border border-white/40 text-white/90 transition-colors hover:border-white hover:bg-white hover:text-[#09372C] focus-visible:border-white focus-visible:bg-white focus-visible:text-[#09372C] focus-visible:outline-none"
+            className="flex size-9 items-center justify-center rounded-full border border-primary/40 text-primary transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground focus-visible:border-primary focus-visible:bg-primary focus-visible:text-primary-foreground focus-visible:outline-none"
           >
             <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
               <path d={paths[link.key]} />
